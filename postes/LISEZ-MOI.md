@@ -20,6 +20,19 @@ Tunnel Cloudflare (gratuit) ─► Porte d'entrée ─► poste « codeur »  (n
 
 ---
 
+## Variante rapide : Google Cloud (essai 300 $ sur 90 jours)
+
+1. Active l'essai : https://console.cloud.google.com/freetrial (carte demandée, rien n'est prélevé automatiquement).
+2. Crée le serveur : https://console.cloud.google.com/compute/instancesAdd (active l'API Compute Engine si on te le demande).
+   Nom `postes`, région `europe-west9 (Paris)`, machine **E2 → e2-highmem-2** (2 processeurs, 16 Go),
+   disque de démarrage **Ubuntu 24.04 LTS (x86/64)**, 30 Go. **Créer**.
+3. Dans la liste des instances, bouton **SSH** : une fenêtre de terminal s'ouvre dans le navigateur.
+4. Colle la commande de l'étape 2 ci-dessous, puis continue à l'étape 3 (relier l'app).
+
+Au bout de 90 jours (ou 300 $ dépensés), Google arrête la machine : il faudra passer en compte payant (environ 80 à 90 $ par mois pour cette machine à Paris) ou déménager vers Oracle (gratuit).
+
+---
+
 ## Étape 1 : créer le serveur gratuit chez Oracle (une seule fois)
 
 1. Va sur **cloud.oracle.com/free** et crée un compte « Always Free ».
