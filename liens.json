@@ -71,10 +71,10 @@
       "sha256": "b1457c8da930929c3da6190c59e4edc1d0a4aa4228635dcf168b7917105f24b8"
     },
     "android": {
-      "nom": "Clipia-8.11.0.apk",
-      "url": "telechargements/Clipia-8.11.0.apk",
+      "nom": "Clipia-10.1.0.apk",
+      "url": "telechargements/Clipia-10.1.0.apk",
       "taille": "2.6 Mo",
-      "sha256": "fc4ff76d42e530e0bf83c50811bb380902475703dbfc88fe01177d9d4a541f49"
+      "sha256": "ebcb8d533c95feb5a1b280da2ed4ab9df54f490d901b899c13a40e714e606acf"
     }
   },
   "anciennes": [
