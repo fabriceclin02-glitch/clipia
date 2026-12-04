@@ -1,5 +1,5 @@
 'use strict';
-/* Clipia X10 mobile — interface : sphère 3D, voix, onglets, assistant de démarrage */
+/* Clipia X10.1 mobile — interface : sphère 3D, voix, onglets, assistant de démarrage */
 
 /* ═══ SPHÈRE 3D ═════════════════════════════════════════════════════════════ */
 const cv=$('#scene'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
@@ -98,6 +98,9 @@ const agentActif=()=>E.agentActif?E.agents.find(a=>a.id===E.agentActif):null;
 function voixEff(opts){const a=agentActif(),va=voixAgent(a),vo=(opts&&opts.voix)||{};return{nom:vo.nom||va.nom||'',vitesse:vo.vitesse||va.vitesse||E.vitesse,hauteur:vo.hauteur||va.hauteur||1,style:vo.style||va.style||'',narration:!!vo.narration}}
 async function demander(texte,opts){
   texte=(texte||'').trim();if(!texte||E.occupe)return;const vx=voixEff(opts);
+  /* Le moteur choisi dans la catégorie ou sur l'agent passe devant pour cette
+     demande seulement ; les autres restent en secours. */
+  E.moteurPref=(opts&&opts.moteur&&opts.moteur!=='auto')?opts.moteur:'';
   stopParole();arreterEcoute();E.occupe=true;zone.value='';ajuste();
   afficher({moi:texte,etape:'Clipia réfléchit…'});majEtat('Clipia réfléchit…','att');
   definirInfo(m=>afficher({moi:texte,etape:m||'Clipia réfléchit…'}));
@@ -211,20 +214,31 @@ const POUVOIRS=[
 ];
 $('#pouvoirs').innerHTML=POUVOIRS.map((p,i)=>`<div class="pv" data-i="${i}"><i>${p.i}</i><b>${p.t}</b><span>${p.d}</span></div>`).join('');
 const cleV=p=>'voixAtelier.'+p.t;
+const cleM=p=>'pouvoir:'+p.t;                       // le moteur retenu pour cette catégorie
+const motDe=p=>E.moteursPar[cleM(p)]||'auto';
+/* Le bloc « quel cerveau pour cette catégorie ». Le choix est mémorisé :
+   on ne le repose pas à chaque fois. */
+function blocMoteur(p){
+  return `<label>Cerveau pour « ${esc(p.t)} »</label><div class="champ">${menuMoteurs('pmot',motDe(p))}
+    <p class="aide" style="margin:6px 0 0">Mémorisé pour cette catégorie. « Automatique » prend le plus rapide qui répond.</p></div>`;
+}
 $('#pouvoirs').onclick=e=>{const el=e.target.closest('.pv');if(!el)return;const p=POUVOIRS[+el.dataset.i];
   const vs=Object.assign({narration:true},M.lire(cleV(p),{}));
   const dia=p.dia?`<div class="champ"><label>Titre</label><input type="text" id="dt" placeholder="Mes vacances"></div><button class="btn" id="dp" type="button">📷 Choisir mes photos</button><input type="file" id="df" accept="image/*" multiple hidden><div class="aide" id="dn">Aucune photo choisie.</div>
   <div class="champ"><label>Légendes (une par ligne, dans l'ordre — facultatif)</label><textarea id="dl" rows="3" style="min-height:80px" placeholder="Arrivée à la plage&#10;Le coucher de soleil"></textarea></div>
   <label>Format</label><div class="rang champ" id="dfm"><span class="choix on" data-f="vertical">Vertical</span><span class="choix" data-f="horizontal">Horizontal</span></div>
   <label>Musique</label><div class="rang champ" id="dms">${['calme','lofi','pop','epique','dance','triste','jazz','aucune'].map((x,k)=>`<span class="choix ${k===0?'on':''}" data-m="${x}">${x}</span>`).join('')}</div>`:`<textarea id="lt" rows="4" placeholder="${esc(p.ph)}" style="min-height:100px;max-height:200px"></textarea>`;
-  libre(`<h2>${p.i} ${p.t}</h2><p class="doux">${p.dia?'Choisis tes photos : Clipia en fait un diaporama.':'Décris ce que tu veux.'}</p>${dia}${p.sansVoix?'':blocVoix(vs,{narration:!!p.narr})}<div style="height:12px"></div><button class="btn p" id="lgo">Lancer</button>${p.pc&&!E.pc.url?'<p class="aide">Relie d\'abord ton PC dans Réglages → Mon PC.</p>':''}`,r=>{
+  libre(`<h2>${p.i} ${p.t}</h2><p class="doux">${p.dia?'Choisis tes photos : Clipia en fait un diaporama.':'Décris ce que tu veux.'}</p>${dia}${blocMoteur(p)}${p.sansVoix?'':blocVoix(vs,{narration:!!p.narr})}<div style="height:12px"></div><button class="btn p" id="lgo">Lancer</button>${p.pc&&!E.pc.url?'<p class="aide">Relie d\'abord ton PC dans Réglages → Mon PC.</p>':''}`,r=>{
     if(!p.sansVoix)bindBlocVoix(r);let photos=[];
     if(p.dia){$('#dp',r).onclick=()=>$('#df',r).click();$('#df',r).onchange=ev=>{photos=[...ev.target.files].slice(0,20);$('#dn',r).textContent=photos.length?photos.length+' photo(s) choisie(s)':'Aucune photo choisie.'};
       $$('#dfm .choix',r).forEach(c=>c.onclick=()=>{$$('#dfm .choix',r).forEach(x=>x.classList.toggle('on',x===c))});$$('#dms .choix',r).forEach(c=>c.onclick=()=>{$$('#dms .choix',r).forEach(x=>x.classList.toggle('on',x===c))})}
+    const selM=$('#pmot',r);if(selM)selM.onchange=()=>{E.moteursPar[cleM(p)]=selM.value;sauver()};
     $('#lgo',r).onclick=()=>{const v=p.sansVoix?null:lireBlocVoix(r);if(v)M.ecrire(cleV(p),v);
+      const mo=selM?selM.value:'auto';E.moteursPar[cleM(p)]=mo;sauver();
       if(p.dia){if(!photos.length){$('#dn',r).innerHTML='<span class="ko">Choisis au moins une photo.</span>';return}
         const o={titre:$('#dt',r).value.trim()||'Diaporama',photos,legendes:$('#dl',r).value.split('\n').map(x=>x.trim()),format:$('#dfm .on',r).dataset.f,style:$('#dms .on',r).dataset.m,voix:Object.assign(v,{narration:v.narration})};fermerTout();changerVue('parler');faireDiaporama(o);return}
-      const t=$('#lt',r).value.trim();if(!t)return;fermerTout();changerVue('parler');demander(p.pre+t+(p.narr&&v&&v.narration?' (avec narration parlée)':''),v?{voix:v}:undefined)}})};
+      const t=$('#lt',r).value.trim();if(!t)return;fermerTout();changerVue('parler');
+      demander(p.pre+t+(p.narr&&v&&v.narration?' (avec narration parlée)':''),Object.assign({moteur:mo},v?{voix:v}:{}))}})};
 async function faireDiaporama({titre,photos,legendes,format,style,voix}){
   if(E.occupe)return;stopParole();E.occupe=true;E.creation=true;const etape=m=>{afficher({etape:m});majEtat(m.slice(0,40),'att')};
   try{
@@ -246,7 +260,7 @@ function majAgents(){
   const p=$('#pAgents');
   p.innerHTML=`<h1>Agents</h1><p class="doux">Des spécialistes que Clipia dirige. Un agent peut confier des tâches à ses sous-agents.</p>
   <div class="ag ${E.agentActif?'':'actif'}"><b>Clipia (générale)</b><div class="tags"><i>tous les outils</i></div><p class="aide" style="margin:0 0 8px">Elle choisit seule les agents à mobiliser.</p><button class="btn mini" data-a="actif" data-id="">${E.agentActif?'Parler à Clipia':'✓ Active'}</button></div>`+
-  E.agents.map(a=>`<div class="ag ${E.agentActif===a.id?'actif':''}"><b>${esc(a.nom)}</b><p class="aide" style="margin:2px 0 0">${esc(a.role)}</p><div class="tags">${a.outils.map(o=>`<i>${esc(LIBELLE_OUTIL[o]||o)}</i>`).join('')}${a.sousAgents.length?`<i>↳ ${esc(a.sousAgents.join(', '))}</i>`:''}</div><div class="rang"><button class="btn mini" data-a="actif" data-id="${a.id}">${E.agentActif===a.id?'✓ Actif':'Parler à lui'}</button><button class="btn mini" data-a="edit" data-id="${a.id}">Modifier</button></div></div>`).join('')+
+  E.agents.map(a=>`<div class="ag ${E.agentActif===a.id?'actif':''}"><b>${esc(a.nom)}</b><p class="aide" style="margin:2px 0 0">${esc(a.role)}</p><div class="tags">${a.outils.map(o=>`<i>${esc(LIBELLE_OUTIL[o]||o)}</i>`).join('')}${a.sousAgents.length?`<i>↳ ${esc(a.sousAgents.join(', '))}</i>`:''}${a.moteur&&a.moteur!=='auto'&&MOTEURS[a.moteur]?`<i>🧠 ${esc(MOTEURS[a.moteur].court||MOTEURS[a.moteur].nom)}</i>`:''}</div><div class="rang"><button class="btn mini" data-a="actif" data-id="${a.id}">${E.agentActif===a.id?'✓ Actif':'Parler à lui'}</button><button class="btn mini" data-a="edit" data-id="${a.id}">Modifier</button></div></div>`).join('')+
   `<button class="btn p" data-a="nouveau" style="margin-top:6px">+ Nouvel agent</button><button class="btn" data-a="equipe">✨ Demander à Clipia de créer une équipe</button>`;
   p.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
     if(a==='actif'){E.agentActif=b.dataset.id;sauver();majMoteur();majAgents();if(b.dataset.id)toast('Agent actif : <b>'+esc(E.agents.find(x=>x.id===b.dataset.id).nom)+'</b>. Retourne dans Parler.')}
@@ -256,18 +270,20 @@ function majAgents(){
 }
 window.UI={majAgents};
 function formAgent(a){
-  const n=a||{id:'',nom:'',role:'',instructions:'',outils:['code'],sousAgents:[]};
+  const n=a||{id:'',nom:'',role:'',instructions:'',outils:['code'],sousAgents:[],moteur:'auto'};
   libre(`<h2>${a?'Modifier':'Nouvel'} agent</h2>
   <div class="champ"><label>Nom</label><input type="text" id="an" value="${esc(n.nom)}" placeholder="Ex : Community manager"></div>
   <div class="champ"><label>Rôle (une phrase)</label><input type="text" id="ar" value="${esc(n.role)}"></div>
   <div class="champ"><label>Instructions</label><textarea id="ai" rows="5" style="min-height:110px;max-height:240px">${esc(n.instructions)}</textarea></div>
   <label>Pouvoirs de cet agent</label><div class="rang champ" id="ao">${TOUS_OUTILS.filter(o=>o!=='pc').map(o=>`<span class="choix ${n.outils.includes(o)?'on':''}" data-o="${o}">${esc(LIBELLE_OUTIL[o])}</span>`).join('')}</div>
+  <label>Cerveau de cet agent</label><div class="champ">${menuMoteurs('amo',n.moteur||'auto')}
+  <p class="aide" style="margin:6px 0 0">Chaque agent peut avoir le sien : le codeur sur GLM, le reste sur Groq, ou tout sur ton FCML.</p></div>
   <label>Sous-agents qu'il peut mobiliser</label><div class="rang champ" id="as">${E.agents.filter(x=>x.id!==n.id).map(x=>`<span class="choix ${n.sousAgents.some(s=>norm(s)===norm(x.nom))?'on':''}" data-s="${esc(x.nom)}">${esc(x.nom)}</span>`).join('')||'<span class="aide">Aucun autre agent.</span>'}</div>
   ${blocVoix(voixAgent(a))}
   <button class="btn p" id="asv">Enregistrer</button>${a?'<button class="btn danger" id="asu">Supprimer</button>':''}`,r=>{
     bindBlocVoix(r);$$('#ao .choix,#as .choix',r).forEach(c=>c.onclick=()=>c.classList.toggle('on'));
     $('#asv',r).onclick=()=>{const nom=$('#an',r).value.trim();if(!nom)return;const outils=$$('#ao .choix.on',r).map(c=>c.dataset.o),sa=$$('#as .choix.on',r).map(c=>c.dataset.s);if(sa.length&&!outils.includes('deleguer'))outils.push('deleguer');
-      const ag={id:a?a.id:norm(nom).replace(/[^a-z0-9]+/g,'-')||('a'+Date.now()),nom,role:$('#ar',r).value.trim()||'Agent personnalisé',instructions:$('#ai',r).value.trim(),outils:outils.length?outils:['memoire'],sousAgents:sa,voix:(()=>{const v=lireBlocVoix(r);return{nom:v.nom,vitesse:v.vitesse,hauteur:v.hauteur,style:v.style}})()};
+      const ag={id:a?a.id:norm(nom).replace(/[^a-z0-9]+/g,'-')||('a'+Date.now()),nom,role:$('#ar',r).value.trim()||'Agent personnalisé',instructions:$('#ai',r).value.trim(),outils:outils.length?outils:['memoire'],sousAgents:sa,moteur:($('#amo',r)||{}).value||'auto',voix:(()=>{const v=lireBlocVoix(r);return{nom:v.nom,vitesse:v.vitesse,hauteur:v.hauteur,style:v.style}})()};
       const k=E.agents.findIndex(x=>x.id===ag.id);if(k>=0)E.agents[k]=ag;else E.agents.push(ag);sauver();fermerTout();majAgents()};
     const su=$('#asu',r);if(su)su.onclick=()=>{E.agents=E.agents.filter(x=>x.id!==a.id);if(E.agentActif===a.id)E.agentActif='';sauver();fermerTout();majAgents();majMoteur()}});
 }
@@ -294,7 +310,7 @@ function majReglages(){
   <h3>Enregistrement</h3>
   <div class="carte-m ${M.lire('autoSave',!!NATIF)?'on':''}" id="rAuto"><span class="r"></span><div><b>Enregistrer automatiquement mes créations</b><span>Dans Téléchargements/Clipia du téléphone.</span></div></div>
   <h3>Données</h3><button class="btn danger" id="rEff">🗑 Effacer la conversation</button>
-  <p class="aide" style="text-align:center">Clipia X10 ${VERSION} — CLENDAX · Clin Fabrice<br>Tes clés restent sur ce téléphone et ne sont envoyées qu'au service choisi.</p>`;
+  <p class="aide" style="text-align:center">Clipia X10.1 ${VERSION} — CLENDAX · Clin Fabrice<br>Tes clés restent sur ce téléphone et ne sont envoyées qu'au service choisi.</p>`;
   chargerVoix();
   $('#rAssist').onclick=()=>assistant(0);
   $$('.carte-m[data-m]',p).forEach(c=>c.onclick=()=>configMoteur(c.dataset.m));
@@ -355,7 +371,7 @@ const A=$('#assist');let etapeA=0;const NB=7;
 function exemple(){const P=E.profil,n=P.prenom||'ami';const l={chaleureux:P.tu?`Salut ${n} ! Ravie de t'aider, dis-moi tout.`:`Bonjour ${n} ! Ravie de vous aider, dites-moi tout.`,pro:P.tu?`Bonjour ${n}. Je suis prête, quelle est ta demande ?`:`Bonjour ${n}. Je suis prête, quelle est votre demande ?`,direct:P.tu?`${n}, je t'écoute. Vas-y.`:`${n}, je vous écoute. Allez-y.`,decontracte:P.tu?`Hey ${n} ! On fait quoi aujourd'hui ?`:`Bonjour ${n} ! On fait quoi aujourd'hui ?`};return l[P.ton]||l.chaleureux}
 function assistant(n){
   etapeA=n;A.classList.add('on');const P=E.profil;let corps='',titre='',peutPasser=false;
-  if(n===0){titre='Bienvenue 👋';corps=`<p class="doux">Je suis <b>Clipia X10</b>. Je code, je crée des images, des musiques et des vidéos, et je dirige des agents — tout depuis ton téléphone. Quelques réglages et on commence.</p><div class="champ"><label>Comment dois-je t'appeler ?</label><input type="text" id="aPrenom" value="${esc(P.prenom)}" placeholder="Ton prénom ou surnom" autocomplete="off"></div>`}
+  if(n===0){titre='Bienvenue 👋';corps=`<p class="doux">Je suis <b>Clipia X10.1</b>. Je code, je crée des images, des musiques et des vidéos, et je dirige des agents — tout depuis ton téléphone. Quelques réglages et on commence.</p><div class="champ"><label>Comment dois-je t'appeler ?</label><input type="text" id="aPrenom" value="${esc(P.prenom)}" placeholder="Ton prénom ou surnom" autocomplete="off"></div>`}
   if(n===1){titre='Comment dois-je te parler ?';corps=`<label>Tutoiement ou vouvoiement</label><div class="rang champ" id="aTu"><span class="choix ${P.tu?'on':''}" data-v="1">Tu</span><span class="choix ${P.tu?'':'on'}" data-v="0">Vous</span></div>
   <label>Mon ton</label><div class="rang champ" id="aTon">${[['chaleureux','Chaleureux'],['pro','Professionnel'],['direct','Direct'],['decontracte','Décontracté']].map(([k,l])=>`<span class="choix ${P.ton===k?'on':''}" data-v="${k}">${l}</span>`).join('')}</div>
   <label>Longueur de mes réponses</label><div class="rang champ" id="aLg"><span class="choix ${P.longueur==='courte'?'on':''}" data-v="courte">Courtes (1 à 3 phrases)</span><span class="choix ${P.longueur==='detaillee'?'on':''}" data-v="detaillee">Détaillées</span></div>

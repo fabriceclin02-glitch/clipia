@@ -1,6 +1,6 @@
 'use strict';
-/* Clipia X10 mobile — noyau : stockage, réseau, moteurs de texte, enregistrement de fichiers */
-const VERSION='8.11.0';
+/* Clipia X10.1 mobile — noyau : stockage, réseau, moteurs de texte, enregistrement de fichiers */
+const VERSION='10.1.0';
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -15,6 +15,8 @@ const E={
   moteur:M.lire('moteur','libre'),
   cles:M.lire('cles',{}),            // groq, gemini, openrouter, pollinations, hf
   modeles:M.lire('modeles',{}),
+  moteursPar:M.lire('moteursPar',{}),   // choix du moteur par catégorie et par agent
+  moteurPref:'',                       // moteur imposé pour la demande en cours
   pc:M.lire('pc',{url:'',jeton:''}),
   agents:M.lire('agents',null),
   agentActif:M.lire('agentActif',''),
@@ -24,7 +26,7 @@ const E={
   // volatile
   conversation:false,occupe:false,ecoute:false,parle:false,niveau:0,creation:false
 };
-const sauver=()=>{M.ecrire('profil',E.profil);M.ecrire('moteur',E.moteur);M.ecrire('cles',E.cles);M.ecrire('modeles',E.modeles);M.ecrire('pc',E.pc);M.ecrire('agents',E.agents);M.ecrire('agentActif',E.agentActif);M.ecrire('memoire',E.memoire.slice(-40));M.ecrire('messages',E.messages.slice(-40).map(m=>({role:m.role,contenu:m.contenu,cr:m.cr||[]})));M.ecrire('voixActive',E.voixActive);M.ecrire('voixNom',E.voixNom);M.ecrire('vitesse',E.vitesse)};
+const sauver=()=>{M.ecrire('profil',E.profil);M.ecrire('moteur',E.moteur);M.ecrire('cles',E.cles);M.ecrire('modeles',E.modeles);M.ecrire('moteursPar',E.moteursPar);M.ecrire('pc',E.pc);M.ecrire('agents',E.agents);M.ecrire('agentActif',E.agentActif);M.ecrire('memoire',E.memoire.slice(-40));M.ecrire('messages',E.messages.slice(-40).map(m=>({role:m.role,contenu:m.contenu,cr:m.cr||[]})));M.ecrire('voixActive',E.voixActive);M.ecrire('voixNom',E.voixNom);M.ecrire('vitesse',E.vitesse)};
 
 /* ── réseau : natif Android (sans CORS) ou fetch ─────────────────────────── */
 const b64Blob=(b64,mime)=>{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:(mime||'application/octet-stream').split(';')[0]})};
@@ -120,18 +122,40 @@ const MOTEURS={
     desc:'Plein de modèles gratuits avec une clé gratuite.',etapes:['Ouvre le lien et connecte-toi.','Crée une clé (Create Key).','Colle-la ici.']},
   zai:{nom:'GLM-5.3 de Z.ai (code)',court:'🧠 GLM-5.3',base:'https://api.z.ai/api/paas/v4',lien:'https://z.ai/manage-apikey/apikey-list',ph:'clé Z.ai',defaut:'glm-5.3',
     desc:'Très bon en code et en tâches longues. Facultatif, payant à l\'usage (ta propre clé Z.ai).',etapes:['Ouvre le lien et connecte-toi à Z.ai.','Crée une clé API (API Keys).','Colle-la ici : Clipia utilisera GLM-5.3 pour coder.']},
+  fcml:{nom:'Clipia FCML 1.1 — ton modèle',court:'🔮 FCML',base:'',lien:'https://github.com/fabriceclin02-glitch/clipia/tree/main/fcml',ph:'http://192.168.1.20:11434',defaut:'clipia-fcml:1.1',adresse:true,
+    desc:'Ton propre modèle, sur ton ordinateur. Rien ne sort de chez toi : aucun compte, aucune clé, et ça marche sans internet tant que le téléphone et le PC sont sur le même Wi-Fi.',
+    etapes:['Sur l\'ordinateur : installe Ollama, puis lance « Construire Clipia FCML.bat ».','Toujours sur l\'ordinateur, ouvre le serveur au réseau : OLLAMA_HOST=0.0.0.0 ollama serve','Ici, colle l\'adresse de l\'ordinateur, par exemple http://192.168.1.20:11434 (ipconfig te la donne).']},
   pc:{nom:'Mon PC (Clipia X10 sur ordinateur)',court:'🖥 Mon PC',desc:'Toute la puissance de Clipia sur ton ordinateur, pilotée d\'ici.'},
   libre:{nom:'Libre (sans clé)',court:'⚡ Libre',base:'https://text.pollinations.ai/openai',defaut:'',desc:'Sans compte ni clé, mais très limité (1 demande toutes les 30 s environ, modèle modeste). Dépannage seulement.'}
 };
 const ORDRE_SECOURS=['groq','gemini','openrouter','pollinations'];
+/* FCML n'a pas de clé : le champ contient l'adresse de l'ordinateur. */
+const baseDe=id=>MOTEURS[id].adresse?String(E.cles[id]||'').trim().replace(/\/+$/,'')+'/v1':MOTEURS[id].base;
+const sansCle=id=>!!MOTEURS[id].adresse;
 const aCle=id=>!!(E.cles[id]&&E.cles[id].trim());
 const nettoyerCle=t=>String(t||'').replace(/[\s\u200b\u00a0"']+/g,'').replace(/^Bearer/i,'');
-function moteursPrets(){const l=[];if(E.moteur==='pc'&&E.pc.url)l.push('pc');else if(E.moteur!=='libre'&&E.moteur!=='pc'&&aCle(E.moteur))l.push(E.moteur);
-  ORDRE_SECOURS.forEach(i=>{if(aCle(i)&&!l.includes(i))l.push(i)});if(!l.includes('libre'))l.push('libre');return l}
+const moteurDispo=id=>id==='pc'?!!E.pc.url:id==='libre'?true:aCle(id);
+/* `pref` vient d'une catégorie d'atelier ou d'un agent : il passe devant, et
+   les autres restent en secours — on ne laisse jamais la personne sans réponse. */
+function moteursPrets(pref){const l=[];
+  const p=pref||E.moteurPref;
+  if(p&&p!=='auto'&&MOTEURS[p]&&moteurDispo(p))l.push(p);
+  if(E.moteur==='pc'&&E.pc.url){if(!l.includes('pc'))l.push('pc')}
+  else if(E.moteur!=='libre'&&E.moteur!=='pc'&&aCle(E.moteur)&&!l.includes(E.moteur))l.push(E.moteur);
+  ORDRE_SECOURS.forEach(i=>{if(aCle(i)&&!l.includes(i))l.push(i)});
+  if(aCle('fcml')&&!l.includes('fcml'))l.push('fcml');
+  if(!l.includes('libre'))l.push('libre');return l}
+/* La liste proposée dans les menus déroulants : « automatique » puis ce qui marche. */
+function choixMoteurs(){return [{id:'auto',nom:'Automatique (le plus rapide disponible)',pret:true}]
+  .concat(Object.keys(MOTEURS).map(id=>({id,nom:MOTEURS[id].court||MOTEURS[id].nom,pret:moteurDispo(id)})))}
+function menuMoteurs(idSelect,valeur){
+  return `<select id="${idSelect}" class="selmot">`+choixMoteurs().map(m=>
+    `<option value="${m.id}" ${m.id===(valeur||'auto')?'selected':''} ${m.pret?'':'disabled'}>${m.nom}${m.pret?'':' — à configurer'}</option>`).join('')+'</select>';}
 const modeleDe=id=>E.modeles[id]||MOTEURS[id].defaut;
 
 async function modelesDe(id){
-  const m=MOTEURS[id];const r=await net(m.base+'/models',{headers:{Authorization:'Bearer '+E.cles[id]},delai:25000});
+  const m=MOTEURS[id];const h=sansCle(id)?{}:{Authorization:'Bearer '+E.cles[id]};
+  const r=await net(baseDe(id)+'/models',{headers:h,delai:25000});
   if(!r.ok)throw new Error(messageHttp(r,m.nom));
   const j=JSON.parse(r.texte);const l=(j.data||j.models||[]).map(x=>(x.id||x.name||'').replace(/^models\//,'')).filter(Boolean);
   return l;
@@ -163,10 +187,10 @@ async function appelChat(id,msgs){
   if(id==='pc'){const dernier=[...msgs].reverse().find(m=>m.role==='user');return appelPC(dernier?dernier.content:'')}
   const m=MOTEURS[id];
   const modele=id==='pollinations'?await choisirModelePollinations():modeleDe(id);
-  const h={'content-type':'application/json'};if(id!=='libre')h.authorization='Bearer '+E.cles[id];
+  const h={'content-type':'application/json'};if(id!=='libre'&&!sansCle(id))h.authorization='Bearer '+E.cles[id];
   if(id==='openrouter'){h['HTTP-Referer']='https://fabriceclin02-glitch.github.io/clipia/';h['X-Title']='Clipia'}
   const corps={messages:msgs,temperature:.7};if(modele)corps.model=modele;
-  const url=m.base+(id==='libre'?'':'/chat/completions');
+  const url=baseDe(id)+(id==='libre'?'':'/chat/completions');
   for(let essai=0;;essai++){
     const r=await net(url,{method:'POST',headers:h,body:JSON.stringify(corps)});
     if(!r.ok&&id==='libre'&&(r.status===402||r.status===429)&&essai<1){
@@ -180,8 +204,8 @@ async function appelChat(id,msgs){
   }
 }
 /* Appelle le premier moteur disponible ; renvoie {texte, moteur} */
-async function llm(msgs){
-  let derniere=null;const ordre=moteursPrets();
+async function llm(msgs,pref){
+  let derniere=null;const ordre=moteursPrets(pref);
   for(const id of ordre){try{const t=await appelChat(id,msgs);return{texte:t,moteur:id}}catch(e){derniere=e}}
   throw derniere||new Error('Aucun moteur disponible.');
 }

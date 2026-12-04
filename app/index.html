@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<title>Clipia X10</title>
-<meta name="description" content="Clipia X10 sur téléphone : parle-lui, elle code, crée images, musiques et vidéos, et dirige des agents.">
+<title>Clipia X10.1</title>
+<meta name="description" content="Clipia X10.1 sur téléphone : parle-lui, elle code, crée images, musiques et vidéos, et dirige des agents.">
 <meta name="theme-color" content="#080a1c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icones/favicon-32.png">
@@ -70,6 +70,9 @@ label{display:block;font-size:13px;color:var(--doux);margin:0 0 6px}
 .st button{flex:0 0 auto}
 /* barre d'onglets */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:12;height:calc(var(--tab) + var(--bas));padding-bottom:var(--bas);display:flex;background:#0b0e2af2;border-top:1px solid var(--bord)}
+select.selmot{width:100%;background:#15152a;color:#e8eaff;border:1px solid #2a2a44;border-radius:12px;padding:11px 12px;font:inherit;font-size:14px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8b90b5 50%),linear-gradient(135deg,#8b90b5 50%,transparent 50%);background-position:calc(100% - 18px) 19px,calc(100% - 13px) 19px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+select.selmot:focus{outline:0;border-color:#7c5cff}
+select.selmot option:disabled{color:#5c6088}
 nav.tabs button{flex:1;min-width:0;background:none;border:0;color:var(--doux);font:inherit;font-size:10.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
 nav.tabs button span{font-size:21px;line-height:1}
 nav.tabs button.on{color:#fff}nav.tabs button.on span{filter:drop-shadow(0 0 8px #7c5cff)}
@@ -137,7 +140,7 @@ p.doux,.aide{color:var(--doux);font-size:14px;margin:0 0 12px}.aide{font-size:12
 <section class="vue" id="v-studio"><div class="plein" id="pStudio"></div></section>
 <section class="vue" id="v-parler">
   <header class="h">
-    <div><div class="logo">CLIPIA<small>X10</small></div><div class="etat"><span class="point" id="point"></span><span id="etatTexte">Prête</span></div></div>
+    <div><div class="logo">CLIPIA<small>X10.1</small></div><div class="etat"><span class="point" id="point"></span><span id="etatTexte">Prête</span></div></div>
     <span class="moteur" id="moteurAff" role="button">⚡ …</span>
     <button class="rond" id="bHist" aria-label="Historique" style="width:40px;height:40px;font-size:17px">🗨</button>
   </header>
@@ -166,6 +169,7 @@ p.doux,.aide{color:var(--doux);font-size:14px;margin:0 0 12px}.aide{font-size:12
 <section class="vue" id="v-agents"><div class="plein" id="pAgents"></div></section>
 
 <!-- RÉGLAGES -->
+<section class="vue" id="v-auto"><div class="plein" id="pAuto"></div></section>
 <section class="vue" id="v-reglages"><div class="plein" id="pReglages"></div></section>
 
 <nav class="tabs">
@@ -173,6 +177,7 @@ p.doux,.aide{color:var(--doux);font-size:14px;margin:0 0 12px}.aide{font-size:12
   <button data-v="parler"><span>🎙</span>Parler</button>
   <button data-v="creer"><span>✨</span>Créer</button>
   <button data-v="agents"><span>🧩</span>Agents</button>
+  <button data-v="auto"><span>⚡</span>Auto</button>
   <button data-v="store"><span>🏬</span>Store</button>
   <button data-v="reglages"><span>⚙</span>Réglages</button>
 </nav>
@@ -195,5 +200,6 @@ p.doux,.aide{color:var(--doux);font-size:14px;margin:0 0 12px}.aide{font-size:12
 <script src="js/kodi.js"></script>
 <script src="js/chat-ui.js"></script>
 <script src="js/chat-pc.js"></script>
+<script src="js/automatisation.js"></script>
 </body>
 </html>
