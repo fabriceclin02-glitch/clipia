@@ -1,0 +1,137 @@
+# Postes des agents Clipia : un conteneur isolé par agent + une porte d'entrée + un tunnel https gratuit.
+# Ne pas modifier à la main : les jetons sont dans le fichier .env (créé par installer.sh).
+x-poste: &poste
+  pull_policy: never   # image construite par installer.sh
+  image: clipia-poste:1
+  restart: unless-stopped
+  mem_limit: 1g
+  shm_size: 256m
+  env_file: [{path: ./mail.env, required: false}]
+  networks: [postes]
+
+services:
+  clipia:
+    <<: *poste
+    hostname: clipia
+    environment:
+      AGENT: clipia
+      JETON: ${JETON_CLIPIA:?lance installer.sh}
+    volumes: ["clipia:/home/poste"]
+
+  codeur:
+    <<: *poste
+    hostname: codeur
+    environment:
+      AGENT: codeur
+      JETON: ${JETON_CODEUR:?lance installer.sh}
+    volumes: ["codeur:/home/poste"]
+
+  illustrateur:
+    <<: *poste
+    hostname: illustrateur
+    environment:
+      AGENT: illustrateur
+      JETON: ${JETON_ILLUSTRATEUR:?lance installer.sh}
+    volumes: ["illustrateur:/home/poste"]
+
+  compositeur:
+    <<: *poste
+    hostname: compositeur
+    environment:
+      AGENT: compositeur
+      JETON: ${JETON_COMPOSITEUR:?lance installer.sh}
+    volumes: ["compositeur:/home/poste"]
+
+  realisateur:
+    <<: *poste
+    hostname: realisateur
+    environment:
+      AGENT: realisateur
+      JETON: ${JETON_REALISATEUR:?lance installer.sh}
+    volumes: ["realisateur:/home/poste"]
+
+  chef:
+    <<: *poste
+    hostname: chef
+    environment:
+      AGENT: chef
+      JETON: ${JETON_CHEF:?lance installer.sh}
+    volumes: ["chef:/home/poste"]
+
+  psychologue:
+    <<: *poste
+    hostname: psychologue
+    environment:
+      AGENT: psychologue
+      JETON: ${JETON_PSYCHOLOGUE:?lance installer.sh}
+    volumes: ["psychologue:/home/poste"]
+
+  coach:
+    <<: *poste
+    hostname: coach
+    environment:
+      AGENT: coach
+      JETON: ${JETON_COACH:?lance installer.sh}
+    volumes: ["coach:/home/poste"]
+
+  conteur:
+    <<: *poste
+    hostname: conteur
+    environment:
+      AGENT: conteur
+      JETON: ${JETON_CONTEUR:?lance installer.sh}
+    volumes: ["conteur:/home/poste"]
+
+  professeur:
+    <<: *poste
+    hostname: professeur
+    environment:
+      AGENT: professeur
+      JETON: ${JETON_PROFESSEUR:?lance installer.sh}
+    volumes: ["professeur:/home/poste"]
+
+  conseil:
+    <<: *poste
+    hostname: conseil
+    environment:
+      AGENT: conseil
+      JETON: ${JETON_CONSEIL:?lance installer.sh}
+    volumes: ["conseil:/home/poste"]
+
+  porte:
+    image: clipia-poste:1
+    pull_policy: never
+    restart: unless-stopped
+    command: ["node", "porte.js"]
+    environment:
+      AGENTS: clipia,codeur,illustrateur,compositeur,realisateur,chef,psychologue,coach,conteur,professeur,conseil
+    ports: ["127.0.0.1:8100:8080"]
+    networks: [postes]
+    depends_on: [clipia, codeur, illustrateur, compositeur, realisateur, chef, psychologue, coach, conteur, professeur, conseil]
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.11.0
+    restart: unless-stopped
+    # Sans TUNNEL_JETON : tunnel rapide gratuit (adresse *.trycloudflare.com, change à chaque redémarrage).
+    # Avec TUNNEL_JETON (tunnel nommé Cloudflare) : adresse fixe.
+    command: ${TUNNEL_COMMANDE:-tunnel --no-autoupdate --url http://porte:8080}
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_JETON:-}
+    networks: [postes]
+    depends_on: [porte]
+
+networks:
+  postes: {}
+
+volumes:
+  clipia: {}
+  codeur: {}
+  illustrateur: {}
+  compositeur: {}
+  realisateur: {}
+  chef: {}
+  psychologue: {}
+  coach: {}
+  conteur: {}
+  professeur: {}
+  conseil: {}
