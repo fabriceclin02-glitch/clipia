@@ -217,3 +217,116 @@ if(window.OUTILS_PLUS&&!OUTILS_PLUS.some(o=>o.id==='webrenov'))
   OUTILS_PLUS.splice(1,0,{id:'webrenov',ico:'📊',nom:'Web Rénov : résultats des agents',ouvrir:()=>ouvrirLien(WEB_RENOV)});
 if(window.OUTILS_PLUS&&!OUTILS_PLUS.some(o=>o.id==='comfy'))
   OUTILS_PLUS.push({id:'comfy',ico:'🎨',nom:'ComfyUI (mon PC)',ouvrir:configComfy});
+
+/* ═══ 8. STUDIO EN LIGNE GRATUIT : vidéo, musique, 3D (démos Hugging Face) ═══
+   Tout part du téléphone, sans PC ni crédit. Jeton Hugging Face gratuit
+   facultatif (Réglages → clé « hf ») : il donne plus de quota quotidien. */
+const HF_STUDIO={
+  video:'https://lightricks-ltx-video-distilled.hf.space',
+  musique:'https://ace-music-ace-step.hf.space',
+  d3:['https://trellis-community-trellis.hf.space']
+};
+function hfEntetes(json){const h={};if(json)h['content-type']='application/json';try{if(aCle('hf'))h.authorization='Bearer '+E.cles.hf.trim()}catch(e){}return h}
+function messageHF(brut,quoi){
+  const t=String(brut||'');
+  if(/quota|exceeded|GPU limit|ZeroGPU/i.test(t))return quoi+' : quota gratuit de Hugging Face épuisé pour le moment. Ajoute un jeton Hugging Face gratuit (Réglages) ou réessaie plus tard.';
+  if(/sleep|paused|building|503|502/i.test(t))return quoi+' : la démo gratuite est en pause ou se réveille. Réessaie dans 2 ou 3 minutes.';
+  return quoi+' : la démo gratuite n\'a pas répondu ('+(t.replace(/\s+/g,' ').slice(0,90)||'erreur inconnue')+'). Réessaie plus tard.'}
+const sessionHF=()=>Math.random().toString(36).slice(2,13);
+async function gradio(host,fn,data,{quoi='Démo',delai=420000,session}={}){
+  fn=fn.replace(/^\//,'');const corps={data};if(session)corps.session_hash=session;
+  let r;try{r=await net(host+'/gradio_api/call/'+fn,{method:'POST',headers:hfEntetes(true),body:JSON.stringify(corps),delai:45000})}catch(e){throw new Error(messageHF(e.message,quoi))}
+  if(!r.ok)throw new Error(messageHF(r.status+' '+(r.texte||''),quoi));
+  let id;try{id=JSON.parse(r.texte).event_id}catch(e){}if(!id)throw new Error(messageHF(r.texte,quoi));
+  let ev;try{ev=await net(host+'/gradio_api/call/'+fn+'/'+id,{headers:hfEntetes(),delai})}catch(e){throw new Error(messageHF(e.message,quoi))}
+  const t=ev.texte||'';const m=/event:\s*complete\s*\r?\ndata:\s*(.+)/.exec(t);
+  if(!m){const e=/event:\s*error\s*\r?\ndata:\s*(.*)/.exec(t);throw new Error(messageHF((e&&e[1]&&e[1]!=='null')?e[1]:t.slice(-200),quoi))}
+  return JSON.parse(m[1])}
+function urlFichierHF(host,f){if(!f)return null;if(f.video)f=f.video;if(typeof f==='string')return /^https?:/.test(f)?f:host+'/gradio_api/file='+f;return f.url||(f.path?host+'/gradio_api/file='+f.path:null)}
+async function telechargerHF(host,f,quoi){const u=urlFichierHF(host,f);if(!u)throw new Error(quoi+' : la démo n\'a rendu aucun fichier.');
+  const r=await net(u,{headers:hfEntetes(),binaire:true,delai:120000});if(!r.ok||!r.blob)throw new Error(quoi+' : téléchargement impossible ('+r.status+').');return r.blob}
+async function envoyerHF(host,blob,nom){
+  const b='----clipia'+Date.now().toString(36);
+  const corps=new Blob(['--'+b+'\r\nContent-Disposition: form-data; name="files"; filename="'+nom+'"\r\nContent-Type: '+(blob.type||'application/octet-stream')+'\r\n\r\n',blob,'\r\n--'+b+'--\r\n']);
+  const h=hfEntetes();h['content-type']='multipart/form-data; boundary='+b;
+  const r=await net(host+'/gradio_api/upload',{method:'POST',headers:h,blob:corps,delai:90000});
+  if(!r.ok)throw new Error(messageHF(r.status+' '+(r.texte||''),'Envoi de l\'image'));const l=JSON.parse(r.texte);return l[0]}
+const fichierGradio=(chemin,nom,mime)=>({path:chemin,orig_name:nom,mime_type:mime,meta:{_type:'gradio.FileData'}});
+
+/* Vidéo (LTX-Video distillé) : un clip de 2 à 8 secondes depuis une description en anglais */
+async function videoEnLigne(prompt,{duree=4,vertical=false}={}){
+  const d=await gradio(HF_STUDIO.video,'text_to_video',[String(prompt).slice(0,800),'worst quality, inconsistent motion, blurry, jittery, distorted',null,null,vertical?704:512,vertical?512:704,'text-to-video',Math.max(2,Math.min(8,+duree||4)),9,42,true,1,true],{quoi:'Vidéo en ligne'});
+  return telechargerHF(HF_STUDIO.video,d[0],'Vidéo en ligne')}
+/* Musique (ACE-Step) : chanson ou instrumental, avec paroles facultatives */
+async function musiqueEnLigne(style,paroles,duree){
+  const d=await gradio(HF_STUDIO.musique,'__call__',[Math.max(10,Math.min(120,+duree||40)),String(style||'pop, piano, warm').slice(0,300),String(paroles||'[instrumental]').slice(0,2000),27,15,'euler','apg',10,null,0.5,0,3,true,false,true,null,0,0,false,0.5,null,'none'],{quoi:'Musique en ligne'});
+  return telechargerHF(HF_STUDIO.musique,d[0],'Musique en ligne')}
+/* 3D (TRELLIS) : image → objet 3D .glb (+ vidéo de présentation qui tourne) */
+async function objet3dEnLigne(image,{info}={}){
+  let err;
+  for(const host of HF_STUDIO.d3){
+    try{
+      const s=sessionHF();info&&info('J\'envoie l\'image à l\'atelier 3D…');
+      try{await gradio(host,'start_session',[],{quoi:'3D en ligne',session:s,delai:60000})}catch(e){}
+      const chemin=await envoyerHF(host,image,'objet.png');let img=fichierGradio(chemin,'objet.png',image.type||'image/png');
+      try{const p=await gradio(host,'preprocess_image',[img],{quoi:'3D en ligne',session:s,delai:120000});if(p&&p[0]&&p[0].path)img=fichierGradio(p[0].path,'objet.png','image/png')}catch(e){}
+      info&&info('Je sculpte l\'objet 3D (1 à 3 minutes)…');
+      const d=await gradio(host,'generate_and_extract_glb',[img,[],0,7.5,12,3,12,'stochastic',0.95,1024],{quoi:'3D en ligne',session:s});
+      const glb=await telechargerHF(host,d[2]||d[1],'3D en ligne');let apercu=null;try{if(d[0])apercu=await telechargerHF(host,d[0],'3D en ligne')}catch(e){}
+      return {glb:new Blob([glb],{type:'model/gltf-binary'}),apercu}
+    }catch(e){err=e}
+  }
+  throw err||new Error('3D en ligne indisponible.')}
+Object.assign(window,{gradio,videoEnLigne,musiqueEnLigne,objet3dEnLigne,HF_STUDIO});
+try{ICO['3d']='🧊'}catch(e){}
+try{EXT['3d']='glb'}catch(e){}
+
+/* Outils des agents */
+const NOUVEAUX_OUTILS={
+  video_ia:['Vidéo IA (en ligne, gratuite)','<outil nom="video_ia" titre="…" duree="2-8" format="horizontal|vertical">description du clip en anglais (sujet, action, mouvement de caméra, lumière)</outil> — crée un vrai clip vidéo animé par IA (démo gratuite en ligne, 1 à 3 minutes). Pour un montage d\'images avec texte et musique, utilise plutôt « video ».'],
+  musique_ia:['Chanson IA (en ligne, gratuite)','<outil nom="musique_ia" titre="…" style="genres et instruments en anglais, ex : french pop, piano, female vocal, 100 bpm" duree="10-120">paroles avec [verse] [chorus] … ou [instrumental]</outil> — crée une vraie chanson chantée ou un instrumental réaliste (démo gratuite en ligne). Le compositeur intégré « musique » reste disponible hors ligne.'],
+  objet3d:['Objet 3D (en ligne, gratuit)','<outil nom="objet3d" titre="…">description de l\'objet en anglais, seul, centré, fond uni</outil> — crée une image de l\'objet puis le transforme en modèle 3D .glb (démo gratuite en ligne, 1 à 3 minutes).']
+};
+for(const [k,[lib,doc]] of Object.entries(NOUVEAUX_OUTILS)){if(!TOUS_OUTILS.includes(k))TOUS_OUTILS.push(k);LIBELLE_OUTIL[k]=lib;DOC_OUTILS[k]=doc}
+(()=>{const donner={realisateur:['video_ia'],compositeur:['musique_ia'],illustrateur:['objet3d','video_ia']};let maj=false;
+  if(M.lire('outilsHF10'))return;
+  E.agents.forEach(a=>{(donner[a.id]||[]).forEach(o=>{if(!a.outils.includes(o)){a.outils.push(o);maj=true}})});M.ecrire('outilsHF10',true);if(maj)sauver()})();
+const attrN=(v,d)=>{const n=parseFloat(v);return isFinite(n)?n:d};
+OUTILS_SYS.video_ia=async(a,ctx)=>{const at=a.at||{},c=(a.corps||'').trim();if(!c)return 'Description du clip manquante.';
+  (ctx.etape||(()=>{}))('Je tourne le clip vidéo en ligne (1 à 3 minutes)…');
+  const b=await videoEnLigne(c,{duree:attrN(at.duree,4),vertical:/vert|portrait/i.test(at.format||'')});
+  const cr=await nouvelleCreation('video',at.titre||'Clip IA',b,{fichier:((at.titre||'clip-ia').replace(/[^\p{L}\p{N}_-]+/gu,'-').slice(0,40))+'.mp4',source:'LTX-Video'});ctx.creations&&ctx.creations.push(cr.id);
+  return `Clip vidéo créé : « ${cr.titre} ».`};
+OUTILS_SYS.musique_ia=async(a,ctx)=>{const at=a.at||{};(ctx.etape||(()=>{}))('Je crée la chanson en ligne (1 à 3 minutes)…');
+  const b=await musiqueEnLigne(at.style,(a.corps||'').trim(),attrN(at.duree,40));const ext=/mpeg|mp3/.test(b.type)?'mp3':'wav';
+  const cr=await nouvelleCreation('musique',at.titre||'Chanson IA',b,{fichier:((at.titre||'chanson-ia').replace(/[^\p{L}\p{N}_-]+/gu,'-').slice(0,40))+'.'+ext,source:'ACE-Step'});ctx.creations&&ctx.creations.push(cr.id);
+  return `Chanson créée : « ${cr.titre} ».`};
+OUTILS_SYS.objet3d=async(a,ctx)=>{const at=a.at||{},c=(a.corps||'').trim();if(!c)return 'Description de l\'objet manquante.';const et=ctx.etape||(()=>{});
+  et('Je dessine l\'objet…');const img=await genererImage(c+', single object, centered, plain white background, studio lighting',{format:'carre',info:et});
+  const r=await objet3dEnLigne(img,{info:et});const nom=(at.titre||'objet-3d').replace(/[^\p{L}\p{N}_-]+/gu,'-').slice(0,40);
+  const cr=await nouvelleCreation('3d',at.titre||'Objet 3D',r.glb,{fichier:nom+'.glb',source:'TRELLIS'});ctx.creations&&ctx.creations.push(cr.id);
+  if(r.apercu){const v=await nouvelleCreation('video',(at.titre||'Objet 3D')+' (aperçu)',r.apercu,{fichier:nom+'-apercu.mp4'});ctx.creations&&ctx.creations.push(v.id)}
+  return `Objet 3D créé : « ${cr.titre} » (fichier .glb à ouvrir dans une appli 3D)${r.apercu?' avec sa vidéo d\'aperçu':''}.`};
+
+/* Studio en ligne à la main (menu Outils) */
+function studioEnLigne(){
+  libre(`<h2>🌐 Studio en ligne gratuit</h2><p class="doux">Vidéo, chanson et objet 3D créés par des démos open source gratuites (Hugging Face), directement depuis le téléphone. 1 à 3 minutes par création. ${aCle('hf')?'<span class="ok">Jeton Hugging Face actif ✓</span>':'Un jeton Hugging Face gratuit (Réglages) donne plus de quota.'}</p>
+  <div class="seg" id="stT" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" data-t="video">🎬 Vidéo</button><button class="btn" data-t="musique">🎤 Chanson</button><button class="btn" data-t="d3">🧊 3D</button></div>
+  <div class="champ"><label id="stL">Décris le clip (en français ou en anglais)</label><textarea id="stP" rows="3" placeholder="un chat roux qui saute sur un canapé, lumière du soir"></textarea></div>
+  <div class="champ" id="stPar" style="display:none"><label>Paroles (ou [instrumental])</label><textarea id="stPa" rows="4">[instrumental]</textarea></div>
+  <button class="btn p" id="stGo">Créer</button><div class="aide" id="stMsg"></div><div id="stRes"></div>`,r=>{
+    let t='video';const lab={video:'Décris le clip (en français ou en anglais)',musique:'Style (genres, instruments, voix, tempo)',d3:'Décris l\'objet'};
+    $$('#stT button',r).forEach(b=>b.onclick=()=>{t=b.dataset.t;$$('#stT button',r).forEach(x=>x.classList.toggle('p',x===b));$('#stL',r).textContent=lab[t];$('#stPar',r).style.display=t==='musique'?'':'none'});
+    $('#stGo',r).onclick=async()=>{const p=$('#stP',r).value.trim(),msg=$('#stMsg',r);if(!p)return toast('Écris d\'abord une description.');
+      const go=$('#stGo',r);go.disabled=true;const info=x=>msg.textContent=x;const ids=[];
+      try{
+        const ctx={etape:info,creations:ids};
+        if(t==='video')info(await OUTILS_SYS.video_ia({at:{titre:p.slice(0,30)},corps:p},ctx));
+        else if(t==='musique')info(await OUTILS_SYS.musique_ia({at:{titre:p.slice(0,30),style:p},corps:$('#stPa',r).value},ctx));
+        else info(await OUTILS_SYS.objet3d({at:{titre:p.slice(0,30)},corps:p},ctx));
+        for(const id of ids)$('#stRes',r).appendChild(await carte(id));
+      }catch(e){msg.innerHTML='<span class="ko">'+esc(e.message)+'</span>'}
+      go.disabled=false}})}
+window.studioEnLigne=studioEnLigne;
+if(window.OUTILS_PLUS&&!OUTILS_PLUS.some(o=>o.id==='studio'))
+  OUTILS_PLUS.splice(1,0,{id:'studio',ico:'🌐',nom:'Studio en ligne : vidéo, chanson, 3D',ouvrir:studioEnLigne});

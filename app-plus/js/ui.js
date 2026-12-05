@@ -47,7 +47,7 @@ async function carte(id){
   if(c.type==='image')tete=`<img src="${u}" alt="${esc(c.titre)}">`;
   else if(c.type==='musique')tete=`<audio controls src="${u}"></audio>`;
   else if(c.type==='video')tete=`<video controls playsinline src="${u}"></video>`;
-  else tete=`<div style="padding:14px;font-size:30px;text-align:center">${c.type==='app'?esc((c.meta&&c.meta.icone)||'🧩'):'💻'}</div>`;
+  else tete=`<div style="padding:14px;font-size:30px;text-align:center">${c.type==='app'?esc((c.meta&&c.meta.icone)||'🧩'):(ICO[c.type]||'💻')}</div>`;
   d.innerHTML=tete+`<div class="pied"><b>${esc(c.titre)}</b>${c.type==='code'||c.type==='app'?'<button data-a="ouvrir">▶ Ouvrir</button>':c.type==='image'?'<button data-a="ouvrir">⛶</button>':''}<button data-a="sauver">⬇ Enregistrer</button><button data-a="partager">↗</button></div>`;
   d.addEventListener('click',async e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;
     if(a==='ouvrir')visualiser(c);
