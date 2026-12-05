@@ -13,9 +13,9 @@ fermer_anr(){
     grep -q "isn't responding\|ne répond pas" /tmp/anr.xml || return 0
     XY=$(python3 -c "
 import re;x=open('/tmp/anr.xml',encoding='utf-8',errors='ignore').read()
-m=re.search(r'text=\"(Wait|Attendre)\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',x)
+m=re.search(r'text=\"(Close app|Fermer l.application)\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',x)
 print((int(m.group(2))+int(m.group(4)))//2,(int(m.group(3))+int(m.group(5)))//2) if m else print('')")
-    [ -n "$XY" ] && { note "Fenetre systeme « ne répond pas » du lanceur : appui sur Attendre"; adb shell input tap $XY; sleep 2; }
+    [ -n "$XY" ] && { note "Fenetre systeme « ne répond pas » du lanceur : appui sur Fermer (lanceur de l'émulateur)"; adb shell input tap $XY; sleep 2; }
   done
 }
 if adb install -r "$APK" >"$OUT/install.txt" 2>&1; then note "INSTALLATION : OK"; else note "INSTALLATION : ECHEC"; cat "$OUT/install.txt" >> "$R"; exit 1; fi
