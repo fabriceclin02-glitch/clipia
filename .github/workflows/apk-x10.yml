@@ -1,0 +1,99 @@
+name: Construire l'APK Clipia X10
+
+# Compile Clipia X10 (com.clendax.clipiax10) depuis android-x10/ + app-plus/.
+# Sans cle de signature dans les secrets, l'APK sort NON signee dans
+# android-x10/sortie/ : on la signe ensuite avec la cle de Fab (hors du depot).
+# Avec les secrets CLIPIA_X10_KEYSTORE_B64 / _MDP / _ALIAS, elle est signee ici
+# et rangee directement dans telechargements/.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android-x10/**'
+      - '!android-x10/sortie/**'
+      - '!android-x10/tests/**'
+      - 'app-plus/**'
+      - '.github/workflows/apk-x10.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-x10-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: SDK Android
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1 || true
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Compiler
+        working-directory: android-x10
+        run: |
+          set -o pipefail
+          gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/compilation.log"
+
+      - name: Signer si une cle est fournie, sinon garder la version non signee
+        env:
+          CLE_B64: ${{ secrets.CLIPIA_X10_KEYSTORE_B64 }}
+          CLE_MDP: ${{ secrets.CLIPIA_X10_KEYSTORE_MDP }}
+          CLE_ALIAS: ${{ secrets.CLIPIA_X10_KEY_ALIAS }}
+        run: |
+          set -e
+          SRC=$(find android-x10/app/build/outputs/apk/release -name '*.apk' | head -1)
+          VERSION=$(grep -oP 'versionName\s+"\K[^"]+' android-x10/app/build.gradle)
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          if [ -n "$CLE_B64" ]; then
+            printf '%s' "$CLE_B64" | base64 -d > "$RUNNER_TEMP/x10.jks"
+            mkdir -p telechargements
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/x10.jks" --ks-pass env:CLE_MDP --ks-key-alias "${CLE_ALIAS:-clipiax10}" \
+              --out "telechargements/Clipia-X10-$VERSION.apk" "$SRC"
+            "$BT/apksigner" verify --print-certs "telechargements/Clipia-X10-$VERSION.apk"
+            git add "telechargements/Clipia-X10-$VERSION.apk"
+          else
+            mkdir -p android-x10/sortie
+            cp "$SRC" "android-x10/sortie/Clipia-X10-$VERSION-non-signee.apk"
+            sha256sum "android-x10/sortie/Clipia-X10-$VERSION-non-signee.apk" > "android-x10/sortie/Clipia-X10-$VERSION-non-signee.apk.sha256"
+            git add -f android-x10/sortie
+          fi
+
+      - name: Ranger le resultat dans la branche
+        run: |
+          git config user.name  "Atelier Clipia"
+          git config user.email "actions@github.com"
+          if git diff --cached --quiet; then echo "Rien a ranger."; exit 0; fi
+          git commit -m "Clipia X10 : APK compilee par l'atelier"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Journal en cas d'echec
+        if: failure()
+        run: |
+          mkdir -p android-x10/sortie
+          tail -n 250 "$RUNNER_TEMP/compilation.log" > android-x10/sortie/echec-compilation.txt || echo "aucun journal" > android-x10/sortie/echec-compilation.txt
+          git config user.name  "Atelier Clipia"
+          git config user.email "actions@github.com"
+          git add -f android-x10/sortie/echec-compilation.txt
+          git commit -m "Clipia X10 : journal de compilation en echec" || exit 0
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"

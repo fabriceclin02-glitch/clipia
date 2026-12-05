@@ -1,6 +1,6 @@
 'use strict';
 /* Clipia X10 mobile — noyau : stockage, réseau, moteurs de texte, enregistrement de fichiers */
-const VERSION='8.11.0';
+const VERSION='10.1.0';
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -120,17 +120,21 @@ const MOTEURS={
     desc:'Plein de modèles gratuits avec une clé gratuite.',etapes:['Ouvre le lien et connecte-toi.','Crée une clé (Create Key).','Colle-la ici.']},
   zai:{nom:'GLM-5.3 de Z.ai (code)',court:'🧠 GLM-5.3',base:'https://api.z.ai/api/paas/v4',lien:'https://z.ai/manage-apikey/apikey-list',ph:'clé Z.ai',defaut:'glm-5.3',
     desc:'Très bon en code et en tâches longues. Facultatif, payant à l\'usage (ta propre clé Z.ai).',etapes:['Ouvre le lien et connecte-toi à Z.ai.','Crée une clé API (API Keys).','Colle-la ici : Clipia utilisera GLM-5.3 pour coder.']},
+  ollama:{nom:'Ollama (mon PC, gratuit)',court:'🦙 Ollama',base:'',lien:'https://ollama.com/download',ph:'(aucune clé)',defaut:'',
+    desc:'Gratuit et illimité, sur ton ordinateur. Adresse réglable : http://IP-du-PC:11434 ou l\'adresse https de ton tunnel Cloudflare.',etapes:['Installe Ollama sur ton PC et télécharge un modèle (ex. ollama pull qwen3).','Lance Ollama avec OLLAMA_ORIGINS=* (ou PC/Lancer-Ollama-pour-Clipia-Chat.bat).','Mets ici l\'adresse du PC ou du tunnel.']},
   pc:{nom:'Mon PC (Clipia X10 sur ordinateur)',court:'🖥 Mon PC',desc:'Toute la puissance de Clipia sur ton ordinateur, pilotée d\'ici.'},
   libre:{nom:'Libre (sans clé)',court:'⚡ Libre',base:'https://text.pollinations.ai/openai',defaut:'',desc:'Sans compte ni clé, mais très limité (1 demande toutes les 30 s environ, modèle modeste). Dépannage seulement.'}
 };
-const ORDRE_SECOURS=['groq','gemini','openrouter','pollinations'];
-const aCle=id=>!!(E.cles[id]&&E.cles[id].trim());
+const ORDRE_SECOURS=['ollama','groq','gemini','openrouter','pollinations'];
+const ollamaUrl=()=>String(M.lire('ollamaUrl','')||'').trim().replace(/\/+$/,'');
+const aCle=id=>id==='ollama'?!!(ollamaUrl()&&E.modeles.ollama):!!(E.cles[id]&&E.cles[id].trim());
 const nettoyerCle=t=>String(t||'').replace(/[\s\u200b\u00a0"']+/g,'').replace(/^Bearer/i,'');
 function moteursPrets(){const l=[];if(E.moteur==='pc'&&E.pc.url)l.push('pc');else if(E.moteur!=='libre'&&E.moteur!=='pc'&&aCle(E.moteur))l.push(E.moteur);
   ORDRE_SECOURS.forEach(i=>{if(aCle(i)&&!l.includes(i))l.push(i)});if(!l.includes('libre'))l.push('libre');return l}
 const modeleDe=id=>E.modeles[id]||MOTEURS[id].defaut;
 
 async function modelesDe(id){
+  if(id==='ollama'){const r=await net(ollamaUrl()+'/api/tags',{delai:15000});if(!r.ok)throw new Error(messageHttp(r,'Ollama'));return(JSON.parse(r.texte).models||[]).map(x=>x.name)}
   const m=MOTEURS[id];const r=await net(m.base+'/models',{headers:{Authorization:'Bearer '+E.cles[id]},delai:25000});
   if(!r.ok)throw new Error(messageHttp(r,m.nom));
   const j=JSON.parse(r.texte);const l=(j.data||j.models||[]).map(x=>(x.id||x.name||'').replace(/^models\//,'')).filter(Boolean);
@@ -163,10 +167,11 @@ async function appelChat(id,msgs){
   if(id==='pc'){const dernier=[...msgs].reverse().find(m=>m.role==='user');return appelPC(dernier?dernier.content:'')}
   const m=MOTEURS[id];
   const modele=id==='pollinations'?await choisirModelePollinations():modeleDe(id);
-  const h={'content-type':'application/json'};if(id!=='libre')h.authorization='Bearer '+E.cles[id];
+  const h={'content-type':'application/json'};if(id!=='libre'&&id!=='ollama')h.authorization='Bearer '+E.cles[id];
   if(id==='openrouter'){h['HTTP-Referer']='https://fabriceclin02-glitch.github.io/clipia/';h['X-Title']='Clipia'}
   const corps={messages:msgs,temperature:.7};if(modele)corps.model=modele;
-  const url=m.base+(id==='libre'?'':'/chat/completions');
+  if(id==='ollama'&&!ollamaUrl())throw new Error('Ollama : indique l\'adresse de ton PC dans Réglages.');
+  const url=id==='ollama'?ollamaUrl()+'/v1/chat/completions':m.base+(id==='libre'?'':'/chat/completions');
   for(let essai=0;;essai++){
     const r=await net(url,{method:'POST',headers:h,body:JSON.stringify(corps)});
     if(!r.ok&&id==='libre'&&(r.status===402||r.status===429)&&essai<1){

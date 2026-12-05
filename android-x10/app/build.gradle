@@ -1,0 +1,91 @@
+plugins {
+    id 'com.android.application'
+}
+
+/* ---------------------------------------------------------------
+   Signature.
+   Aucune cle n'est rangee dans ce depot : une cle privee publiee
+   laisserait n'importe qui signer une fausse mise a jour de Clipia.
+   L'atelier de compilation fournit la cle par variables
+   d'environnement (secrets GitHub). Sans secret, il en fabrique une
+   au vol : l'APK s'installe, mais la mise a jour suivante devra
+   etre signee avec la meme cle pour s'installer par-dessus.
+   Voir android/LISEZ-MOI.md.
+   --------------------------------------------------------------- */
+def fichierCle = System.getenv("CLIPIA_KEYSTORE")
+def mdpMagasin = System.getenv("CLIPIA_KEYSTORE_MDP")
+def aliasCle   = System.getenv("CLIPIA_KEY_ALIAS")
+def mdpCle     = System.getenv("CLIPIA_KEY_MDP")
+def signatureFournie = fichierCle != null && !fichierCle.isEmpty() && file(fichierCle).exists()
+
+android {
+    namespace 'com.clendax.clipia'   // le code Java garde son nom ; l'application installee s'appelle com.clendax.clipiax10
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.clendax.clipiax10"
+        minSdk 24
+        targetSdk 34
+        versionCode 101000
+        versionName "10.1.0"
+        resConfigs "fr", "en"
+    }
+
+    if (signatureFournie) {
+        signingConfigs {
+            clipia {
+                storeFile file(fichierCle)
+                storePassword mdpMagasin
+                keyAlias aliasCle
+                keyPassword mdpCle
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (signatureFournie) signingConfig signingConfigs.clipia
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+
+    // L'interface de Clipia X10 (dossier app-plus/ du depot) est embarquee dans l'APK,
+    // sous assets/app/ : l'application s'ouvre sans reseau et ne depend pas du site.
+    sourceSets {
+        main.assets.srcDirs += ["$buildDir/generated/x10/assets"]
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packagingOptions {
+        resources {
+            excludes += ['META-INF/*.kotlin_module', 'DebugProbesKt.bin']
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.core:core:1.13.1'
+
+    // Les bibliotheques AndroidX tirent plusieurs versions de la bibliotheque
+    // standard Kotlin, qui se marchent dessus. On n'en garde qu'une.
+    constraints {
+        implementation('org.jetbrains.kotlin:kotlin-stdlib:1.9.24')
+        implementation('org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.24')
+        implementation('org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.24')
+    }
+}
+
+/* Copie de app-plus/ (interface X10 + Clipia Chat) dans assets/app/ avant chaque compilation. */
+def copierInterface = tasks.register('copierInterfaceX10', Sync) {
+    from(rootProject.file('../app-plus')) {
+        exclude '*.apk', 'LISEZ-MOI.md', 'PC/**'
+    }
+    into "$buildDir/generated/x10/assets/app"
+}
+tasks.named('preBuild') { dependsOn copierInterface }

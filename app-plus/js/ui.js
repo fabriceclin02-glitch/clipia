@@ -15,7 +15,7 @@ function dessiner(t){
   let amp=m==='ecoute'?.05+E.niveau*.12:m==='parle'?.06+.05*Math.abs(Math.sin(t/140))*Math.abs(Math.sin(t/330+1)):m==='travail'?.04*Math.sin(t/180):.015*Math.sin(t/1200);
   S3.amp+=(amp-S3.amp)*.18;S3.rot+=.004*S3.vit;S3.tx+=S3.vy;S3.ty+=S3.vx;S3.vx*=.94;S3.vy*=.94;S3.tx+=(.25-S3.tx)*.01;
   const accOn=document.getElementById('v-accueil').classList.contains('on');S3.ty2=(S3.ty2===undefined?.34:S3.ty2)+((accOn?.145:.34)-(S3.ty2===undefined?.34:S3.ty2))*.12;S3.sc=(S3.sc||1)+((accOn?.62:1)-(S3.sc||1))*.12;const base=Math.min(W,H*.6)*.29*S3.sc*(1+S3.amp),X=W/2,Y=H*S3.ty2;S3.X=X;S3.Y=Y;S3.base=base;cx.clearRect(0,0,W,H);
-  const [r,g,b]=coul.map(Math.round);const gr=cx.createRadialGradient(X,Y,base*.2,X,Y,base*2.3);gr.addColorStop(0,`rgba(${r},${g},${b},.30)`);gr.addColorStop(.5,`rgba(${r},${g},${b},.08)`);gr.addColorStop(1,'rgba(8,10,28,0)');cx.fillStyle=gr;cx.fillRect(0,0,W,H);
+  const [r,g,b]=coul.map(Math.round);/* halo rond qui s'efface complètement autour de la sphère : plus aucun bord ni cadre visible, elle flotte librement */const RH=base*1.9,gr=cx.createRadialGradient(X,Y,base*.15,X,Y,RH);gr.addColorStop(0,`rgba(${r},${g},${b},.26)`);gr.addColorStop(.45,`rgba(${r},${g},${b},.07)`);gr.addColorStop(.8,`rgba(${r},${g},${b},.015)`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);cx.fillStyle=gr;cx.beginPath();cx.arc(X,Y,RH,0,6.283);cx.fill();
   const ca=Math.cos(S3.rot+S3.ty),sa=Math.sin(S3.rot+S3.ty),cb=Math.cos(S3.tx),sb=Math.sin(S3.tx),out=[];
   for(let i=0;i<NP;i++){const p=PTS[i],w=1+S3.amp*1.4*Math.sin(t/260+p[0]*5+p[1]*4+(m==='parle'?p[2]*6:0)),x0=p[0]*w,y0=p[1]*w,z0=p[2]*w,x=x0*ca+z0*sa,z=-x0*sa+z0*ca;out.push([x,y0*cb-z*sb,y0*sb+z*cb,p[3]])}
   out.sort((a,b)=>a[2]-b[2]);
@@ -273,7 +273,7 @@ function formAgent(a){
 }
 
 /* ── Réglages ── */
-function statutMoteur(id){if(id==='pc')return E.pc.url?'configuré':'à configurer';if(id==='libre')return 'toujours disponible';return aCle(id)?'clé enregistrée ✓':id==='zai'?'clé Z.ai, payant à l\'usage':'clé gratuite à créer'}
+function statutMoteur(id){if(id==='pc')return E.pc.url?'configuré':'à configurer';if(id==='ollama')return aCle('ollama')?'configuré : '+E.modeles.ollama:'adresse du PC à configurer';if(id==='libre')return 'toujours disponible';return aCle(id)?'clé enregistrée ✓':id==='zai'?'clé Z.ai, payant à l\'usage':'clé gratuite à créer'}
 function majReglages(){
   const p=$('#pReglages'),P=E.profil;
   p.innerHTML=`<h1>Réglages</h1>
@@ -281,7 +281,7 @@ function majReglages(){
   <p class="aide" style="margin-top:0">${esc(P.prenom?P.prenom+' · ':'')}${P.tu?'tutoiement':'vouvoiement'} · ton ${esc(P.ton)} · réponses ${P.longueur==='detaillee'?'détaillées':'courtes'}</p>
   <button class="btn" id="rAssist">🪄 Refaire l'assistant de démarrage</button>
   <h3>Cerveau (texte, code, agents)</h3>
-  ${['groq','gemini','zai','pollinations','openrouter','pc','libre'].map(id=>`<div class="carte-m ${E.moteur===id?'on':''}" data-m="${id}"><span class="r"></span><div><b>${esc(MOTEURS[id].nom)}</b><span>${esc(MOTEURS[id].desc)}<br><i style="color:${aCle(id)||id==='libre'||(id==='pc'&&E.pc.url)?'var(--ok)':'var(--doux)'}">${statutMoteur(id)}</i></span></div></div>`).join('')}
+  ${['ollama','groq','gemini','zai','pollinations','openrouter','pc','libre'].map(id=>`<div class="carte-m ${E.moteur===id?'on':''}" data-m="${id}"><span class="r"></span><div><b>${esc(MOTEURS[id].nom)}</b><span>${esc(MOTEURS[id].desc)}<br><i style="color:${aCle(id)||id==='libre'||(id==='pc'&&E.pc.url)?'var(--ok)':'var(--doux)'}">${statutMoteur(id)}</i></span></div></div>`).join('')}
   <h3>Images</h3>
   <p class="aide" style="margin-top:0">Ordre : clé Pollinations ➜ Hugging Face ➜ service gratuit sans clé (lent, limité). ${aCle('pollinations')?'<span class="ok">Pollinations actif ✓</span>':''} ${aCle('hf')?'<span class="ok">Hugging Face actif ✓</span>':''}</p>
   <button class="btn" id="rHf">🤗 Jeton Hugging Face (images gratuites)</button>
@@ -323,8 +323,21 @@ function formMoteur(id,r,apres){
     const t=await testerMoteur(id,v);if(!t.ok){msg.innerHTML='<span class="ko">'+esc(t.erreur)+'</span>';return}
     E.moteur=id;sauver();majMoteur();msg.innerHTML='<span class="ok">✓ '+esc(m.nom)+' est activé.</span>';if(apres)apres()}
 }
+function configOllama(){
+  libre(`<h2>🦙 Ollama (mon PC)</h2><p class="doux">Gratuit et illimité : ton ordinateur fait le travail, sans passer par Claude ni dépenser de crédit.</p>
+  <div class="champ"><label>Adresse d'Ollama</label><input type="url" id="olu" placeholder="https://xxx.trycloudflare.com ou http://192.168.1.20:11434" value="${esc(M.lire('ollamaUrl',''))}" autocomplete="off"></div>
+  <button class="btn" id="olc">Chercher les modèles</button><div class="champ"><label>Modèle</label><select id="olm"><option>${esc(E.modeles.ollama||'')}</option></select></div>
+  <button class="btn p" id="olo">Tester et activer</button><div class="aide" id="olmsg">Sur le PC, lance Ollama avec OLLAMA_ORIGINS=* (fichier PC/Lancer-Ollama-pour-Clipia-Chat.bat).</div>`,r=>{
+    const msg=$('#olmsg',r);
+    $('#olc',r).onclick=async()=>{M.ecrire('ollamaUrl',$('#olu',r).value.trim());msg.textContent='Recherche…';try{const l=await modelesDe('ollama');$('#olm',r).innerHTML=l.map(x=>`<option ${x===E.modeles.ollama?'selected':''}>${esc(x)}</option>`).join('');msg.textContent=l.length+' modèle(s) trouvé(s).'}catch(e){msg.innerHTML='<span class="ko">Ollama ne répond pas à cette adresse : '+esc(e.message)+'</span>'}};
+    $('#olo',r).onclick=async()=>{M.ecrire('ollamaUrl',$('#olu',r).value.trim());const mod=$('#olm',r).value;if(!mod){msg.innerHTML='<span class="ko">Choisis d\'abord un modèle (bouton « Chercher les modèles »).</span>';return}
+      const avant=E.modeles.ollama;E.modeles.ollama=mod;msg.textContent='Je teste…';
+      try{await appelChat('ollama',[{role:'user',content:'Réponds uniquement : ok'}]);E.moteur='ollama';sauver();majMoteur();msg.innerHTML='<span class="ok">✓ Ollama est activé.</span>';setTimeout(()=>{fermerTout();majReglages()},900)}
+      catch(e){E.modeles.ollama=avant;msg.innerHTML='<span class="ko">'+esc(e.message)+'</span>'}}})
+}
 function configMoteur(id){
   if(id==='pc')return configPC();
+  if(id==='ollama')return configOllama();
   if(id==='libre'){E.moteur='libre';sauver();majMoteur();majReglages();toast('Moteur « Libre » activé : lent et limité. Une clé gratuite est bien plus fiable.');return}
   libre(`<h2>${esc(MOTEURS[id].nom)}</h2><div id="fm"></div>`,r=>formMoteur(id,$('#fm',r),()=>setTimeout(()=>{fermerTout();majReglages()},900)));
 }
