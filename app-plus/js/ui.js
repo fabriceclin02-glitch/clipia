@@ -381,7 +381,8 @@ function assistant(n){
   <div class="carte-m on" style="cursor:default"><span class="r"></span><div><b>💻 Code</b><span>Applis, jeux, sites — avec aperçu et enregistrement.</span></div></div>
   <div class="carte-m on" style="cursor:default"><span class="r"></span><div><b>🎵 Musique</b><span>Je compose sur le téléphone, sans service externe.</span></div></div>
   <div class="carte-m on" style="cursor:default"><span class="r"></span><div><b>🧩 Agents et sous-agents</b><span>5 agents prêts à l'emploi, et je peux en créer d'autres.</span></div></div>
-  <div class="carte-m ${img?'on':''}" style="cursor:default"><span class="r"></span><div><b>🖼 Images et 🎬 clips vidéo</b><span>${img?'Images fiables ✓ ('+(aCle('pollinations')?'Pollinations':'Hugging Face')+')':'Possible sans clé, mais lent et limité. Pour des images fiables, ajoute un jeton gratuit :'}</span></div></div>
+  <div class="carte-m ${M.lire('imagesActives',true)?'on':''}" id="aImg" role="checkbox" aria-checked="${M.lire('imagesActives',true)}" style="cursor:pointer"><span class="r"></span><div><b>🖼 Images et 🎬 clips vidéo</b><span>${img?'Images fiables ✓ ('+(aCle('pollinations')?'Pollinations':'Hugging Face')+')':M.lire('comfy',{}).url?'ComfyUI de ton PC ✓':'Touche pour activer ou couper. Sans clé : lent et limité. Pour mieux : ComfyUI sur ton PC (gratuit) ou un jeton gratuit.'}</span></div></div>
+  <button class="btn" id="aComfy">🎨 Relier ComfyUI (mon PC, gratuit)</button>
   ${img?'':'<button class="btn" id="aHf">🤗 Ajouter un jeton Hugging Face (gratuit)</button>'}`}
   if(n===5){titre='Ton ordinateur (facultatif)';peutPasser=true;corps=`<p class="doux">Relie Clipia sur ton PC pour agir sur tes fichiers et tes programmes depuis ici.</p><div id="aPc"></div>`}
   if(n===6){titre='Tout est prêt ✨';corps=`<p class="doux">${esc(exemple())}</p><div class="carte-m on" style="cursor:default"><span class="r"></span><div><b>Cerveau</b><span>${esc(MOTEURS[moteursPrets()[0]].nom)}${moteursPrets()[0]==='libre'?' — limité : ajoute une clé gratuite dans Réglages quand tu veux':''}</span></div></div><p class="aide">Touche la sphère pour parler, ou ouvre l'onglet <b>Créer</b> pour lancer une image, une musique, un clip ou du code.</p>`}
@@ -400,7 +401,7 @@ function assistant(n){
       else if(Reco){const r=new Reco();r.lang='fr-FR';r.onresult=ev=>{$('#aMic',A).innerHTML='<span class="ok">✓ J\'ai entendu : « '+esc(ev.results[0][0].transcript)+' »</span>'};r.onerror=ev=>{$('#aMic',A).innerHTML='<span class="ko">Micro indisponible ('+esc(ev.error)+').</span>'};try{r.start()}catch(e){}}
       else $('#aMic',A).innerHTML='<span class="ko">Dictée non disponible ici.</span>'}}
   if(n===3){$$('#aMot .carte-m',A).forEach(c=>c.onclick=()=>{const id=c.dataset.m;$$('#aMot .carte-m',A).forEach(x=>x.classList.toggle('on',x===c));if(id==='pc')formPC($('#aForm',A),()=>{E.moteur='pc';sauver()});else formMoteur(id,$('#aForm',A),()=>{$('#aForm',A).scrollIntoView({behavior:'smooth'})});$('#aForm',A).scrollIntoView({behavior:'smooth'})})}
-  if(n===4){const h=$('#aHf',A);if(h)h.onclick=()=>{configHF()}}
+  if(n===4){const h=$('#aHf',A);if(h)h.onclick=()=>{configHF()};const ci=$('#aImg',A);if(ci)ci.onclick=()=>{const v=!M.lire('imagesActives',true);M.ecrire('imagesActives',v);ci.classList.toggle('on',v);ci.setAttribute('aria-checked',v)};const cc=$('#aComfy',A);if(cc)cc.onclick=()=>{window.configComfy&&configComfy()}}
   if(n===5)formPC($('#aPc',A));
 }
 /* l'assistant masque les feuilles standard : on les remonte au-dessus */

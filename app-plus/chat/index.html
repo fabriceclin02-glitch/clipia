@@ -32,6 +32,8 @@ button{font:inherit}
 .it .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it .lst{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .it .tm{font-size:11.5px;color:var(--mute);align-self:start;margin-top:4px}
+.it .acts{grid-column:2/4;display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}.it .acts button{border:0;font:inherit;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:9px;cursor:pointer;color:#fff;background:var(--card2)}.it .acts .ap{background:#7c3aed}.it .acts .po{background:linear-gradient(135deg,#1e3a8a,#5b21b6)}
+.it{grid-template-rows:auto auto}
 .add{margin:8px 16px calc(14px + env(safe-area-inset-bottom,0px));border:1px dashed #3b4683;background:none;color:#c7d2fe;font-weight:700;padding:11px;border-radius:12px;cursor:pointer}
 .main{display:flex;flex-direction:column;height:100%;background:radial-gradient(circle at 80% -10%,rgba(139,92,246,.18),transparent 45%),radial-gradient(circle at 0% 110%,rgba(59,130,246,.14),transparent 40%),var(--bg)}
 .ch{display:flex;align-items:center;gap:12px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);background:rgba(11,16,34,.9)}
@@ -57,10 +59,10 @@ button{font:inherit}
 .orb{--c:#8b5cf6;position:relative;width:48px;height:48px;flex:none}
 .orb .core{position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0,var(--c) 28%,color-mix(in srgb,var(--c) 35%,#030412) 78%);box-shadow:0 0 18px color-mix(in srgb,var(--c) 70%,transparent),inset -5px -7px 14px rgba(0,0,0,.45);animation:breathe 3.2s ease-in-out infinite}
 .orb .eyes{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:15%;padding-bottom:6%}
-.orb .eyes i{width:9%;height:13%;background:#fff;border-radius:50%;animation:blink 5s infinite}
+.orb .eyes i{width:9%;height:13%;background:#fff;border-radius:50%;box-shadow:0 0 6px #fff;animation:blink 5s infinite}
 .orb .ring{position:absolute;inset:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--c) 32%,transparent);animation:spin 7s linear infinite}
 .orb .ring.r2{inset:9%;animation-duration:4.6s;animation-direction:reverse;border-style:dashed}
-.orb .ring i{position:absolute;top:-4%;left:46%;width:9%;height:9%;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}.orb .ring.r2 i{background:#fff}
+.orb .ring i{position:absolute;top:-4%;left:46%;width:10%;height:10%;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}.orb .ring.r2 i{width:7%;height:7%;background:#fff}.orb .ring.r3{inset:-6%;animation-duration:11s;border-color:transparent}.orb .ring.r3 i{width:6%;height:6%;top:auto;bottom:-3%;opacity:.8}
 .orb .on{position:absolute;right:4%;bottom:4%;width:22%;height:22%;border-radius:50%;background:var(--green);border:2px solid var(--side)}
 .orb.talk .core{animation:talk .45s ease-in-out infinite alternate}.orb.listen .ring{border-color:color-mix(in srgb,var(--green) 70%,transparent)}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes breathe{50%{transform:scale(1.06)}}@keyframes talk{from{transform:scale(.95)}to{transform:scale(1.13)}}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes pulse{50%{transform:scale(1.08)}}
@@ -92,7 +94,7 @@ button{font:inherit}
   <div class="sh">
     <div class="brand"><a class="retour" id="retX10" href="../index.html" aria-label="Retour à Clipia X10">‹</a><div class="orb" style="--c:#8b5cf6;width:38px;height:38px"><div class="ring"><i></i></div><div class="core"></div></div><span>Clipia Chat</span><button class="gear" id="setB" title="Réglages" aria-label="Réglages">⚙</button></div>
     <div class="engine" id="engTxt"><i></i>Moteur non configuré</div>
-    <a class="wr" id="wrB" href="https://claude.ai/artifact/DdWBXqABqyEA2W2sJgEY6h" target="_blank" rel="noopener">📊 Tableau de bord Web Rénov ↗</a>
+    <a class="wr" id="wrB" href="https://claude.ai/artifact/DdWBXqABqyEA2W2sJgEY6h" target="_blank" rel="noopener">📊 Tableau de bord Web Rénov · résultats des agents ↗</a>
     <input class="search" id="q" placeholder="Rechercher un agent" aria-label="Rechercher un agent">
   </div>
   <div class="list" id="list"></div>
@@ -135,7 +137,7 @@ S=Object.assign({moteur:"ollama",ollamaUrl:"http://localhost:11434",ollamaModele
 const saveS=()=>{try{localStorage.setItem("cc-set",JSON.stringify(S))}catch(_){}};
 /* ---------- état ---------- */
 let agents=[],cur=null,msgs=[],q="",pending=[],busy=false,last={};
-const orb=(c,sz,eyes=true,on=false)=>`<div class="orb" style="--c:${esc(c)};width:${sz}px;height:${sz}px"><div class="ring"><i></i></div><div class="ring r2"><i></i></div><div class="core"></div>${eyes?'<div class="eyes"><i></i><i></i></div>':""}${on?'<div class="on"></div>':""}</div>`;
+const orb=(c,sz,eyes=true,on=false)=>`<div class="orb" style="--c:${esc(c)};width:${sz}px;height:${sz}px"><div class="ring"><i></i></div><div class="ring r2"><i></i></div><div class="ring r3"><i></i></div><div class="core"></div>${eyes?'<div class="eyes"><i></i><i></i></div>':""}${on?'<div class="on"></div>':""}</div>`;
 const hhmm=i=>new Date(i).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
 const modelOf=()=>S.moteur==="ollama"?S.ollamaModele:S.moteur==="openrouter"?S.orModele:S.groqModele;
 function engLabel(st){const e=$("#engTxt");const ok=modelOf()&&(S.moteur==="ollama"||(S.moteur==="openrouter"?S.orCle:S.groqCle));e.innerHTML=`<i class="${st||(ok?"":"ko")}"></i>${ok?esc(ENG[S.moteur].nom+" · "+modelOf()):"Moteur à configurer : touche ⚙"}`}
@@ -143,17 +145,22 @@ async function loadAgents(){agents=await all("agents");if(!agents.length){for(co
  for(const a of agents){const m=await msgsOf(a.id);last[a.id]=m[m.length-1]||null}renderList()}
 function renderList(){
  const L=agents.filter(a=>!q||(a.nom+" "+a.role).toLowerCase().includes(q)).sort((a,b)=>(a.ordre??99)-(b.ordre??99));
- $("#list").innerHTML=L.map(a=>{const l=last[a.id];return `<div class="it ${cur&&cur.id===a.id?"on":""}" data-a="${esc(a.id)}">${orb(a.couleur,48,true,true)}<div><div class="nm">${esc(a.nom)}</div><div class="lst">${esc(l?(l.texte||"Pièce jointe"):a.role)}</div></div><div class="tm">${l?esc(hhmm(l.quand)):""}</div></div>`}).join("")||'<div class="note" style="padding:14px">Aucun agent.</div>';
+ $("#list").innerHTML=L.map(a=>{const l=last[a.id];return `<div class="it ${cur&&cur.id===a.id?"on":""}" data-a="${esc(a.id)}">${orb(a.couleur,48,true,true)}<div><div class="nm">${esc(a.nom)}</div><div class="lst">${esc(l?(l.texte||"Pièce jointe"):a.role)}</div></div><div class="tm">${l?esc(hhmm(l.quand)):""}</div><div class="acts"><button class="ap" data-call="${esc(a.id)}">📞 Appeler</button><button class="po" data-poste="${esc(a.id)}" title="Voir son poste en direct">🖥 Poste</button><button data-opt="${esc(a.id)}">⚙ Options</button></div></div>`}).join("")||'<div class="note" style="padding:14px">Aucun agent.</div>';
 }
-$("#list").onclick=e=>{const it=e.target.closest("[data-a]");if(it)openChat(it.dataset.a)};
+$("#list").onclick=async e=>{
+ const c=e.target.closest("[data-call]"),po=e.target.closest("[data-poste]"),op=e.target.closest("[data-opt]");
+ if(c){e.stopPropagation();await openChat(c.dataset.call);openCall();return}
+ if(po){e.stopPropagation();voirPoste(agents.find(x=>x.id===po.dataset.poste));return}
+ if(op){e.stopPropagation();agentForm(agents.find(x=>x.id===op.dataset.opt));return}
+ const it=e.target.closest("[data-a]");if(it)openChat(it.dataset.a)};
 $("#q").oninput=e=>{q=e.target.value.toLowerCase();renderList()};
 async function openChat(id){
  const a=agents.find(x=>x.id===id);if(!a)return;cur=a;pending=[];try{history.replaceState(null,"","#"+id)}catch(_){}
  $("#app").classList.add("chat");renderList();
- $("#main").innerHTML=`<header class="ch"><button class="back" id="back" aria-label="Retour">‹</button>${orb(a.couleur,44)}<div class="who"><b>${esc(a.nom)}</b><small>En ligne</small></div><button class="ib" id="editB" title="Modifier l'agent">✎</button><button class="ib call" id="callB" title="Appeler">${IC.call}</button></header><div class="msgs" id="msgs"></div><div class="pend" id="pend"></div>
+ $("#main").innerHTML=`<header class="ch"><button class="back" id="back" aria-label="Retour">‹</button>${orb(a.couleur,44)}<div class="who"><b>${esc(a.nom)}</b><small>En ligne</small></div><button class="ib" id="posteB" title="Voir son poste en direct">🖥</button><button class="ib" id="editB" title="Options de l'agent">✎</button><button class="ib call" id="callB" title="Appeler">${IC.call}</button></header><div class="msgs" id="msgs"></div><div class="pend" id="pend"></div>
  <form class="comp" id="comp"><button type="button" class="ib" id="clipB" title="Joindre une photo ou un document">${IC.clip}</button><textarea id="txt" rows="1" placeholder="Écris un message"></textarea><button type="button" class="ib" id="micB" title="Dicter">${IC.mic}</button><button type="submit" class="ib send" title="Envoyer">${IC.send}</button></form>`;
  $("#back").onclick=()=>{$("#app").classList.remove("chat");cur=null;try{history.replaceState(null,"","#")}catch(_){}};
- $("#callB").onclick=openCall;$("#editB").onclick=()=>agentForm(a);
+ $("#callB").onclick=openCall;$("#editB").onclick=()=>agentForm(a);$("#posteB").onclick=()=>voirPoste(a);
  $("#clipB").onclick=()=>$("#file").click();$("#micB").onclick=()=>dictate();
  const ta=$("#txt");ta.oninput=()=>{ta.style.height="auto";ta.style.height=Math.min(140,ta.scrollHeight)+"px"};
  ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!matchMedia("(pointer:coarse)").matches){e.preventDefault();$("#comp").requestSubmit()}};
@@ -251,15 +258,29 @@ const MO=$("#modOv"),MB=$("#modBox");MO.onclick=e=>{if(e.target===MO)MO.hidden=t
 function alertBox(t){MB.innerHTML=`<p style="line-height:1.5">${esc(t)}</p><div class="mf"><button class="btn p" id="okB">OK</button></div>`;MO.hidden=false;$("#okB").onclick=()=>MO.hidden=true}
 function agentForm(a){
  const isNew=!a;a=a||{id:"",nom:"",role:"",consignes:"",couleur:COLORS[agents.length%COLORS.length]};let col=a.couleur;
- MB.innerHTML=`<h2>${isNew?"Nouvel agent":"Modifier l'agent"}</h2><label for="fNom">Nom</label><input id="fNom" value="${esc(a.nom)}"><label for="fRole">Son rôle</label><textarea id="fRole" rows="3">${esc(a.role)}</textarea><label for="fCons">Consignes (facultatif)</label><textarea id="fCons" rows="3">${esc(a.consignes||"")}</textarea><label for="fVq">Voix Qwen de cet agent</label><select id="fVq"><option value="">Voix par défaut</option>${QWEN_VOIX.map(v=>`<option ${v===a.voixQwen?"selected":""}>${v}</option>`).join("")}</select><label>Couleur</label><div class="sw" id="fCol">${COLORS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" class="${c===col?"on":""}" aria-label="Couleur"></button>`).join("")}</div>
+ MB.innerHTML=`<h2>${isNew?"Nouvel agent":"Modifier l'agent"}</h2><label for="fNom">Nom</label><input id="fNom" value="${esc(a.nom)}"><label for="fRole">Son rôle</label><textarea id="fRole" rows="3">${esc(a.role)}</textarea><label for="fCons">Consignes (facultatif)</label><textarea id="fCons" rows="3">${esc(a.consignes||"")}</textarea><label for="fPo">Adresse de son poste en direct (facultatif : lien « …/view?t=… » de ton serveur)</label><input id="fPo" value="${esc(a.poste||"")}" placeholder="https://xxx.trycloudflare.com/prospecteur/view?t=…"><label for="fVq">Voix Qwen de cet agent</label><select id="fVq"><option value="">Voix par défaut</option>${QWEN_VOIX.map(v=>`<option ${v===a.voixQwen?"selected":""}>${v}</option>`).join("")}</select><label>Couleur</label><div class="sw" id="fCol">${COLORS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" class="${c===col?"on":""}" aria-label="Couleur"></button>`).join("")}</div>
  <div class="mf">${isNew?"":'<button class="btn d" id="fDel">Supprimer</button>'}<button class="btn" id="fNo">Annuler</button><button class="btn p" id="fOk">${isNew?"Créer":"Enregistrer"}</button></div>`;
  MO.hidden=false;
  $("#fCol").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;col=b.dataset.c;[...$("#fCol").children].forEach(x=>x.classList.toggle("on",x===b))};
  $("#fNo").onclick=()=>MO.hidden=true;
- $("#fOk").onclick=async()=>{const nom=$("#fNom").value.trim();if(!nom){$("#fNom").focus();return}const v=Object.assign({},a,{nom:nom.slice(0,60),role:$("#fRole").value.trim(),consignes:$("#fCons").value.trim(),couleur:col,voixQwen:$("#fVq").value});if(isNew){v.id="ag"+Date.now().toString(36);v.ordre=100}await put("agents",v);MO.hidden=true;await loadAgents();openChat(v.id)};
+ $("#fOk").onclick=async()=>{const nom=$("#fNom").value.trim();if(!nom){$("#fNom").focus();return}const v=Object.assign({},a,{nom:nom.slice(0,60),role:$("#fRole").value.trim(),consignes:$("#fCons").value.trim(),couleur:col,voixQwen:$("#fVq").value,poste:$("#fPo").value.trim()});if(isNew){v.id="ag"+Date.now().toString(36);v.ordre=100}await put("agents",v);MO.hidden=true;await loadAgents();openChat(v.id)};
  if(!isNew)$("#fDel").onclick=()=>{MB.innerHTML=`<h2>Supprimer « ${esc(a.nom)} » ?</h2><p class="note">L'agent et toute sa discussion seront effacés de cet appareil.</p><div class="mf"><button class="btn" id="dNo">Annuler</button><button class="btn d" id="dOk">Supprimer</button></div>`;$("#dNo").onclick=()=>MO.hidden=true;$("#dOk").onclick=async()=>{for(const m of await msgsOf(a.id))await del("messages",m.id);await del("agents",a.id);MO.hidden=true;cur=null;$("#app").classList.remove("chat");await loadAgents();$("#main").innerHTML='<div class="empty">Agent supprimé.</div>'}};
 }
 $("#addB").onclick=()=>agentForm(null);
+const RANG=["clipia","codeur","illustrateur","compositeur","realisateur","chef","psychologue","coach","conteur","professeur","conseil"];
+function urlPosteDe(a){
+ if(a.poste)return a.poste;
+ let c={};try{c=JSON.parse(localStorage.getItem("clipia.postes")||"{}")}catch(_){}
+ const t=(c.jetons||{})[a.id];if(!c.base||!t)return "";
+ const port=8101+Math.max(0,RANG.indexOf(a.id));
+ const b=c.base.includes("{")?c.base.replace("{agent}",a.id).replace("{port}",port):c.base.replace(/\/$/,"")+":"+port;
+ return b+"/view?t="+encodeURIComponent(t)}
+function voirPoste(a){
+ if(!a)return;const u=urlPosteDe(a);
+ if(!u){MB.innerHTML=`<h2>🖥 Poste de ${esc(a.nom)}</h2><p class="note">Ce petit ordinateur montre en direct ce que fait l'agent. Indique l'adresse de son poste dans ses options (lien « …/view?t=… » donné par ton serveur « postes », commande <code>sudo postes infos</code>).</p><div class="mf"><button class="btn" id="pvN">Fermer</button><button class="btn p" id="pvO">Ouvrir ses options</button></div>`;MO.hidden=false;$("#pvN").onclick=()=>MO.hidden=true;$("#pvO").onclick=()=>agentForm(a);return}
+ const v=$("#callV");v.style.setProperty("--c",a.couleur);
+ v.innerHTML=`<div style="display:flex;width:100%;align-items:center;gap:10px;margin-bottom:8px"><b style="flex:1;text-align:left">🖥 Poste de ${esc(a.nom)}</b><button class="btn" id="pvX">Fermer</button></div><iframe src="${esc(u)}" style="flex:1;width:100%;border:0;border-radius:14px;background:#000"></iframe>`;
+ $("#callOv").hidden=false;$("#pvX").onclick=()=>{$("#callOv").hidden=true;v.innerHTML=""}}
 $("#wrB").onclick=e=>{if(window.ClipiaNative&&ClipiaNative.openUrl){e.preventDefault();ClipiaNative.openUrl(e.currentTarget.href)}};
 function settings(){
  MB.innerHTML=`<h2>Réglages</h2><p class="note">Clipia Chat ne passe jamais par Claude : il parle directement au moteur que tu choisis ici. Tes clés restent sur cet appareil.</p>

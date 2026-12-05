@@ -258,6 +258,7 @@ public class MainActivity extends AppCompatActivity {
                     return;
                 }
                 arreterEcouteInterne();
+                couperBipSysteme(false);   // jamais de voix coupee : on retablit le son avant de parler
                 paroleChat = true;
                 voix.setSpeechRate(vitesseVoix);
                 voix.setPitch(hauteurVoix);
@@ -554,6 +555,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         arreterEcouteInterne();
+        couperBipSysteme(false);   // jamais de voix coupee : on retablit le son avant de parler
         voix.setSpeechRate(vitesseVoix);
         voix.setPitch(hauteurVoix);
         if (voixChoisie != null) appliquerVoix(voixChoisie);
