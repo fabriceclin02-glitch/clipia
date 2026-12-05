@@ -146,18 +146,34 @@ window.configComfy=configComfy;
 /* ═══ 5. VOIX QWEN3-TTS (ton PC) POUR CLIPIA ═══════════════════════════════ */
 /* Réglage partagé avec Clipia Chat (même stockage « cc-set ») : une seule adresse, une voix au choix. */
 const QWEN_VOIX=['Serena','Vivian','Ryan','Aiden','Eric','Dylan','Uncle_Fu','Ono_Anna','Sohee'];
+/* Qwen3-TTS EN LIGNE, sans PC : démo officielle gratuite de Qwen sur Hugging Face (API Gradio). */
+const QWEN_EN_LIGNE='https://qwen-qwen3-tts-demo.hf.space';
+const QWEN_VOIX_LIGNE=['Cherry / 芊悦','Serena / 苏瑶','Ethan / 晨煦','Chelsie / 千雪','Momo / 茉兔','Vivian / 十三','Moon / 月白','Maia / 四月','Kai / 凯','Bella / 萌宝','Jennifer / 詹妮弗'];
+async function qwenEnLigne(texte,voix){
+  const h={'content-type':'application/json'};if(aCle('hf'))h.authorization='Bearer '+E.cles.hf;
+  const r=await net(QWEN_EN_LIGNE+'/gradio_api/call/tts_interface',{method:'POST',headers:h,body:JSON.stringify({data:[texte.slice(0,600),voix||QWEN_VOIX_LIGNE[0],'French / 法语']}),delai:30000});
+  if(!r.ok)throw new Error('Qwen en ligne : '+r.status);const id=JSON.parse(r.texte).event_id;
+  const ev=await net(QWEN_EN_LIGNE+'/gradio_api/call/tts_interface/'+id,{headers:h,delai:90000});
+  const m=/event:\s*complete\s*\ndata:\s*(.+)/.exec(ev.texte||'');if(!m)throw new Error('Qwen en ligne : pas de voix ('+String(ev.texte||'').slice(0,80)+')');
+  const d=JSON.parse(m[1]);const f=Array.isArray(d)?d[0]:d;const url=f&&(f.url||(f.path&&QWEN_EN_LIGNE+'/gradio_api/file='+f.path));
+  if(!url)throw new Error('Qwen en ligne : réponse vide.');
+  const a=await net(url,{headers:h,binaire:true,delai:60000});if(!a.ok||!a.blob)throw new Error('Qwen en ligne : audio '+a.status);return a.blob}
+window.qwenEnLigne=qwenEnLigne;
 const lireCC=()=>{try{return Object.assign({voixMoteur:'navigateur',qwenUrl:'http://localhost:8880',qwenVoix:'Serena'},JSON.parse(localStorage.getItem('cc-set')||'{}'))}catch(e){return{voixMoteur:'navigateur',qwenUrl:'http://localhost:8880',qwenVoix:'Serena'}}};
 const ecrireCC=v=>{try{localStorage.setItem('cc-set',JSON.stringify(Object.assign(lireCC(),v)))}catch(e){}};
 let _audioQwen=null;
 const _parlerX10=parler;
 parler=(t,vx)=>{
   const cc=lireCC();vx=vx||{};
-  if(cc.voixMoteur!=='qwen'||(!E.voixActive&&!vx.force))return _parlerX10(t,vx);
+  if((cc.voixMoteur!=='qwen'&&cc.voixMoteur!=='qwen-ligne')||(!E.voixActive&&!vx.force))return _parlerX10(t,vx);
   const texte=(typeof nettoyerParole==='function'?nettoyerParole(t):String(t)).replace(/[*#_`]/g,'');
   (async()=>{
     try{
-      const r=await net(String(cc.qwenUrl).replace(/\/+$/,'')+'/v1/audio/speech',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({input:texte.slice(0,1500),voice:(vx.qwen)||cc.qwenVoix||'Serena',language:'French'}),binaire:true,delai:90000});
-      if(!r.ok||!r.blob)throw new Error('qwen '+r.status);
+      let blob;
+      if(cc.voixMoteur==='qwen-ligne')blob=await qwenEnLigne(texte,cc.qwenVoixLigne);
+      else{const r=await net(String(cc.qwenUrl).replace(/\/+$/,'')+'/v1/audio/speech',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({input:texte.slice(0,1500),voice:(vx.qwen)||cc.qwenVoix||'Serena',language:'French'}),binaire:true,delai:90000});
+        if(!r.ok||!r.blob)throw new Error('qwen '+r.status);blob=r.blob}
+      const r={blob};
       try{_audioQwen&&_audioQwen.pause()}catch(e){}
       const u=URL.createObjectURL(r.blob);_audioQwen=new Audio(u);E.parle=true;majEtat('Clipia parle…','att');
       _audioQwen.onended=_audioQwen.onerror=()=>{URL.revokeObjectURL(u);_audioQwen=null;finParole()};
@@ -176,7 +192,8 @@ window.majReglages=function(){
     const zone=document.querySelector('#v-reglages .plein')||document.getElementById('v-reglages');if(!zone)return r;
     let d=document.getElementById('reglX10');if(d)d.remove();d=document.createElement('div');d.id='reglX10';
     const cc=lireCC(),c=cfgComfy();
-    d.innerHTML=`<h3>🗣 Voix de Clipia</h3><div class="seg" id="rxVm" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ${cc.voixMoteur!=='qwen'?'p':''}" data-v="navigateur">Voix d'Android</button><button class="btn ${cc.voixMoteur==='qwen'?'p':''}" data-v="qwen">Qwen3-TTS (mon PC)</button></div>
+    d.innerHTML=`<h3>🗣 Voix de Clipia</h3><div class="seg" id="rxVm" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ${cc.voixMoteur!=='qwen'&&cc.voixMoteur!=='qwen-ligne'?'p':''}" data-v="navigateur">Voix d'Android</button><button class="btn ${cc.voixMoteur==='qwen-ligne'?'p':''}" data-v="qwen-ligne">Qwen3-TTS en ligne (gratuit)</button><button class="btn ${cc.voixMoteur==='qwen'?'p':''}" data-v="qwen">Qwen3-TTS (mon PC)</button></div>
+    <div id="rxQL" style="${cc.voixMoteur==='qwen-ligne'?'':'display:none'}"><div class="champ"><label>Voix Qwen en ligne</label><select id="rxQLv">${QWEN_VOIX_LIGNE.map(v=>`<option ${v===cc.qwenVoixLigne?'selected':''}>${v}</option>`).join('')}</select></div><button class="btn" id="rxQLt">▶ Écouter un essai</button><p class="aide">Sans PC : démo gratuite de Qwen sur Hugging Face. Elle peut être lente ou saturée : la voix d'Android prend alors le relais.</p></div>
     <div id="rxQ" style="${cc.voixMoteur==='qwen'?'':'display:none'}"><div class="champ"><label>Adresse du serveur de voix Qwen</label><input type="url" id="rxQu" value="${esc(cc.qwenUrl)}"></div>
     <div class="champ"><label>Voix Qwen de Clipia</label><select id="rxQv">${QWEN_VOIX.map(v=>`<option ${v===cc.qwenVoix?'selected':''}>${v}</option>`).join('')}</select></div>
     <button class="btn" id="rxQt">▶ Écouter un essai</button><p class="aide">Lance <code>PC/Lancer-voix-Qwen.bat</code> sur ton PC. Même réglage que dans le Chat. Si le PC ne répond pas, la voix d'Android prend le relais.</p></div>
@@ -184,7 +201,8 @@ window.majReglages=function(){
     <button class="btn" id="rxCf">🎨 ComfyUI (mon PC) : ${c.url?'relié ✓':'à relier'}</button>
     <h3>📊 Résultats des agents</h3><button class="btn" id="rxWr">Ouvrir le tableau de bord Web Rénov ↗</button>`;
     zone.appendChild(d);
-    $$('#rxVm button',d).forEach(b=>b.onclick=()=>{ecrireCC({voixMoteur:b.dataset.v});$$('#rxVm button',d).forEach(x=>x.classList.toggle('p',x===b));$('#rxQ',d).style.display=b.dataset.v==='qwen'?'':'none'});
+    $$('#rxVm button',d).forEach(b=>b.onclick=()=>{ecrireCC({voixMoteur:b.dataset.v});$$('#rxVm button',d).forEach(x=>x.classList.toggle('p',x===b));$('#rxQ',d).style.display=b.dataset.v==='qwen'?'':'none';$('#rxQL',d).style.display=b.dataset.v==='qwen-ligne'?'':'none'});
+    $('#rxQLv',d).onchange=e=>ecrireCC({qwenVoixLigne:e.target.value});$('#rxQLt',d).onclick=()=>parler('Bonjour, je suis Clipia. Voici ma voix Qwen en ligne.',{force:true});
     $('#rxQu',d).onchange=e=>ecrireCC({qwenUrl:e.target.value.trim()||'http://localhost:8880',_prevenu:false});
     $('#rxQv',d).onchange=e=>ecrireCC({qwenVoix:e.target.value});
     $('#rxQt',d).onclick=()=>parler('Bonjour, je suis Clipia. Voici ma voix Qwen.',{force:true});

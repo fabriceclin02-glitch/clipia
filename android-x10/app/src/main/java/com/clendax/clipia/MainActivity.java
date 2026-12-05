@@ -228,6 +228,7 @@ public class MainActivity extends AppCompatActivity {
         vue.addJavascriptInterface(new Pont(), "ClipiaAndroid");
         vue.addJavascriptInterface(new PontChat(), "ClipiaNative");
 
+        retablirSonMedia();
         preparerVoix();
         recharger();
     }
@@ -258,7 +259,8 @@ public class MainActivity extends AppCompatActivity {
                     return;
                 }
                 arreterEcouteInterne();
-                couperBipSysteme(false);   // jamais de voix coupee : on retablit le son avant de parler
+                couperBipSysteme(false);
+        retablirSonMedia();   // jamais de voix coupee : on retablit le son avant de parler
                 paroleChat = true;
                 voix.setSpeechRate(vitesseVoix);
                 voix.setPitch(hauteurVoix);
@@ -450,7 +452,21 @@ public class MainActivity extends AppCompatActivity {
        demarrage et a chaque fin d'ecoute. On le rend muet le temps du demarrage ; Clipia
        joue a la place un bip doux et grave, une seule fois, aux bons moments. */
     private boolean bipCoupe = false;
-    private static final int[] FLUX_BIP = { AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_MUSIC };
+    // Le son « media » (STREAM_MUSIC) porte aussi la voix de Clipia : on n'y touche JAMAIS
+    // (la 10.1.0 du 5 dec. le coupait, et sur certains telephones il ne revenait pas).
+    private static final int[] FLUX_BIP = { AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM };
+    /** Retablit le son media (voix de Clipia) s'il a ete coupe. */
+    private void retablirSonMedia() {
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (am == null) return;
+            am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
+            if (am.getStreamVolume(AudioManager.STREAM_MUSIC) == 0) {
+                int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.max(1, max / 3), 0);
+            }
+        } catch (Exception ignore) {}
+    }
     private void couperBipSysteme(boolean couper) {
         if (couper == bipCoupe) return;
         try {
@@ -555,7 +571,8 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         arreterEcouteInterne();
-        couperBipSysteme(false);   // jamais de voix coupee : on retablit le son avant de parler
+        couperBipSysteme(false);
+        retablirSonMedia();   // jamais de voix coupee : on retablit le son avant de parler
         voix.setSpeechRate(vitesseVoix);
         voix.setPitch(hauteurVoix);
         if (voixChoisie != null) appliquerVoix(voixChoisie);

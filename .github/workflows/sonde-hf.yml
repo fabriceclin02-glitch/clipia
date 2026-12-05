@@ -1,0 +1,20 @@
+name: Sonder les demos Hugging Face (Clipia X10)
+on:
+  workflow_dispatch:
+  push:
+    paths: ['android-x10/sondes/sonder-hf.py', '.github/workflows/sonde-hf.yml']
+permissions:
+  contents: write
+jobs:
+  sonder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { filter: 'blob:none' }
+      - run: python3 android-x10/sondes/sonder-hf.py "$RUNNER_TEMP/hf.json"
+      - run: |
+          git config user.name "Atelier Clipia"; git config user.email "actions@github.com"
+          git fetch origin "${GITHUB_REF_NAME}"; git reset --hard "origin/${GITHUB_REF_NAME}"
+          cp "$RUNNER_TEMP/hf.json" android-x10/sondes/demos-hf.json
+          git add -f android-x10/sondes/demos-hf.json; git commit -m "Sonde des demos Hugging Face" || exit 0
+          git push origin "HEAD:${GITHUB_REF_NAME}"
