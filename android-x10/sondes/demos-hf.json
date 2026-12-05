@@ -1,0 +1,7490 @@
+{
+ "Qwen/Qwen3-TTS-Demo": {
+  "meta_status": 200,
+  "stage": "RUNNING",
+  "hardware": "cpu-basic",
+  "host": "https://qwen-qwen3-tts-demo.hf.space",
+  "api_status": 200,
+  "endpoints": {
+   "/tts_interface": {
+    "params": [
+     {
+      "n": "text",
+      "label": "Input Text / 输入文本",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "voice_display",
+      "label": "Select Voice / 选择发音人",
+      "type": "Literal['Cherry / 芊悦', 'Serena / 苏瑶', 'Ethan / 晨煦', 'Chelsie / 千雪', 'Momo / 茉兔', 'Vivian / 十三', 'Moon / 月白', 'Maia / 四月', 'Kai / 凯', 'Nofish / 不吃鱼', 'Bella / 萌宝', 'Jennifer / 詹妮弗', 'Ryan / 甜茶', 'Katerina / 卡捷琳娜', 'Aiden / 艾登', 'Bodega / 西班牙语-博德加', 'Alek / 俄语-阿列克', 'Dolce / 意大利语-多尔切', 'Sohee / 韩语-素熙', 'Ono Anna / 日语-小野杏', 'Lenn / 德语-莱恩', 'Sonrisa / 西班牙语拉美-索尼莎', 'Emilien / 法语-埃米尔安', 'Andre / 葡萄牙语欧-安德雷', 'Radio Gol / 葡萄牙语巴-拉迪奥·戈尔', 'Eldric Sage / 精品百人-沧明子', 'Mia / 精品百人-乖小妹', 'Mochi / 精品百人-沙小弥', 'Bellona / 精品百人-燕铮莺', 'Vincent / 精品百人-田叔', 'Bunny / 精品百人-萌小姬', 'Neil / 精品百人-阿闻', 'Elias / 墨讲师', 'Arthur / 精品百人-徐大爷', 'Nini / 精品百人-邻家妹妹', 'Ebona / 精品百人-诡婆婆', 'Seren / 精品百人-小婉', 'Pip / 精品百人-调皮小新', 'Stella / 精品百人-美少女阿月', 'Li / 南京-老李', 'Marcus / 陕西-秦川', 'Roy / 闽南-阿杰', 'Peter / 天津-李彼得', 'Eric / 四川-程川', 'Rocky / 粤语-阿强', 'Kiki / 粤语-阿清', 'Sunny / 四川-晴儿', 'Jada / 上海-阿珍', 'Dylan / 北京-晓东']",
+      "default": "Cherry / 芊悦",
+      "has_default": true
+     },
+     {
+      "n": "language_display",
+      "label": "Select Text Language / 选择文本语言",
+      "type": "Literal['Auto / 自动', 'English / 英文', 'Chinese / 中文', 'German / 德语', 'Italian / 意大利语', 'Portuguese / 葡萄牙语', 'Spanish / 西班牙语', 'Japanese / 日语', 'Korean / 韩语', 'French / 法语', 'Russian / 俄语']",
+      "default": "Auto / 自动",
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Generated Speech / 生成的语音",
+      "type": "filepath",
+      "comp": "Audio"
+     }
+    ]
+   }
+  }
+ },
+ "ACE-Step/Ace-Step-v1.5": {
+  "meta_status": 200,
+  "stage": "RUNNING",
+  "hardware": "zero-a10g",
+  "host": "https://ace-music-ace-step-v1-5.hf.space",
+  "api_status": 200,
+  "endpoints": {
+   "/import_dataset": {
+    "params": [
+     {
+      "n": "dataset_type",
+      "label": "Dataset",
+      "type": "Literal['train', 'test']",
+      "default": "train",
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "📊 Data Status",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/lambda": {
+    "params": [],
+    "returns": [
+     {
+      "label": "Checkpoint File",
+      "type": "Literal['/app/data/checkpoints']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/update_model_type_settings": {
+    "params": [
+     {
+      "n": "config_path",
+      "label": "Main Model Path",
+      "type": "Literal['acestep-v15-xl-turbo']",
+      "default": "acestep-v15-xl-turbo",
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "DiT Inference Steps",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "value_156",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "value_157",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "Shift",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "value_158",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "value_159",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/lambda_1": {
+    "params": [
+     {
+      "n": "param_0",
+      "label": "Checkpoint File",
+      "type": "Literal['/app/data/checkpoints']",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "param_1",
+      "label": "Main Model Path",
+      "type": "Literal['acestep-v15-xl-turbo']",
+      "default": "acestep-v15-xl-turbo",
+      "has_default": true
+     },
+     {
+      "n": "param_2",
+      "label": "Device",
+      "type": "Literal['auto', 'cuda', 'cpu']",
+      "default": "auto",
+      "has_default": true
+     },
+     {
+      "n": "param_3",
+      "label": "Initialize 5Hz LM",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "param_4",
+      "label": "5Hz LM Model Path",
+      "type": "Literal[]",
+      "default": "acestep-5Hz-lm-1.7B",
+      "has_default": true
+     },
+     {
+      "n": "param_5",
+      "label": "5Hz LM Backend",
+      "type": "Literal['vllm', 'pt']",
+      "default": "pt",
+      "has_default": true
+     },
+     {
+      "n": "param_6",
+      "label": "Use Flash Attention",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     },
+     {
+      "n": "param_7",
+      "label": "Offload to CPU",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     },
+     {
+      "n": "param_8",
+      "label": "Offload DiT to CPU",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Status",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "DiT Inference Steps",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "value_156",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "value_157",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "Shift",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "value_158",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "value_159",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/load_lora": {
+    "params": [
+     {
+      "n": "lora_path",
+      "label": "LoRA Path",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "LoRA Status",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/lambda_2": {
+    "params": [],
+    "returns": [
+     {
+      "label": "Use LoRA",
+      "type": "bool",
+      "comp": "Checkbox"
+     }
+    ]
+   },
+   "/unload_lora": {
+    "params": [],
+    "returns": [
+     {
+      "label": "LoRA Status",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/lambda_3": {
+    "params": [],
+    "returns": [
+     {
+      "label": "Use LoRA",
+      "type": "bool",
+      "comp": "Checkbox"
+     }
+    ]
+   },
+   "/set_use_lora": {
+    "params": [
+     {
+      "n": "use_lora",
+      "label": "Use LoRA",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "LoRA Status",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/update_negative_prompt_visibility": {
+    "params": [
+     {
+      "n": "init_llm_checked",
+      "label": "Initialize 5Hz LM",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "LM Negative Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/update_audio_cover_strength_visibility": {
+    "params": [
+     {
+      "n": "task_type_value",
+      "label": "parameter_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "default": "text2music",
+      "has_default": true
+     },
+     {
+      "n": "init_llm_checked",
+      "label": "Initialize 5Hz LM",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "value_138",
+      "type": "float",
+      "comp": "Slider"
+     }
+    ]
+   },
+   "/update_audio_cover_strength_visibility_1": {
+    "params": [
+     {
+      "n": "task_type_value",
+      "label": "parameter_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "default": "text2music",
+      "has_default": true
+     },
+     {
+      "n": "init_llm_checked",
+      "label": "Initialize 5Hz LM",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "value_138",
+      "type": "float",
+      "comp": "Slider"
+     }
+    ]
+   },
+   "/update_audio_components_visibility": {
+    "params": [
+     {
+      "n": "batch_size",
+      "label": "batch size",
+      "type": "float",
+      "default": 2,
+      "has_default": true
+     }
+    ],
+    "returns": []
+   },
+   "/lambda_4": {
+    "params": [
+     {
+      "n": "src",
+      "label": "Source Audio",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Audio Codes",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/lambda_5": {
+    "params": [
+     {
+      "n": "param_0",
+      "label": "parameter_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "default": "text2music",
+      "has_default": true
+     },
+     {
+      "n": "param_1",
+      "label": "parameter_154",
+      "type": "Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "param_2",
+      "label": "parameter_155",
+      "type": "list[Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']]",
+      "default": [],
+      "has_default": true
+     },
+     {
+      "n": "param_3",
+      "label": "Audio Codes",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "param_4",
+      "label": "Initialize 5Hz LM",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "value_153",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "value_154",
+      "type": "Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "value_155",
+      "type": "list[Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']]",
+      "comp": "Checkboxgroup"
+     },
+     {
+      "label": "value_138",
+      "type": "float",
+      "comp": "Slider"
+     }
+    ]
+   },
+   "/lambda_6": {
+    "params": [
+     {
+      "n": "param_0",
+      "label": "parameter_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "default": "text2music",
+      "has_default": true
+     },
+     {
+      "n": "param_1",
+      "label": "parameter_154",
+      "type": "Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "param_2",
+      "label": "parameter_155",
+      "type": "list[Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']]",
+      "default": [],
+      "has_default": true
+     },
+     {
+      "n": "param_3",
+      "label": "Audio Codes",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "param_4",
+      "label": "Initialize 5Hz LM",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "value_153",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "value_154",
+      "type": "Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "value_155",
+      "type": "list[Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']]",
+      "comp": "Checkboxgroup"
+     },
+     {
+      "label": "value_138",
+      "type": "float",
+      "comp": "Slider"
+     }
+    ]
+   },
+   "/lambda_7": {
+    "params": [
+     {
+      "n": "param_0",
+      "label": "parameter_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "default": "text2music",
+      "has_default": true
+     },
+     {
+      "n": "param_1",
+      "label": "parameter_154",
+      "type": "Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "param_2",
+      "label": "parameter_155",
+      "type": "list[Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']]",
+      "default": [],
+      "has_default": true
+     },
+     {
+      "n": "param_3",
+      "label": "Audio Codes",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "param_4",
+      "label": "Initialize 5Hz LM",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "value_153",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "value_154",
+      "type": "Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "value_155",
+      "type": "list[Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']]",
+      "comp": "Checkboxgroup"
+     },
+     {
+      "label": "value_138",
+      "type": "float",
+      "comp": "Slider"
+     }
+    ]
+   },
+   "/lambda_8": {
+    "params": [
+     {
+      "n": "task",
+      "label": "parameter_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "default": "text2music",
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Thinking",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/update_transcribe_button_text": {
+    "params": [
+     {
+      "n": "audio_code_string",
+      "label": "Audio Codes",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": []
+   },
+   "/lambda_9": {
+    "params": [
+     {
+      "n": "codes",
+      "label": "Audio Codes",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "debug",
+      "label": "parameter_163",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Generation Status",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/reset_format_caption_flag": {
+    "params": [],
+    "returns": []
+   },
+   "/reset_format_caption_flag_1": {
+    "params": [],
+    "returns": []
+   },
+   "/reset_format_caption_flag_2": {
+    "params": [],
+    "returns": []
+   },
+   "/reset_format_caption_flag_3": {
+    "params": [],
+    "returns": []
+   },
+   "/reset_format_caption_flag_4": {
+    "params": [],
+    "returns": []
+   },
+   "/reset_format_caption_flag_5": {
+    "params": [],
+    "returns": []
+   },
+   "/reset_format_caption_flag_6": {
+    "params": [],
+    "returns": []
+   },
+   "/update_audio_uploads_accordion": {
+    "params": [
+     {
+      "n": "reference_audio",
+      "label": "Reference Audio (optional)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "src_audio",
+      "label": "Source Audio",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": []
+   },
+   "/update_audio_uploads_accordion_1": {
+    "params": [
+     {
+      "n": "reference_audio",
+      "label": "Reference Audio (optional)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "src_audio",
+      "label": "Source Audio",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": []
+   },
+   "/handle_instrumental_checkbox": {
+    "params": [
+     {
+      "n": "instrumental_checked",
+      "label": "Instrumental",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     },
+     {
+      "n": "current_lyrics",
+      "label": "Lyrics",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/handle_format_sample_wrapper": {
+    "params": [
+     {
+      "n": "caption",
+      "label": "Prompt",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "lyrics",
+      "label": "Lyrics",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "bpm",
+      "label": "BPM (optional)",
+      "type": "float",
+      "default": 0,
+      "has_default": true
+     },
+     {
+      "n": "duration",
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "default": -1,
+      "has_default": true
+     },
+     {
+      "n": "key_scale",
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "default": "",
+      "has_default": true
+     },
+     {
+      "n": "time_sig",
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "default": "",
+      "has_default": true
+     },
+     {
+      "n": "temp",
+      "label": "LM Temperature",
+      "type": "float",
+      "default": 0.85,
+      "has_default": true
+     },
+     {
+      "n": "top_k",
+      "label": "LM Top-K",
+      "type": "float",
+      "default": 0,
+      "has_default": true
+     },
+     {
+      "n": "top_p",
+      "label": "LM Top-P",
+      "type": "float",
+      "default": 0.9,
+      "has_default": true
+     },
+     {
+      "n": "debug",
+      "label": "parameter_163",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Generation Status",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/handle_generation_mode_change": {
+    "params": [
+     {
+      "n": "mode",
+      "label": "",
+      "type": "Literal['simple', 'custom', 'cover', 'repaint']",
+      "default": "custom",
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "value_138",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Thinking",
+      "type": "bool",
+      "comp": "Checkbox"
+     }
+    ]
+   },
+   "/process_source_audio_wrapper": {
+    "params": [
+     {
+      "n": "src",
+      "label": "Source Audio",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "debug",
+      "label": "parameter_163",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Audio Codes",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Generation Status",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/handle_simple_instrumental_change": {
+    "params": [
+     {
+      "n": "is_instrumental",
+      "label": "Instrumental",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Vocal Language (optional)",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/load_random_simple_description": {
+    "params": [],
+    "returns": [
+     {
+      "label": "Song Description",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Instrumental",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "Vocal Language (optional)",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/handle_create_sample_wrapper": {
+    "params": [
+     {
+      "n": "query",
+      "label": "Song Description",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "instrumental",
+      "label": "Instrumental",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     },
+     {
+      "n": "vocal_lang",
+      "label": "Vocal Language (optional)",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "default": "unknown",
+      "has_default": true
+     },
+     {
+      "n": "temp",
+      "label": "LM Temperature",
+      "type": "float",
+      "default": 0.85,
+      "has_default": true
+     },
+     {
+      "n": "top_k",
+      "label": "LM Top-K",
+      "type": "float",
+      "default": 0,
+      "has_default": true
+     },
+     {
+      "n": "top_p",
+      "label": "LM Top-P",
+      "type": "float",
+      "default": 0.9,
+      "has_default": true
+     },
+     {
+      "n": "debug",
+      "label": "parameter_163",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Vocal Language (optional)",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Instrumental",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "Thinking",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "Generation Status",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/load_metadata": {
+    "params": [
+     {
+      "n": "file_obj",
+      "label": "Load",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "batch size",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "DiT Inference Steps",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "value_156",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Seed",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Random Seed",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "value_157",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "value_158",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "value_159",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Shift",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Inference Method",
+      "type": "Literal['ode', 'sde']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Custom Timesteps",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Audio Format",
+      "type": "Literal['mp3', 'flac']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "LM Temperature",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "LM CFG Scale",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "LM Top-K",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "LM Top-P",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "LM Negative Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "value_160",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "value_161",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "value_162",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "value_138",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Thinking",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "Audio Codes",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Start (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "End (seconds, -1 for end)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "value_154",
+      "type": "Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "value_155",
+      "type": "list[Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']]",
+      "comp": "Checkboxgroup"
+     },
+     {
+      "label": "Instrumental",
+      "type": "bool",
+      "comp": "Checkbox"
+     }
+    ]
+   },
+   "/send_to_cover_handler": {
+    "params": [
+     {
+      "n": "audio_file",
+      "label": "🎵 Generated Music (Sample 1)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Source Audio",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "",
+      "type": "Literal['simple', 'custom', 'cover', 'repaint']",
+      "comp": "Radio"
+     },
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/send_to_cover_handler_1": {
+    "params": [
+     {
+      "n": "audio_file",
+      "label": "🎵 Generated Music (Sample 2)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Source Audio",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "",
+      "type": "Literal['simple', 'custom', 'cover', 'repaint']",
+      "comp": "Radio"
+     },
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/send_to_cover_handler_2": {
+    "params": [
+     {
+      "n": "audio_file",
+      "label": "🎵 Generated Music (Sample 3)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Source Audio",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "",
+      "type": "Literal['simple', 'custom', 'cover', 'repaint']",
+      "comp": "Radio"
+     },
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/send_to_cover_handler_3": {
+    "params": [
+     {
+      "n": "audio_file",
+      "label": "🎵 Generated Music (Sample 4)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Source Audio",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "",
+      "type": "Literal['simple', 'custom', 'cover', 'repaint']",
+      "comp": "Radio"
+     },
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/send_to_cover_handler_4": {
+    "params": [
+     {
+      "n": "audio_file",
+      "label": "🎵 Generated Music (Sample 5)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Source Audio",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "",
+      "type": "Literal['simple', 'custom', 'cover', 'repaint']",
+      "comp": "Radio"
+     },
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/send_to_cover_handler_5": {
+    "params": [
+     {
+      "n": "audio_file",
+      "label": "🎵 Generated Music (Sample 6)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Source Audio",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "",
+      "type": "Literal['simple', 'custom', 'cover', 'repaint']",
+      "comp": "Radio"
+     },
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/send_to_cover_handler_6": {
+    "params": [
+     {
+      "n": "audio_file",
+      "label": "🎵 Generated Music (Sample 7)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Source Audio",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "",
+      "type": "Literal['simple', 'custom', 'cover', 'repaint']",
+      "comp": "Radio"
+     },
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/send_to_cover_handler_7": {
+    "params": [
+     {
+      "n": "audio_file",
+      "label": "🎵 Generated Music (Sample 8)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Source Audio",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "",
+      "type": "Literal['simple', 'custom', 'cover', 'repaint']",
+      "comp": "Radio"
+     },
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/send_to_repaint_handler": {
+    "params": [
+     {
+      "n": "audio_file",
+      "label": "🎵 Generated Music (Sample 1)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Source Audio",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "",
+      "type": "Literal['simple', 'custom', 'cover', 'repaint']",
+      "comp": "Radio"
+     },
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/send_to_repaint_handler_1": {
+    "params": [
+     {
+      "n": "audio_file",
+      "label": "🎵 Generated Music (Sample 2)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Source Audio",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "",
+      "type": "Literal['simple', 'custom', 'cover', 'repaint']",
+      "comp": "Radio"
+     },
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/send_to_repaint_handler_2": {
+    "params": [
+     {
+      "n": "audio_file",
+      "label": "🎵 Generated Music (Sample 3)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Source Audio",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "",
+      "type": "Literal['simple', 'custom', 'cover', 'repaint']",
+      "comp": "Radio"
+     },
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/send_to_repaint_handler_3": {
+    "params": [
+     {
+      "n": "audio_file",
+      "label": "🎵 Generated Music (Sample 4)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Source Audio",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "",
+      "type": "Literal['simple', 'custom', 'cover', 'repaint']",
+      "comp": "Radio"
+     },
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/send_to_repaint_handler_4": {
+    "params": [
+     {
+      "n": "audio_file",
+      "label": "🎵 Generated Music (Sample 5)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Source Audio",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "",
+      "type": "Literal['simple', 'custom', 'cover', 'repaint']",
+      "comp": "Radio"
+     },
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/send_to_repaint_handler_5": {
+    "params": [
+     {
+      "n": "audio_file",
+      "label": "🎵 Generated Music (Sample 6)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Source Audio",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "",
+      "type": "Literal['simple', 'custom', 'cover', 'repaint']",
+      "comp": "Radio"
+     },
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/send_to_repaint_handler_6": {
+    "params": [
+     {
+      "n": "audio_file",
+      "label": "🎵 Generated Music (Sample 7)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Source Audio",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "",
+      "type": "Literal['simple', 'custom', 'cover', 'repaint']",
+      "comp": "Radio"
+     },
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/send_to_repaint_handler_7": {
+    "params": [
+     {
+      "n": "audio_file",
+      "label": "🎵 Generated Music (Sample 8)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Source Audio",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "",
+      "type": "Literal['simple', 'custom', 'cover', 'repaint']",
+      "comp": "Radio"
+     },
+     {
+      "label": "value_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/score_handler": {
+    "params": [
+     {
+      "n": "scale",
+      "label": "parameter_166",
+      "type": "float",
+      "default": 0.5,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Quality Score (Sample 1)",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/score_handler_1": {
+    "params": [
+     {
+      "n": "scale",
+      "label": "parameter_166",
+      "type": "float",
+      "default": 0.5,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Quality Score (Sample 2)",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/score_handler_2": {
+    "params": [
+     {
+      "n": "scale",
+      "label": "parameter_166",
+      "type": "float",
+      "default": 0.5,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Quality Score (Sample 3)",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/score_handler_3": {
+    "params": [
+     {
+      "n": "scale",
+      "label": "parameter_166",
+      "type": "float",
+      "default": 0.5,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Quality Score (Sample 4)",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/score_handler_4": {
+    "params": [
+     {
+      "n": "scale",
+      "label": "parameter_166",
+      "type": "float",
+      "default": 0.5,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Quality Score (Sample 5)",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/score_handler_5": {
+    "params": [
+     {
+      "n": "scale",
+      "label": "parameter_166",
+      "type": "float",
+      "default": 0.5,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Quality Score (Sample 6)",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/score_handler_6": {
+    "params": [
+     {
+      "n": "scale",
+      "label": "parameter_166",
+      "type": "float",
+      "default": 0.5,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Quality Score (Sample 7)",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/score_handler_7": {
+    "params": [
+     {
+      "n": "scale",
+      "label": "parameter_166",
+      "type": "float",
+      "default": 0.5,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Quality Score (Sample 8)",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/lrc_handler": {
+    "params": [
+     {
+      "n": "vocal_lang",
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "default": "unknown",
+      "has_default": true
+     },
+     {
+      "n": "infer_steps",
+      "label": "DiT Inference Steps",
+      "type": "float",
+      "default": 8,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Lyrics Timestamps (Sample 1)",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/lrc_handler_1": {
+    "params": [
+     {
+      "n": "vocal_lang",
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "default": "unknown",
+      "has_default": true
+     },
+     {
+      "n": "infer_steps",
+      "label": "DiT Inference Steps",
+      "type": "float",
+      "default": 8,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Lyrics Timestamps (Sample 2)",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/lrc_handler_2": {
+    "params": [
+     {
+      "n": "vocal_lang",
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "default": "unknown",
+      "has_default": true
+     },
+     {
+      "n": "infer_steps",
+      "label": "DiT Inference Steps",
+      "type": "float",
+      "default": 8,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Lyrics Timestamps (Sample 3)",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/lrc_handler_3": {
+    "params": [
+     {
+      "n": "vocal_lang",
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "default": "unknown",
+      "has_default": true
+     },
+     {
+      "n": "infer_steps",
+      "label": "DiT Inference Steps",
+      "type": "float",
+      "default": 8,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Lyrics Timestamps (Sample 4)",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/lrc_handler_4": {
+    "params": [
+     {
+      "n": "vocal_lang",
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "default": "unknown",
+      "has_default": true
+     },
+     {
+      "n": "infer_steps",
+      "label": "DiT Inference Steps",
+      "type": "float",
+      "default": 8,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Lyrics Timestamps (Sample 5)",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/lrc_handler_5": {
+    "params": [
+     {
+      "n": "vocal_lang",
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "default": "unknown",
+      "has_default": true
+     },
+     {
+      "n": "infer_steps",
+      "label": "DiT Inference Steps",
+      "type": "float",
+      "default": 8,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Lyrics Timestamps (Sample 6)",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/lrc_handler_6": {
+    "params": [
+     {
+      "n": "vocal_lang",
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "default": "unknown",
+      "has_default": true
+     },
+     {
+      "n": "infer_steps",
+      "label": "DiT Inference Steps",
+      "type": "float",
+      "default": 8,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Lyrics Timestamps (Sample 7)",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/lrc_handler_7": {
+    "params": [
+     {
+      "n": "vocal_lang",
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "default": "unknown",
+      "has_default": true
+     },
+     {
+      "n": "infer_steps",
+      "label": "DiT Inference Steps",
+      "type": "float",
+      "default": 8,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Lyrics Timestamps (Sample 8)",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/generation_wrapper": {
+    "params": [
+     {
+      "n": "selected_model",
+      "label": "models",
+      "type": "Literal['acestep-v15-xl-turbo', 'acestep-v15-turbo']",
+      "default": "acestep-v15-xl-turbo",
+      "has_default": true
+     },
+     {
+      "n": "generation_mode",
+      "label": "",
+      "type": "Literal['simple', 'custom', 'cover', 'repaint']",
+      "default": "custom",
+      "has_default": true
+     },
+     {
+      "n": "simple_query_input",
+      "label": "Song Description",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "simple_vocal_language",
+      "label": "Vocal Language (optional)",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "default": "unknown",
+      "has_default": true
+     },
+     {
+      "n": "param_4",
+      "label": "Prompt",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "param_5",
+      "label": "Lyrics",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "param_6",
+      "label": "BPM (optional)",
+      "type": "float",
+      "default": 0,
+      "has_default": true
+     },
+     {
+      "n": "param_7",
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "default": "",
+      "has_default": true
+     },
+     {
+      "n": "param_8",
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "default": "",
+      "has_default": true
+     },
+     {
+      "n": "param_9",
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "default": "unknown",
+      "has_default": true
+     },
+     {
+      "n": "param_10",
+      "label": "DiT Inference Steps",
+      "type": "float",
+      "default": 8,
+      "has_default": true
+     },
+     {
+      "n": "param_11",
+      "label": "parameter_156",
+      "type": "float",
+      "default": 7.0,
+      "has_default": true
+     },
+     {
+      "n": "param_12",
+      "label": "Random Seed",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "param_13",
+      "label": "Seed",
+      "type": "str",
+      "default": "-1",
+      "has_default": true
+     },
+     {
+      "n": "param_14",
+      "label": "Reference Audio (optional)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "param_15",
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "default": -1,
+      "has_default": true
+     },
+     {
+      "n": "param_16",
+      "label": "batch size",
+      "type": "float",
+      "default": 2,
+      "has_default": true
+     },
+     {
+      "n": "param_17",
+      "label": "Source Audio",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "param_18",
+      "label": "Audio Codes",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "param_19",
+      "label": "Start (seconds)",
+      "type": "float",
+      "default": 0.0,
+      "has_default": true
+     },
+     {
+      "n": "param_20",
+      "label": "End (seconds, -1 for end)",
+      "type": "float",
+      "default": -1,
+      "has_default": true
+     },
+     {
+      "n": "param_21",
+      "label": "parameter_153",
+      "type": "str",
+      "default": "Fill the audio semantic mask based on the given conditions:",
+      "has_default": true
+     },
+     {
+      "n": "param_22",
+      "label": "parameter_138",
+      "type": "float",
+      "default": 1.0,
+      "has_default": true
+     },
+     {
+      "n": "param_23",
+      "label": "parameter_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "default": "text2music",
+      "has_default": true
+     },
+     {
+      "n": "param_24",
+      "label": "parameter_157",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     },
+     {
+      "n": "param_25",
+      "label": "parameter_158",
+      "type": "float",
+      "default": 0.0,
+      "has_default": true
+     },
+     {
+      "n": "param_26",
+      "label": "parameter_159",
+      "type": "float",
+      "default": 1.0,
+      "has_default": true
+     },
+     {
+      "n": "param_27",
+      "label": "Shift",
+      "type": "float",
+      "default": 3.0,
+      "has_default": true
+     },
+     {
+      "n": "param_28",
+      "label": "Inference Method",
+      "type": "Literal['ode', 'sde']",
+      "default": "ode",
+      "has_default": true
+     },
+     {
+      "n": "param_29",
+      "label": "Custom Timesteps",
+      "type": "str",
+      "default": "",
+      "has_default": true
+     },
+     {
+      "n": "param_30",
+      "label": "Audio Format",
+      "type": "Literal['mp3', 'flac']",
+      "default": "mp3",
+      "has_default": true
+     },
+     {
+      "n": "param_31",
+      "label": "LM Temperature",
+      "type": "float",
+      "default": 0.85,
+      "has_default": true
+     },
+     {
+      "n": "param_32",
+      "label": "Thinking",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "param_33",
+      "label": "LM CFG Scale",
+      "type": "float",
+      "default": 2.0,
+      "has_default": true
+     },
+     {
+      "n": "param_34",
+      "label": "LM Top-K",
+      "type": "float",
+      "default": 0,
+      "has_default": true
+     },
+     {
+      "n": "param_35",
+      "label": "LM Top-P",
+      "type": "float",
+      "default": 0.9,
+      "has_default": true
+     },
+     {
+      "n": "param_36",
+      "label": "LM Negative Prompt",
+      "type": "str",
+      "default": "NO USER INPUT",
+      "has_default": true
+     },
+     {
+      "n": "param_37",
+      "label": "parameter_160",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "param_38",
+      "label": "parameter_161",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "param_39",
+      "label": "parameter_162",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "param_41",
+      "label": "parameter_163",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     },
+     {
+      "n": "param_42",
+      "label": "parameter_164",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "param_43",
+      "label": "Get Scores",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     },
+     {
+      "n": "param_44",
+      "label": "Get LRC",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     },
+     {
+      "n": "param_45",
+      "label": "parameter_166",
+      "type": "float",
+      "default": 0.5,
+      "has_default": true
+     },
+     {
+      "n": "param_46",
+      "label": "parameter_165",
+      "type": "float",
+      "default": 8,
+      "has_default": true
+     },
+     {
+      "n": "param_47",
+      "label": "parameter_154",
+      "type": "Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "param_48",
+      "label": "parameter_155",
+      "type": "list[Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']]",
+      "default": [],
+      "has_default": true
+     },
+     {
+      "n": "param_49",
+      "label": "parameter_167",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "🎵 Generated Music (Sample 1)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 2)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 3)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 4)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 5)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 6)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 7)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 8)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "📁 All Generated Files (Download)",
+      "type": "list[filepath]",
+      "comp": "File"
+     },
+     {
+      "label": "Generation Details",
+      "type": "str",
+      "comp": "Markdown"
+     },
+     {
+      "label": "Generation Status",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Seed",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 1)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 2)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 3)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 4)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 5)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 6)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 7)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 8)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 1)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 2)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 3)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 4)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 5)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 6)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 7)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 8)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 1)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 2)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 3)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 4)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 5)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 6)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 7)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 8)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Current Batch",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Next Batch Status",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/lambda_10": {
+    "params": [
+     {
+      "n": "selected_model",
+      "label": "models",
+      "type": "Literal['acestep-v15-xl-turbo', 'acestep-v15-turbo']",
+      "default": "acestep-v15-xl-turbo",
+      "has_default": true
+     },
+     {
+      "n": "param_1",
+      "label": "parameter_167",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Next Batch Status",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/navigate_to_previous_batch": {
+    "params": [],
+    "returns": [
+     {
+      "label": "🎵 Generated Music (Sample 1)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 2)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 3)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 4)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 5)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 6)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 7)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 8)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "📁 All Generated Files (Download)",
+      "type": "list[filepath]",
+      "comp": "File"
+     },
+     {
+      "label": "Generation Details",
+      "type": "str",
+      "comp": "Markdown"
+     },
+     {
+      "label": "Current Batch",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Generation Status",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 1)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 2)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 3)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 4)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 5)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 6)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 7)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 8)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 1)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 2)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 3)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 4)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 5)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 6)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 7)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 8)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 1)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 2)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 3)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 4)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 5)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 6)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 7)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 8)",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/capture_current_params": {
+    "params": [
+     {
+      "n": "captions",
+      "label": "Prompt",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "lyrics",
+      "label": "Lyrics",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "bpm",
+      "label": "BPM (optional)",
+      "type": "float",
+      "default": 0,
+      "has_default": true
+     },
+     {
+      "n": "key_scale",
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "default": "",
+      "has_default": true
+     },
+     {
+      "n": "time_signature",
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "default": "",
+      "has_default": true
+     },
+     {
+      "n": "vocal_language",
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "default": "unknown",
+      "has_default": true
+     },
+     {
+      "n": "inference_steps",
+      "label": "DiT Inference Steps",
+      "type": "float",
+      "default": 8,
+      "has_default": true
+     },
+     {
+      "n": "guidance_scale",
+      "label": "parameter_156",
+      "type": "float",
+      "default": 7.0,
+      "has_default": true
+     },
+     {
+      "n": "random_seed_checkbox",
+      "label": "Random Seed",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "seed",
+      "label": "Seed",
+      "type": "str",
+      "default": "-1",
+      "has_default": true
+     },
+     {
+      "n": "reference_audio",
+      "label": "Reference Audio (optional)",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "audio_duration",
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "default": -1,
+      "has_default": true
+     },
+     {
+      "n": "batch_size_input",
+      "label": "batch size",
+      "type": "float",
+      "default": 2,
+      "has_default": true
+     },
+     {
+      "n": "src_audio",
+      "label": "Source Audio",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "text2music_audio_code_string",
+      "label": "Audio Codes",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "repainting_start",
+      "label": "Start (seconds)",
+      "type": "float",
+      "default": 0.0,
+      "has_default": true
+     },
+     {
+      "n": "repainting_end",
+      "label": "End (seconds, -1 for end)",
+      "type": "float",
+      "default": -1,
+      "has_default": true
+     },
+     {
+      "n": "instruction_display_gen",
+      "label": "parameter_153",
+      "type": "str",
+      "default": "Fill the audio semantic mask based on the given conditions:",
+      "has_default": true
+     },
+     {
+      "n": "audio_cover_strength",
+      "label": "parameter_138",
+      "type": "float",
+      "default": 1.0,
+      "has_default": true
+     },
+     {
+      "n": "task_type",
+      "label": "parameter_152",
+      "type": "Literal['text2music', 'repaint', 'cover']",
+      "default": "text2music",
+      "has_default": true
+     },
+     {
+      "n": "use_adg",
+      "label": "parameter_157",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     },
+     {
+      "n": "cfg_interval_start",
+      "label": "parameter_158",
+      "type": "float",
+      "default": 0.0,
+      "has_default": true
+     },
+     {
+      "n": "cfg_interval_end",
+      "label": "parameter_159",
+      "type": "float",
+      "default": 1.0,
+      "has_default": true
+     },
+     {
+      "n": "shift",
+      "label": "Shift",
+      "type": "float",
+      "default": 3.0,
+      "has_default": true
+     },
+     {
+      "n": "infer_method",
+      "label": "Inference Method",
+      "type": "Literal['ode', 'sde']",
+      "default": "ode",
+      "has_default": true
+     },
+     {
+      "n": "custom_timesteps",
+      "label": "Custom Timesteps",
+      "type": "str",
+      "default": "",
+      "has_default": true
+     },
+     {
+      "n": "audio_format",
+      "label": "Audio Format",
+      "type": "Literal['mp3', 'flac']",
+      "default": "mp3",
+      "has_default": true
+     },
+     {
+      "n": "lm_temperature",
+      "label": "LM Temperature",
+      "type": "float",
+      "default": 0.85,
+      "has_default": true
+     },
+     {
+      "n": "think_checkbox",
+      "label": "Thinking",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "lm_cfg_scale",
+      "label": "LM CFG Scale",
+      "type": "float",
+      "default": 2.0,
+      "has_default": true
+     },
+     {
+      "n": "lm_top_k",
+      "label": "LM Top-K",
+      "type": "float",
+      "default": 0,
+      "has_default": true
+     },
+     {
+      "n": "lm_top_p",
+      "label": "LM Top-P",
+      "type": "float",
+      "default": 0.9,
+      "has_default": true
+     },
+     {
+      "n": "lm_negative_prompt",
+      "label": "LM Negative Prompt",
+      "type": "str",
+      "default": "NO USER INPUT",
+      "has_default": true
+     },
+     {
+      "n": "use_cot_metas",
+      "label": "parameter_160",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "use_cot_caption",
+      "label": "parameter_161",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "use_cot_language",
+      "label": "parameter_162",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "constrained_decoding_debug",
+      "label": "parameter_163",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     },
+     {
+      "n": "allow_lm_batch",
+      "label": "parameter_164",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "auto_score",
+      "label": "Get Scores",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     },
+     {
+      "n": "auto_lrc",
+      "label": "Get LRC",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     },
+     {
+      "n": "score_scale",
+      "label": "parameter_166",
+      "type": "float",
+      "default": 0.5,
+      "has_default": true
+     },
+     {
+      "n": "lm_batch_chunk_size",
+      "label": "parameter_165",
+      "type": "float",
+      "default": 8,
+      "has_default": true
+     },
+     {
+      "n": "track_name",
+      "label": "parameter_154",
+      "type": "Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "complete_track_classes",
+      "label": "parameter_155",
+      "type": "list[Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']]",
+      "default": [],
+      "has_default": true
+     }
+    ],
+    "returns": []
+   },
+   "/navigate_to_next_batch": {
+    "params": [
+     {
+      "n": "autogen_enabled",
+      "label": "parameter_167",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "🎵 Generated Music (Sample 1)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 2)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 3)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 4)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 5)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 6)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 7)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "🎵 Generated Music (Sample 8)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "📁 All Generated Files (Download)",
+      "type": "list[filepath]",
+      "comp": "File"
+     },
+     {
+      "label": "Generation Details",
+      "type": "str",
+      "comp": "Markdown"
+     },
+     {
+      "label": "Current Batch",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Generation Status",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Next Batch Status",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 1)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 2)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 3)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 4)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 5)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 6)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 7)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Quality Score (Sample 8)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 1)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 2)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 3)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 4)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 5)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 6)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 7)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "LM Codes (Sample 8)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 1)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 2)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 3)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 4)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 5)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 6)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 7)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics Timestamps (Sample 8)",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/lambda_11": {
+    "params": [
+     {
+      "n": "selected_model",
+      "label": "models",
+      "type": "Literal['acestep-v15-xl-turbo', 'acestep-v15-turbo']",
+      "default": "acestep-v15-xl-turbo",
+      "has_default": true
+     },
+     {
+      "n": "param_1",
+      "label": "parameter_167",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Next Batch Status",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/restore_batch_parameters": {
+    "params": [],
+    "returns": [
+     {
+      "label": "Audio Codes",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Prompt",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "BPM (optional)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Key Signature (optional)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Time Signature (optional)",
+      "type": "Literal['', '2', '3', '4']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Vocal Language",
+      "type": "Literal['ar', 'az', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fr', 'he', 'hi', 'hr', 'ht', 'hu', 'id', 'is', 'it', 'ja', 'ko', 'la', 'lt', 'ms', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sa', 'sk', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'yue', 'zh', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Audio Duration (seconds)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "batch size",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "DiT Inference Steps",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "LM Temperature",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "LM CFG Scale",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "LM Top-K",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "LM Top-P",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Thinking",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "value_161",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "value_162",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "value_164",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "value_154",
+      "type": "Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "value_155",
+      "type": "list[Literal['woodwinds', 'brass', 'fx', 'synth', 'strings', 'percussion', 'keyboard', 'guitar', 'bass', 'drums', 'backing_vocals', 'vocals']]",
+      "comp": "Checkboxgroup"
+     }
+    ]
+   },
+   "/update_audio_subtitles_from_lrc": {
+    "params": [
+     {
+      "n": "lrc_text",
+      "label": "Lyrics Timestamps (Sample 1)",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "🎵 Generated Music (Sample 1)",
+      "type": "filepath",
+      "comp": "Audio"
+     }
+    ]
+   },
+   "/update_audio_subtitles_from_lrc_1": {
+    "params": [
+     {
+      "n": "lrc_text",
+      "label": "Lyrics Timestamps (Sample 2)",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "🎵 Generated Music (Sample 2)",
+      "type": "filepath",
+      "comp": "Audio"
+     }
+    ]
+   },
+   "/update_audio_subtitles_from_lrc_2": {
+    "params": [
+     {
+      "n": "lrc_text",
+      "label": "Lyrics Timestamps (Sample 3)",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "🎵 Generated Music (Sample 3)",
+      "type": "filepath",
+      "comp": "Audio"
+     }
+    ]
+   },
+   "/update_audio_subtitles_from_lrc_3": {
+    "params": [
+     {
+      "n": "lrc_text",
+      "label": "Lyrics Timestamps (Sample 4)",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "🎵 Generated Music (Sample 4)",
+      "type": "filepath",
+      "comp": "Audio"
+     }
+    ]
+   },
+   "/update_audio_subtitles_from_lrc_4": {
+    "params": [
+     {
+      "n": "lrc_text",
+      "label": "Lyrics Timestamps (Sample 5)",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "🎵 Generated Music (Sample 5)",
+      "type": "filepath",
+      "comp": "Audio"
+     }
+    ]
+   },
+   "/update_audio_subtitles_from_lrc_5": {
+    "params": [
+     {
+      "n": "lrc_text",
+      "label": "Lyrics Timestamps (Sample 6)",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "🎵 Generated Music (Sample 6)",
+      "type": "filepath",
+      "comp": "Audio"
+     }
+    ]
+   },
+   "/update_audio_subtitles_from_lrc_6": {
+    "params": [
+     {
+      "n": "lrc_text",
+      "label": "Lyrics Timestamps (Sample 7)",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "🎵 Generated Music (Sample 7)",
+      "type": "filepath",
+      "comp": "Audio"
+     }
+    ]
+   },
+   "/update_audio_subtitles_from_lrc_7": {
+    "params": [
+     {
+      "n": "lrc_text",
+      "label": "Lyrics Timestamps (Sample 8)",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "🎵 Generated Music (Sample 8)",
+      "type": "filepath",
+      "comp": "Audio"
+     }
+    ]
+   },
+   "/load_existing_dataset_for_preprocess": {
+    "params": [
+     {
+      "n": "dataset_path",
+      "label": "Dataset JSON Path",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Load Status",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Found Audio Files",
+      "type": "dict(headers: list[Any], data: list[list[Any]], metadata: dict(str, list[Any] | None) | None)",
+      "comp": "Dataframe"
+     },
+     {
+      "label": "Select Sample #",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Audio Preview",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "Filename",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Caption",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "BPM",
+      "type": "int",
+      "comp": "Number"
+     },
+     {
+      "label": "Key",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Time Signature",
+      "type": "Literal['', '2', '3', '4', '6']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Duration (s)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Language",
+      "type": "Literal['instrumental', 'en', 'zh', 'ja', 'ko', 'es', 'fr', 'de', 'pt', 'ru', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Instrumental",
+      "type": "bool",
+      "comp": "Checkbox"
+     }
+    ]
+   },
+   "/lambda_12": {
+    "params": [
+     {
+      "n": "dir",
+      "label": "Audio Directory Path",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "name",
+      "label": "Dataset Name",
+      "type": "str",
+      "default": "my_lora_dataset",
+      "has_default": true
+     },
+     {
+      "n": "tag",
+      "label": "Custom Activation Tag",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "pos",
+      "label": "Tag Position",
+      "type": "Literal['prepend', 'append', 'replace']",
+      "default": "replace",
+      "has_default": true
+     },
+     {
+      "n": "instr",
+      "label": "All Instrumental",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Found Audio Files",
+      "type": "dict(headers: list[Any], data: list[list[Any]], metadata: dict(str, list[Any] | None) | None)",
+      "comp": "Dataframe"
+     },
+     {
+      "label": "Scan Status",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Select Sample #",
+      "type": "float",
+      "comp": "Slider"
+     }
+    ]
+   },
+   "/lambda_13": {
+    "params": [
+     {
+      "n": "skip",
+      "label": "Skip Metas (No LLM)",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Found Audio Files",
+      "type": "dict(headers: list[Any], data: list[list[Any]], metadata: dict(str, list[Any] | None) | None)",
+      "comp": "Dataframe"
+     },
+     {
+      "label": "Labeling Progress",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/get_sample_preview": {
+    "params": [
+     {
+      "n": "sample_idx",
+      "label": "Select Sample #",
+      "type": "float",
+      "default": 0,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Audio Preview",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "Filename",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Caption",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "BPM",
+      "type": "int",
+      "comp": "Number"
+     },
+     {
+      "label": "Key",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Time Signature",
+      "type": "Literal['', '2', '3', '4', '6']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Duration (s)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Language",
+      "type": "Literal['instrumental', 'en', 'zh', 'ja', 'ko', 'es', 'fr', 'de', 'pt', 'ru', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Instrumental",
+      "type": "bool",
+      "comp": "Checkbox"
+     }
+    ]
+   },
+   "/save_sample_edit": {
+    "params": [
+     {
+      "n": "sample_idx",
+      "label": "Select Sample #",
+      "type": "float",
+      "default": 0,
+      "has_default": true
+     },
+     {
+      "n": "caption",
+      "label": "Caption",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "lyrics",
+      "label": "Lyrics",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "bpm",
+      "label": "BPM",
+      "type": "int",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "keyscale",
+      "label": "Key",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "timesig",
+      "label": "Time Signature",
+      "type": "Literal['', '2', '3', '4', '6']",
+      "default": "",
+      "has_default": true
+     },
+     {
+      "n": "language",
+      "label": "Language",
+      "type": "Literal['instrumental', 'en', 'zh', 'ja', 'ko', 'es', 'fr', 'de', 'pt', 'ru', 'unknown']",
+      "default": "instrumental",
+      "has_default": true
+     },
+     {
+      "n": "is_instrumental",
+      "label": "Instrumental",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Found Audio Files",
+      "type": "dict(headers: list[Any], data: list[list[Any]], metadata: dict(str, list[Any] | None) | None)",
+      "comp": "Dataframe"
+     },
+     {
+      "label": "Edit Status",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/update_settings": {
+    "params": [
+     {
+      "n": "custom_tag",
+      "label": "Custom Activation Tag",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "tag_position",
+      "label": "Tag Position",
+      "type": "Literal['prepend', 'append', 'replace']",
+      "default": "replace",
+      "has_default": true
+     },
+     {
+      "n": "all_instrumental",
+      "label": "All Instrumental",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     }
+    ],
+    "returns": []
+   },
+   "/update_settings_1": {
+    "params": [
+     {
+      "n": "custom_tag",
+      "label": "Custom Activation Tag",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "tag_position",
+      "label": "Tag Position",
+      "type": "Literal['prepend', 'append', 'replace']",
+      "default": "replace",
+      "has_default": true
+     },
+     {
+      "n": "all_instrumental",
+      "label": "All Instrumental",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     }
+    ],
+    "returns": []
+   },
+   "/update_settings_2": {
+    "params": [
+     {
+      "n": "custom_tag",
+      "label": "Custom Activation Tag",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "tag_position",
+      "label": "Tag Position",
+      "type": "Literal['prepend', 'append', 'replace']",
+      "default": "replace",
+      "has_default": true
+     },
+     {
+      "n": "all_instrumental",
+      "label": "All Instrumental",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     }
+    ],
+    "returns": []
+   },
+   "/save_dataset": {
+    "params": [
+     {
+      "n": "save_path",
+      "label": "Save Path",
+      "type": "str",
+      "default": "./datasets/my_lora_dataset.json",
+      "has_default": true
+     },
+     {
+      "n": "dataset_name",
+      "label": "Dataset Name",
+      "type": "str",
+      "default": "my_lora_dataset",
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Save Status",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/load_existing_dataset_for_preprocess_1": {
+    "params": [
+     {
+      "n": "dataset_path",
+      "label": "Load Existing Dataset (Optional)",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Load Status",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Found Audio Files",
+      "type": "dict(headers: list[Any], data: list[list[Any]], metadata: dict(str, list[Any] | None) | None)",
+      "comp": "Dataframe"
+     },
+     {
+      "label": "Select Sample #",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Audio Preview",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "Filename",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Caption",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "BPM",
+      "type": "int",
+      "comp": "Number"
+     },
+     {
+      "label": "Key",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Time Signature",
+      "type": "Literal['', '2', '3', '4', '6']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Duration (s)",
+      "type": "float",
+      "comp": "Number"
+     },
+     {
+      "label": "Language",
+      "type": "Literal['instrumental', 'en', 'zh', 'ja', 'ko', 'es', 'fr', 'de', 'pt', 'ru', 'unknown']",
+      "comp": "Dropdown"
+     },
+     {
+      "label": "Instrumental",
+      "type": "bool",
+      "comp": "Checkbox"
+     }
+    ]
+   },
+   "/lambda_14": {
+    "params": [
+     {
+      "n": "output_dir",
+      "label": "Tensor Output Directory",
+      "type": "str",
+      "default": "./datasets/preprocessed_tensors",
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Preprocessing Progress",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/load_training_dataset": {
+    "params": [
+     {
+      "n": "tensor_dir",
+      "label": "Preprocessed Tensors Directory",
+      "type": "str",
+      "default": "./datasets/preprocessed_tensors",
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Dataset Info",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/training_wrapper": {
+    "params": [
+     {
+      "n": "tensor_dir",
+      "label": "Preprocessed Tensors Directory",
+      "type": "str",
+      "default": "./datasets/preprocessed_tensors",
+      "has_default": true
+     },
+     {
+      "n": "r",
+      "label": "LoRA Rank (r)",
+      "type": "float",
+      "default": 64,
+      "has_default": true
+     },
+     {
+      "n": "a",
+      "label": "LoRA Alpha",
+      "type": "float",
+      "default": 128,
+      "has_default": true
+     },
+     {
+      "n": "d",
+      "label": "LoRA Dropout",
+      "type": "float",
+      "default": 0.1,
+      "has_default": true
+     },
+     {
+      "n": "lr",
+      "label": "Learning Rate",
+      "type": "float",
+      "default": 0.0001,
+      "has_default": true
+     },
+     {
+      "n": "ep",
+      "label": "Max Epochs",
+      "type": "float",
+      "default": 500,
+      "has_default": true
+     },
+     {
+      "n": "bs",
+      "label": "Batch Size",
+      "type": "float",
+      "default": 1,
+      "has_default": true
+     },
+     {
+      "n": "ga",
+      "label": "Gradient Accumulation",
+      "type": "float",
+      "default": 1,
+      "has_default": true
+     },
+     {
+      "n": "se",
+      "label": "Save Every N Epochs",
+      "type": "float",
+      "default": 200,
+      "has_default": true
+     },
+     {
+      "n": "sh",
+      "label": "Shift",
+      "type": "float",
+      "default": 3.0,
+      "has_default": true
+     },
+     {
+      "n": "sd",
+      "label": "Seed",
+      "type": "int",
+      "default": 42,
+      "has_default": true
+     },
+     {
+      "n": "od",
+      "label": "Output Directory",
+      "type": "str",
+      "default": "./lora_output",
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Training Progress",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Training Log",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "value_441",
+      "type": "str | float | bool | list | dict",
+      "comp": "Lineplot"
+     }
+    ]
+   },
+   "/stop_training": {
+    "params": [],
+    "returns": [
+     {
+      "label": "Training Progress",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/export_lora": {
+    "params": [
+     {
+      "n": "export_path",
+      "label": "Export Path",
+      "type": "str",
+      "default": "./lora_output/final_lora",
+      "has_default": true
+     },
+     {
+      "n": "lora_output_dir",
+      "label": "Output Directory",
+      "type": "str",
+      "default": "./lora_output",
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Export Status",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   }
+  }
+ },
+ "ACE-Step/ACE-Step": {
+  "meta_status": 200,
+  "stage": "RUNNING",
+  "hardware": "zero-a10g",
+  "host": "https://ace-music-ace-step.hf.space",
+  "api_status": 200,
+  "endpoints": {
+   "/toggle_ref_audio_visibility": {
+    "params": [
+     {
+      "n": "is_checked",
+      "label": "Enable Audio2Audio",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Reference Audio (for Audio2Audio)",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "Refer audio strength",
+      "type": "float",
+      "comp": "Slider"
+     }
+    ]
+   },
+   "/update_tags_from_preset": {
+    "params": [
+     {
+      "n": "preset_name",
+      "label": "Preset",
+      "type": "Literal['Custom', 'Modern Pop', 'Rock', 'Hip Hop', 'Country', 'EDM', 'Reggae', 'Classical', 'Jazz', 'Metal', 'R&B']",
+      "default": "Custom",
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Tags",
+      "type": "str",
+      "comp": "Textbox"
+     }
+    ]
+   },
+   "/retake_process_func": {
+    "params": [
+     {
+      "n": "json_data",
+      "label": "Text2Music Parameters",
+      "type": "str | float | bool | list | dict",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "retake_variance",
+      "label": "variance",
+      "type": "float",
+      "default": 0.2,
+      "has_default": true
+     },
+     {
+      "n": "retake_seeds",
+      "label": "retake seeds (default None)",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Retake Generated Audio 1",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "Retake Parameters",
+      "type": "str | float | bool | list | dict",
+      "comp": "Json"
+     }
+    ]
+   },
+   "/lambda": {
+    "params": [
+     {
+      "n": "x",
+      "label": "Repaint Source",
+      "type": "Literal['text2music', 'last_repaint', 'upload']",
+      "default": "text2music",
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Upload Audio",
+      "type": "filepath",
+      "comp": "Audio"
+     }
+    ]
+   },
+   "/repaint_process_func": {
+    "params": [
+     {
+      "n": "text2music_json_data",
+      "label": "Text2Music Parameters",
+      "type": "str | float | bool | list | dict",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "repaint_json_data",
+      "label": "Repaint Parameters",
+      "type": "str | float | bool | list | dict",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "retake_variance",
+      "label": "variance",
+      "type": "float",
+      "default": 0.2,
+      "has_default": true
+     },
+     {
+      "n": "retake_seeds",
+      "label": "repaint seeds (default None)",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "repaint_start",
+      "label": "Repaint Start Time",
+      "type": "float",
+      "default": 0.0,
+      "has_default": true
+     },
+     {
+      "n": "repaint_end",
+      "label": "Repaint End Time",
+      "type": "float",
+      "default": 30.0,
+      "has_default": true
+     },
+     {
+      "n": "repaint_source",
+      "label": "Repaint Source",
+      "type": "Literal['text2music', 'last_repaint', 'upload']",
+      "default": "text2music",
+      "has_default": true
+     },
+     {
+      "n": "repaint_source_audio_upload",
+      "label": "Upload Audio",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "prompt",
+      "label": "Tags",
+      "type": "str",
+      "default": "funk, pop, soul, rock, melodic, guitar, drums, bass, keyboard, percussion, 105 BPM, energetic, upbeat, groovy, vibrant, dynamic",
+      "has_default": true
+     },
+     {
+      "n": "lyrics",
+      "label": "Lyrics",
+      "type": "str",
+      "default": "[verse]\nNeon lights they flicker bright\nCity hums in dead of night\nRhythms pulse through concrete veins\nLost in echoes of refrains\n\n[verse]\nBassline groovin' in my chest\nHeartbeats match the city's zest\nElectric whispers fill the air\nSynthesized dreams everywhere\n\n[chorus]\nTurn it up and let it flow\nFeel the fire let it grow\nIn this rhythm we belong\nHear the night sing out our song\n\n[verse]\nGuitar strings they start to weep\nWake the soul from silent sleep\nEvery note a story told\nIn this night we’re bold and gold\n\n[bridge]\nVoices blend in harmony\nLost in pure cacophony\nTimeless echoes timeless cries\nSoulful shouts beneath the skies\n\n[verse]\nKeyboard dances on the keys\nMelodies on evening breeze\nCatch the tune and hold it tight\nIn this moment we take flight\n",
+      "has_default": true
+     },
+     {
+      "n": "infer_step",
+      "label": "Infer Steps",
+      "type": "float",
+      "default": 60,
+      "has_default": true
+     },
+     {
+      "n": "guidance_scale",
+      "label": "Guidance Scale",
+      "type": "float",
+      "default": 15.0,
+      "has_default": true
+     },
+     {
+      "n": "scheduler_type",
+      "label": "Scheduler Type",
+      "type": "Literal['euler', 'heun']",
+      "default": "euler",
+      "has_default": true
+     },
+     {
+      "n": "cfg_type",
+      "label": "CFG Type",
+      "type": "Literal['cfg', 'apg', 'cfg_star']",
+      "default": "apg",
+      "has_default": true
+     },
+     {
+      "n": "omega_scale",
+      "label": "Granularity Scale",
+      "type": "float",
+      "default": 10.0,
+      "has_default": true
+     },
+     {
+      "n": "manual_seeds",
+      "label": "manual seeds (default None)",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "guidance_interval",
+      "label": "Guidance Interval",
+      "type": "float",
+      "default": 0.5,
+      "has_default": true
+     },
+     {
+      "n": "guidance_interval_decay",
+      "label": "Guidance Interval Decay",
+      "type": "float",
+      "default": 0.0,
+      "has_default": true
+     },
+     {
+      "n": "min_guidance_scale",
+      "label": "Min Guidance Scale",
+      "type": "float",
+      "default": 3.0,
+      "has_default": true
+     },
+     {
+      "n": "use_erg_tag",
+      "label": "use ERG for tag",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "use_erg_lyric",
+      "label": "use ERG for lyric",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     },
+     {
+      "n": "use_erg_diffusion",
+      "label": "use ERG for diffusion",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "oss_steps",
+      "label": "OSS Steps",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "guidance_scale_text",
+      "label": "Guidance Scale Text",
+      "type": "float",
+      "default": 0.0,
+      "has_default": true
+     },
+     {
+      "n": "guidance_scale_lyric",
+      "label": "Guidance Scale Lyric",
+      "type": "float",
+      "default": 0.0,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Repaint Generated Audio 1",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "Repaint Parameters",
+      "type": "str | float | bool | list | dict",
+      "comp": "Json"
+     }
+    ]
+   },
+   "/edit_type_change_func": {
+    "params": [
+     {
+      "n": "edit_type",
+      "label": "Edit Type",
+      "type": "Literal['only_lyrics', 'remix']",
+      "default": "only_lyrics",
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "edit_n_min",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "edit_n_max",
+      "type": "float",
+      "comp": "Slider"
+     }
+    ]
+   },
+   "/lambda_1": {
+    "params": [
+     {
+      "n": "x",
+      "label": "Edit Source",
+      "type": "Literal['text2music', 'last_edit', 'upload']",
+      "default": "text2music",
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Upload Audio",
+      "type": "filepath",
+      "comp": "Audio"
+     }
+    ]
+   },
+   "/edit_process_func": {
+    "params": [
+     {
+      "n": "text2music_json_data",
+      "label": "Text2Music Parameters",
+      "type": "str | float | bool | list | dict",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "edit_input_params_json",
+      "label": "Edit Parameters",
+      "type": "str | float | bool | list | dict",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "edit_source",
+      "label": "Edit Source",
+      "type": "Literal['text2music', 'last_edit', 'upload']",
+      "default": "text2music",
+      "has_default": true
+     },
+     {
+      "n": "edit_source_audio_upload",
+      "label": "Upload Audio",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "prompt",
+      "label": "Tags",
+      "type": "str",
+      "default": "funk, pop, soul, rock, melodic, guitar, drums, bass, keyboard, percussion, 105 BPM, energetic, upbeat, groovy, vibrant, dynamic",
+      "has_default": true
+     },
+     {
+      "n": "lyrics",
+      "label": "Lyrics",
+      "type": "str",
+      "default": "[verse]\nNeon lights they flicker bright\nCity hums in dead of night\nRhythms pulse through concrete veins\nLost in echoes of refrains\n\n[verse]\nBassline groovin' in my chest\nHeartbeats match the city's zest\nElectric whispers fill the air\nSynthesized dreams everywhere\n\n[chorus]\nTurn it up and let it flow\nFeel the fire let it grow\nIn this rhythm we belong\nHear the night sing out our song\n\n[verse]\nGuitar strings they start to weep\nWake the soul from silent sleep\nEvery note a story told\nIn this night we’re bold and gold\n\n[bridge]\nVoices blend in harmony\nLost in pure cacophony\nTimeless echoes timeless cries\nSoulful shouts beneath the skies\n\n[verse]\nKeyboard dances on the keys\nMelodies on evening breeze\nCatch the tune and hold it tight\nIn this moment we take flight\n",
+      "has_default": true
+     },
+     {
+      "n": "edit_prompt",
+      "label": "Edit Tags",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "edit_lyrics",
+      "label": "Edit Lyrics",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "edit_n_min",
+      "label": "edit_n_min",
+      "type": "float",
+      "default": 0.6,
+      "has_default": true
+     },
+     {
+      "n": "edit_n_max",
+      "label": "edit_n_max",
+      "type": "float",
+      "default": 1.0,
+      "has_default": true
+     },
+     {
+      "n": "infer_step",
+      "label": "Infer Steps",
+      "type": "float",
+      "default": 60,
+      "has_default": true
+     },
+     {
+      "n": "guidance_scale",
+      "label": "Guidance Scale",
+      "type": "float",
+      "default": 15.0,
+      "has_default": true
+     },
+     {
+      "n": "scheduler_type",
+      "label": "Scheduler Type",
+      "type": "Literal['euler', 'heun']",
+      "default": "euler",
+      "has_default": true
+     },
+     {
+      "n": "cfg_type",
+      "label": "CFG Type",
+      "type": "Literal['cfg', 'apg', 'cfg_star']",
+      "default": "apg",
+      "has_default": true
+     },
+     {
+      "n": "omega_scale",
+      "label": "Granularity Scale",
+      "type": "float",
+      "default": 10.0,
+      "has_default": true
+     },
+     {
+      "n": "manual_seeds",
+      "label": "manual seeds (default None)",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "guidance_interval",
+      "label": "Guidance Interval",
+      "type": "float",
+      "default": 0.5,
+      "has_default": true
+     },
+     {
+      "n": "guidance_interval_decay",
+      "label": "Guidance Interval Decay",
+      "type": "float",
+      "default": 0.0,
+      "has_default": true
+     },
+     {
+      "n": "min_guidance_scale",
+      "label": "Min Guidance Scale",
+      "type": "float",
+      "default": 3.0,
+      "has_default": true
+     },
+     {
+      "n": "use_erg_tag",
+      "label": "use ERG for tag",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "use_erg_lyric",
+      "label": "use ERG for lyric",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     },
+     {
+      "n": "use_erg_diffusion",
+      "label": "use ERG for diffusion",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "oss_steps",
+      "label": "OSS Steps",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "guidance_scale_text",
+      "label": "Guidance Scale Text",
+      "type": "float",
+      "default": 0.0,
+      "has_default": true
+     },
+     {
+      "n": "guidance_scale_lyric",
+      "label": "Guidance Scale Lyric",
+      "type": "float",
+      "default": 0.0,
+      "has_default": true
+     },
+     {
+      "n": "retake_seeds",
+      "label": "edit seeds (default None)",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Edit Generated Audio 1",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "Edit Parameters",
+      "type": "str | float | bool | list | dict",
+      "comp": "Json"
+     }
+    ]
+   },
+   "/lambda_2": {
+    "params": [
+     {
+      "n": "x",
+      "label": "Extend Source",
+      "type": "Literal['text2music', 'last_extend', 'upload']",
+      "default": "text2music",
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Upload Audio",
+      "type": "filepath",
+      "comp": "Audio"
+     }
+    ]
+   },
+   "/extend_process_func": {
+    "params": [
+     {
+      "n": "text2music_json_data",
+      "label": "Text2Music Parameters",
+      "type": "str | float | bool | list | dict",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "extend_input_params_json",
+      "label": "Extend Parameters",
+      "type": "str | float | bool | list | dict",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "extend_seeds",
+      "label": "extend seeds (default None)",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "left_extend_length",
+      "label": "Left Extend Length",
+      "type": "float",
+      "default": 0.0,
+      "has_default": true
+     },
+     {
+      "n": "right_extend_length",
+      "label": "Right Extend Length",
+      "type": "float",
+      "default": 30.0,
+      "has_default": true
+     },
+     {
+      "n": "extend_source",
+      "label": "Extend Source",
+      "type": "Literal['text2music', 'last_extend', 'upload']",
+      "default": "text2music",
+      "has_default": true
+     },
+     {
+      "n": "extend_source_audio_upload",
+      "label": "Upload Audio",
+      "type": "filepath",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "prompt",
+      "label": "Tags",
+      "type": "str",
+      "default": "funk, pop, soul, rock, melodic, guitar, drums, bass, keyboard, percussion, 105 BPM, energetic, upbeat, groovy, vibrant, dynamic",
+      "has_default": true
+     },
+     {
+      "n": "lyrics",
+      "label": "Lyrics",
+      "type": "str",
+      "default": "[verse]\nNeon lights they flicker bright\nCity hums in dead of night\nRhythms pulse through concrete veins\nLost in echoes of refrains\n\n[verse]\nBassline groovin' in my chest\nHeartbeats match the city's zest\nElectric whispers fill the air\nSynthesized dreams everywhere\n\n[chorus]\nTurn it up and let it flow\nFeel the fire let it grow\nIn this rhythm we belong\nHear the night sing out our song\n\n[verse]\nGuitar strings they start to weep\nWake the soul from silent sleep\nEvery note a story told\nIn this night we’re bold and gold\n\n[bridge]\nVoices blend in harmony\nLost in pure cacophony\nTimeless echoes timeless cries\nSoulful shouts beneath the skies\n\n[verse]\nKeyboard dances on the keys\nMelodies on evening breeze\nCatch the tune and hold it tight\nIn this moment we take flight\n",
+      "has_default": true
+     },
+     {
+      "n": "infer_step",
+      "label": "Infer Steps",
+      "type": "float",
+      "default": 60,
+      "has_default": true
+     },
+     {
+      "n": "guidance_scale",
+      "label": "Guidance Scale",
+      "type": "float",
+      "default": 15.0,
+      "has_default": true
+     },
+     {
+      "n": "scheduler_type",
+      "label": "Scheduler Type",
+      "type": "Literal['euler', 'heun']",
+      "default": "euler",
+      "has_default": true
+     },
+     {
+      "n": "cfg_type",
+      "label": "CFG Type",
+      "type": "Literal['cfg', 'apg', 'cfg_star']",
+      "default": "apg",
+      "has_default": true
+     },
+     {
+      "n": "omega_scale",
+      "label": "Granularity Scale",
+      "type": "float",
+      "default": 10.0,
+      "has_default": true
+     },
+     {
+      "n": "manual_seeds",
+      "label": "manual seeds (default None)",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "guidance_interval",
+      "label": "Guidance Interval",
+      "type": "float",
+      "default": 0.5,
+      "has_default": true
+     },
+     {
+      "n": "guidance_interval_decay",
+      "label": "Guidance Interval Decay",
+      "type": "float",
+      "default": 0.0,
+      "has_default": true
+     },
+     {
+      "n": "min_guidance_scale",
+      "label": "Min Guidance Scale",
+      "type": "float",
+      "default": 3.0,
+      "has_default": true
+     },
+     {
+      "n": "use_erg_tag",
+      "label": "use ERG for tag",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "use_erg_lyric",
+      "label": "use ERG for lyric",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     },
+     {
+      "n": "use_erg_diffusion",
+      "label": "use ERG for diffusion",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "oss_steps",
+      "label": "OSS Steps",
+      "type": "str",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "guidance_scale_text",
+      "label": "Guidance Scale Text",
+      "type": "float",
+      "default": 0.0,
+      "has_default": true
+     },
+     {
+      "n": "guidance_scale_lyric",
+      "label": "Guidance Scale Lyric",
+      "type": "float",
+      "default": 0.0,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Extend Generated Audio 1",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "Extend Parameters",
+      "type": "str | float | bool | list | dict",
+      "comp": "Json"
+     }
+    ]
+   },
+   "/sample_data": {
+    "params": [
+     {
+      "n": "lora_name_or_path_",
+      "label": "Lora Name or Path",
+      "type": "Literal['ACE-Step/ACE-Step-v1-chinese-rap-LoRA', 'none']",
+      "default": "none",
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Audio Duration",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Tags",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Lyrics",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Infer Steps",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Guidance Scale",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Scheduler Type",
+      "type": "Literal['euler', 'heun']",
+      "comp": "Radio"
+     },
+     {
+      "label": "CFG Type",
+      "type": "Literal['cfg', 'apg', 'cfg_star']",
+      "comp": "Radio"
+     },
+     {
+      "label": "Granularity Scale",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "manual seeds (default None)",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Guidance Interval",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Guidance Interval Decay",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Min Guidance Scale",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "use ERG for tag",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "use ERG for lyric",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "use ERG for diffusion",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "OSS Steps",
+      "type": "str",
+      "comp": "Textbox"
+     },
+     {
+      "label": "Guidance Scale Text",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Guidance Scale Lyric",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Enable Audio2Audio",
+      "type": "bool",
+      "comp": "Checkbox"
+     },
+     {
+      "label": "Refer audio strength",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Reference Audio (for Audio2Audio)",
+      "type": "filepath",
+      "comp": "Audio"
+     }
+    ]
+   },
+   "/__call__": {
+    "params": [
+     {
+      "n": "audio_duration",
+      "label": "Audio Duration",
+      "type": "float",
+      "default": -1,
+      "has_default": true
+     },
+     {
+      "n": "prompt",
+      "label": "Tags",
+      "type": "str",
+      "default": "funk, pop, soul, rock, melodic, guitar, drums, bass, keyboard, percussion, 105 BPM, energetic, upbeat, groovy, vibrant, dynamic",
+      "has_default": true
+     },
+     {
+      "n": "lyrics",
+      "label": "Lyrics",
+      "type": "str",
+      "default": "[verse]\nNeon lights they flicker bright\nCity hums in dead of night\nRhythms pulse through concrete veins\nLost in echoes of refrains\n\n[verse]\nBassline groovin' in my chest\nHeartbeats match the city's zest\nElectric whispers fill the air\nSynthesized dreams everywhere\n\n[chorus]\nTurn it up and let it flow\nFeel the fire let it grow\nIn this rhythm we belong\nHear the night sing out our song\n\n[verse]\nGuitar strings they start to weep\nWake the soul from silent sleep\nEvery note a story told\nIn this night we’re bold and gold\n\n[bridge]\nVoices blend in harmony\nLost in pure cacophony\nTimeless echoes timeless cries\nSoulful shouts beneath the skies\n\n[verse]\nKeyboard dances on the keys\nMelodies on evening breeze\nCatch the tune and hold it tight\nIn this moment we take flight\n",
+      "has_default": true
+     },
+     {
+      "n": "infer_step",
+      "label": "Infer Steps",
+      "type": "float",
+      "default": 60,
+      "has_default": true
+     },
+     {
+      "n": "guidance_scale",
+      "label": "Guidance Scale",
+      "type": "float",
+      "default": 15.0,
+      "has_default": true
+     },
+     {
+      "n": "scheduler_type",
+      "label": "Scheduler Type",
+      "type": "Literal['euler', 'heun']",
+      "default": "euler",
+      "has_default": true
+     },
+     {
+      "n": "cfg_type",
+      "label": "CFG Type",
+      "type": "Literal['cfg', 'apg', 'cfg_star']",
+      "default": "apg",
+      "has_default": true
+     },
+     {
+      "n": "omega_scale",
+      "label": "Granularity Scale",
+      "type": "float",
+      "default": 10.0,
+      "has_default": true
+     },
+     {
+      "n": "manual_seeds",
+      "label": "manual seeds (default None)",
+      "type": "str",
+      "default": null,
+      "has_default": true
+     },
+     {
+      "n": "guidance_interval",
+      "label": "Guidance Interval",
+      "type": "float",
+      "default": 0.5,
+      "has_default": true
+     },
+     {
+      "n": "guidance_interval_decay",
+      "label": "Guidance Interval Decay",
+      "type": "float",
+      "default": 0.0,
+      "has_default": true
+     },
+     {
+      "n": "min_guidance_scale",
+      "label": "Min Guidance Scale",
+      "type": "float",
+      "default": 3.0,
+      "has_default": true
+     },
+     {
+      "n": "use_erg_tag",
+      "label": "use ERG for tag",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "use_erg_lyric",
+      "label": "use ERG for lyric",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     },
+     {
+      "n": "use_erg_diffusion",
+      "label": "use ERG for diffusion",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "oss_steps",
+      "label": "OSS Steps",
+      "type": "str",
+      "default": null,
+      "has_default": true
+     },
+     {
+      "n": "guidance_scale_text",
+      "label": "Guidance Scale Text",
+      "type": "float",
+      "default": 0.0,
+      "has_default": true
+     },
+     {
+      "n": "guidance_scale_lyric",
+      "label": "Guidance Scale Lyric",
+      "type": "float",
+      "default": 0.0,
+      "has_default": true
+     },
+     {
+      "n": "audio2audio_enable",
+      "label": "Enable Audio2Audio",
+      "type": "bool",
+      "default": false,
+      "has_default": true
+     },
+     {
+      "n": "ref_audio_strength",
+      "label": "Refer audio strength",
+      "type": "float",
+      "default": 0.5,
+      "has_default": true
+     },
+     {
+      "n": "ref_audio_input",
+      "label": "Reference Audio (for Audio2Audio)",
+      "type": "filepath",
+      "default": null,
+      "has_default": true
+     },
+     {
+      "n": "lora_name_or_path",
+      "label": "Lora Name or Path",
+      "type": "Literal['ACE-Step/ACE-Step-v1-chinese-rap-LoRA', 'none']",
+      "default": "none",
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Text2Music Generated Audio 1",
+      "type": "filepath",
+      "comp": "Audio"
+     },
+     {
+      "label": "Text2Music Parameters",
+      "type": "str | float | bool | list | dict",
+      "comp": "Json"
+     }
+    ]
+   }
+  }
+ },
+ "Lightricks/ltx-video-distilled": {
+  "meta_status": 200,
+  "stage": "RUNNING",
+  "hardware": "zero-a10g",
+  "host": "https://lightricks-ltx-video-distilled.hf.space",
+  "api_status": 200,
+  "endpoints": {
+   "/handle_image_upload_for_dims": {
+    "params": [
+     {
+      "n": "image_filepath",
+      "label": "Input Image",
+      "type": "dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any))",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "current_h",
+      "label": "Height",
+      "type": "float",
+      "default": 512,
+      "has_default": true
+     },
+     {
+      "n": "current_w",
+      "label": "Width",
+      "type": "float",
+      "default": 704,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Height",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Width",
+      "type": "float",
+      "comp": "Slider"
+     }
+    ]
+   },
+   "/handle_video_upload_for_dims": {
+    "params": [
+     {
+      "n": "video_filepath",
+      "label": "Input Video",
+      "type": "dict(video: filepath, subtitles: filepath | None)",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "current_h",
+      "label": "Height",
+      "type": "float",
+      "default": 512,
+      "has_default": true
+     },
+     {
+      "n": "current_w",
+      "label": "Width",
+      "type": "float",
+      "default": 704,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Height",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Width",
+      "type": "float",
+      "comp": "Slider"
+     }
+    ]
+   },
+   "/update_task_image": {
+    "params": [],
+    "returns": [
+     {
+      "label": "task",
+      "type": "Literal['text-to-video', 'image-to-video', 'video-to-video']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/update_task_text": {
+    "params": [],
+    "returns": [
+     {
+      "label": "task",
+      "type": "Literal['text-to-video', 'image-to-video', 'video-to-video']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/text_to_video": {
+    "params": [
+     {
+      "n": "prompt",
+      "label": "Prompt",
+      "type": "str",
+      "default": "A majestic dragon flying over a medieval castle",
+      "has_default": true
+     },
+     {
+      "n": "negative_prompt",
+      "label": "Negative Prompt",
+      "type": "str",
+      "default": "worst quality, inconsistent motion, blurry, jittery, distorted",
+      "has_default": true
+     },
+     {
+      "n": "input_image_filepath",
+      "label": "image_n",
+      "type": "str",
+      "default": null,
+      "has_default": true
+     },
+     {
+      "n": "input_video_filepath",
+      "label": "video_n",
+      "type": "str",
+      "default": null,
+      "has_default": true
+     },
+     {
+      "n": "height_ui",
+      "label": "Height",
+      "type": "float",
+      "default": 512,
+      "has_default": true
+     },
+     {
+      "n": "width_ui",
+      "label": "Width",
+      "type": "float",
+      "default": 704,
+      "has_default": true
+     },
+     {
+      "n": "mode",
+      "label": "task",
+      "type": "Literal['text-to-video', 'image-to-video', 'video-to-video']",
+      "default": "image-to-video",
+      "has_default": true
+     },
+     {
+      "n": "duration_ui",
+      "label": "Video Duration (seconds)",
+      "type": "float",
+      "default": 2,
+      "has_default": true
+     },
+     {
+      "n": "ui_frames_to_use",
+      "label": "Frames to use from input video",
+      "type": "float",
+      "default": 9,
+      "has_default": true
+     },
+     {
+      "n": "seed_ui",
+      "label": "Seed",
+      "type": "int",
+      "default": 42,
+      "has_default": true
+     },
+     {
+      "n": "randomize_seed",
+      "label": "Randomize Seed",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "ui_guidance_scale",
+      "label": "Guidance Scale (CFG)",
+      "type": "float",
+      "default": 1,
+      "has_default": true
+     },
+     {
+      "n": "improve_texture_flag",
+      "label": "Improve Texture (multi-scale)",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Generated Video",
+      "type": "dict(video: filepath, subtitles: filepath | None)",
+      "comp": "Video"
+     },
+     {
+      "label": "Seed",
+      "type": "int",
+      "comp": "Number"
+     }
+    ]
+   },
+   "/image_to_video": {
+    "params": [
+     {
+      "n": "prompt",
+      "label": "Prompt",
+      "type": "str",
+      "default": "The creature from the image starts to move",
+      "has_default": true
+     },
+     {
+      "n": "negative_prompt",
+      "label": "Negative Prompt",
+      "type": "str",
+      "default": "worst quality, inconsistent motion, blurry, jittery, distorted",
+      "has_default": true
+     },
+     {
+      "n": "input_image_filepath",
+      "label": "Input Image",
+      "type": "dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any))",
+      "default": null,
+      "has_default": true
+     },
+     {
+      "n": "input_video_filepath",
+      "label": "video_i",
+      "type": "str",
+      "default": null,
+      "has_default": true
+     },
+     {
+      "n": "height_ui",
+      "label": "Height",
+      "type": "float",
+      "default": 512,
+      "has_default": true
+     },
+     {
+      "n": "width_ui",
+      "label": "Width",
+      "type": "float",
+      "default": 704,
+      "has_default": true
+     },
+     {
+      "n": "mode",
+      "label": "task",
+      "type": "Literal['text-to-video', 'image-to-video', 'video-to-video']",
+      "default": "image-to-video",
+      "has_default": true
+     },
+     {
+      "n": "duration_ui",
+      "label": "Video Duration (seconds)",
+      "type": "float",
+      "default": 2,
+      "has_default": true
+     },
+     {
+      "n": "ui_frames_to_use",
+      "label": "Frames to use from input video",
+      "type": "float",
+      "default": 9,
+      "has_default": true
+     },
+     {
+      "n": "seed_ui",
+      "label": "Seed",
+      "type": "int",
+      "default": 42,
+      "has_default": true
+     },
+     {
+      "n": "randomize_seed",
+      "label": "Randomize Seed",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "ui_guidance_scale",
+      "label": "Guidance Scale (CFG)",
+      "type": "float",
+      "default": 1,
+      "has_default": true
+     },
+     {
+      "n": "improve_texture_flag",
+      "label": "Improve Texture (multi-scale)",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Generated Video",
+      "type": "dict(video: filepath, subtitles: filepath | None)",
+      "comp": "Video"
+     },
+     {
+      "label": "Seed",
+      "type": "int",
+      "comp": "Number"
+     }
+    ]
+   },
+   "/video_to_video": {
+    "params": [
+     {
+      "n": "prompt",
+      "label": "Prompt",
+      "type": "str",
+      "default": "Change the style to cinematic anime",
+      "has_default": true
+     },
+     {
+      "n": "negative_prompt",
+      "label": "Negative Prompt",
+      "type": "str",
+      "default": "worst quality, inconsistent motion, blurry, jittery, distorted",
+      "has_default": true
+     },
+     {
+      "n": "input_image_filepath",
+      "label": "image_v",
+      "type": "str",
+      "default": null,
+      "has_default": true
+     },
+     {
+      "n": "input_video_filepath",
+      "label": "Input Video",
+      "type": "dict(video: filepath, subtitles: filepath | None)",
+      "default": null,
+      "has_default": true
+     },
+     {
+      "n": "height_ui",
+      "label": "Height",
+      "type": "float",
+      "default": 512,
+      "has_default": true
+     },
+     {
+      "n": "width_ui",
+      "label": "Width",
+      "type": "float",
+      "default": 704,
+      "has_default": true
+     },
+     {
+      "n": "mode",
+      "label": "task",
+      "type": "Literal['text-to-video', 'image-to-video', 'video-to-video']",
+      "default": "image-to-video",
+      "has_default": true
+     },
+     {
+      "n": "duration_ui",
+      "label": "Video Duration (seconds)",
+      "type": "float",
+      "default": 2,
+      "has_default": true
+     },
+     {
+      "n": "ui_frames_to_use",
+      "label": "Frames to use from input video",
+      "type": "float",
+      "default": 9,
+      "has_default": true
+     },
+     {
+      "n": "seed_ui",
+      "label": "Seed",
+      "type": "int",
+      "default": 42,
+      "has_default": true
+     },
+     {
+      "n": "randomize_seed",
+      "label": "Randomize Seed",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "ui_guidance_scale",
+      "label": "Guidance Scale (CFG)",
+      "type": "float",
+      "default": 1,
+      "has_default": true
+     },
+     {
+      "n": "improve_texture_flag",
+      "label": "Improve Texture (multi-scale)",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Generated Video",
+      "type": "dict(video: filepath, subtitles: filepath | None)",
+      "comp": "Video"
+     },
+     {
+      "label": "Seed",
+      "type": "int",
+      "comp": "Number"
+     }
+    ]
+   }
+  }
+ },
+ "Lightricks/LTX-Video-Distilled": {
+  "meta_status": 200,
+  "stage": "RUNNING",
+  "hardware": "zero-a10g",
+  "host": "https://lightricks-ltx-video-distilled.hf.space",
+  "api_status": 200,
+  "endpoints": {
+   "/handle_image_upload_for_dims": {
+    "params": [
+     {
+      "n": "image_filepath",
+      "label": "Input Image",
+      "type": "dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any))",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "current_h",
+      "label": "Height",
+      "type": "float",
+      "default": 512,
+      "has_default": true
+     },
+     {
+      "n": "current_w",
+      "label": "Width",
+      "type": "float",
+      "default": 704,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Height",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Width",
+      "type": "float",
+      "comp": "Slider"
+     }
+    ]
+   },
+   "/handle_video_upload_for_dims": {
+    "params": [
+     {
+      "n": "video_filepath",
+      "label": "Input Video",
+      "type": "dict(video: filepath, subtitles: filepath | None)",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "current_h",
+      "label": "Height",
+      "type": "float",
+      "default": 512,
+      "has_default": true
+     },
+     {
+      "n": "current_w",
+      "label": "Width",
+      "type": "float",
+      "default": 704,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Height",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Width",
+      "type": "float",
+      "comp": "Slider"
+     }
+    ]
+   },
+   "/update_task_image": {
+    "params": [],
+    "returns": [
+     {
+      "label": "task",
+      "type": "Literal['text-to-video', 'image-to-video', 'video-to-video']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/update_task_text": {
+    "params": [],
+    "returns": [
+     {
+      "label": "task",
+      "type": "Literal['text-to-video', 'image-to-video', 'video-to-video']",
+      "comp": "Dropdown"
+     }
+    ]
+   },
+   "/text_to_video": {
+    "params": [
+     {
+      "n": "prompt",
+      "label": "Prompt",
+      "type": "str",
+      "default": "A majestic dragon flying over a medieval castle",
+      "has_default": true
+     },
+     {
+      "n": "negative_prompt",
+      "label": "Negative Prompt",
+      "type": "str",
+      "default": "worst quality, inconsistent motion, blurry, jittery, distorted",
+      "has_default": true
+     },
+     {
+      "n": "input_image_filepath",
+      "label": "image_n",
+      "type": "str",
+      "default": null,
+      "has_default": true
+     },
+     {
+      "n": "input_video_filepath",
+      "label": "video_n",
+      "type": "str",
+      "default": null,
+      "has_default": true
+     },
+     {
+      "n": "height_ui",
+      "label": "Height",
+      "type": "float",
+      "default": 512,
+      "has_default": true
+     },
+     {
+      "n": "width_ui",
+      "label": "Width",
+      "type": "float",
+      "default": 704,
+      "has_default": true
+     },
+     {
+      "n": "mode",
+      "label": "task",
+      "type": "Literal['text-to-video', 'image-to-video', 'video-to-video']",
+      "default": "image-to-video",
+      "has_default": true
+     },
+     {
+      "n": "duration_ui",
+      "label": "Video Duration (seconds)",
+      "type": "float",
+      "default": 2,
+      "has_default": true
+     },
+     {
+      "n": "ui_frames_to_use",
+      "label": "Frames to use from input video",
+      "type": "float",
+      "default": 9,
+      "has_default": true
+     },
+     {
+      "n": "seed_ui",
+      "label": "Seed",
+      "type": "int",
+      "default": 42,
+      "has_default": true
+     },
+     {
+      "n": "randomize_seed",
+      "label": "Randomize Seed",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "ui_guidance_scale",
+      "label": "Guidance Scale (CFG)",
+      "type": "float",
+      "default": 1,
+      "has_default": true
+     },
+     {
+      "n": "improve_texture_flag",
+      "label": "Improve Texture (multi-scale)",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Generated Video",
+      "type": "dict(video: filepath, subtitles: filepath | None)",
+      "comp": "Video"
+     },
+     {
+      "label": "Seed",
+      "type": "int",
+      "comp": "Number"
+     }
+    ]
+   },
+   "/image_to_video": {
+    "params": [
+     {
+      "n": "prompt",
+      "label": "Prompt",
+      "type": "str",
+      "default": "The creature from the image starts to move",
+      "has_default": true
+     },
+     {
+      "n": "negative_prompt",
+      "label": "Negative Prompt",
+      "type": "str",
+      "default": "worst quality, inconsistent motion, blurry, jittery, distorted",
+      "has_default": true
+     },
+     {
+      "n": "input_image_filepath",
+      "label": "Input Image",
+      "type": "dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any))",
+      "default": null,
+      "has_default": true
+     },
+     {
+      "n": "input_video_filepath",
+      "label": "video_i",
+      "type": "str",
+      "default": null,
+      "has_default": true
+     },
+     {
+      "n": "height_ui",
+      "label": "Height",
+      "type": "float",
+      "default": 512,
+      "has_default": true
+     },
+     {
+      "n": "width_ui",
+      "label": "Width",
+      "type": "float",
+      "default": 704,
+      "has_default": true
+     },
+     {
+      "n": "mode",
+      "label": "task",
+      "type": "Literal['text-to-video', 'image-to-video', 'video-to-video']",
+      "default": "image-to-video",
+      "has_default": true
+     },
+     {
+      "n": "duration_ui",
+      "label": "Video Duration (seconds)",
+      "type": "float",
+      "default": 2,
+      "has_default": true
+     },
+     {
+      "n": "ui_frames_to_use",
+      "label": "Frames to use from input video",
+      "type": "float",
+      "default": 9,
+      "has_default": true
+     },
+     {
+      "n": "seed_ui",
+      "label": "Seed",
+      "type": "int",
+      "default": 42,
+      "has_default": true
+     },
+     {
+      "n": "randomize_seed",
+      "label": "Randomize Seed",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "ui_guidance_scale",
+      "label": "Guidance Scale (CFG)",
+      "type": "float",
+      "default": 1,
+      "has_default": true
+     },
+     {
+      "n": "improve_texture_flag",
+      "label": "Improve Texture (multi-scale)",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Generated Video",
+      "type": "dict(video: filepath, subtitles: filepath | None)",
+      "comp": "Video"
+     },
+     {
+      "label": "Seed",
+      "type": "int",
+      "comp": "Number"
+     }
+    ]
+   },
+   "/video_to_video": {
+    "params": [
+     {
+      "n": "prompt",
+      "label": "Prompt",
+      "type": "str",
+      "default": "Change the style to cinematic anime",
+      "has_default": true
+     },
+     {
+      "n": "negative_prompt",
+      "label": "Negative Prompt",
+      "type": "str",
+      "default": "worst quality, inconsistent motion, blurry, jittery, distorted",
+      "has_default": true
+     },
+     {
+      "n": "input_image_filepath",
+      "label": "image_v",
+      "type": "str",
+      "default": null,
+      "has_default": true
+     },
+     {
+      "n": "input_video_filepath",
+      "label": "Input Video",
+      "type": "dict(video: filepath, subtitles: filepath | None)",
+      "default": null,
+      "has_default": true
+     },
+     {
+      "n": "height_ui",
+      "label": "Height",
+      "type": "float",
+      "default": 512,
+      "has_default": true
+     },
+     {
+      "n": "width_ui",
+      "label": "Width",
+      "type": "float",
+      "default": 704,
+      "has_default": true
+     },
+     {
+      "n": "mode",
+      "label": "task",
+      "type": "Literal['text-to-video', 'image-to-video', 'video-to-video']",
+      "default": "image-to-video",
+      "has_default": true
+     },
+     {
+      "n": "duration_ui",
+      "label": "Video Duration (seconds)",
+      "type": "float",
+      "default": 2,
+      "has_default": true
+     },
+     {
+      "n": "ui_frames_to_use",
+      "label": "Frames to use from input video",
+      "type": "float",
+      "default": 9,
+      "has_default": true
+     },
+     {
+      "n": "seed_ui",
+      "label": "Seed",
+      "type": "int",
+      "default": 42,
+      "has_default": true
+     },
+     {
+      "n": "randomize_seed",
+      "label": "Randomize Seed",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "ui_guidance_scale",
+      "label": "Guidance Scale (CFG)",
+      "type": "float",
+      "default": 1,
+      "has_default": true
+     },
+     {
+      "n": "improve_texture_flag",
+      "label": "Improve Texture (multi-scale)",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Generated Video",
+      "type": "dict(video: filepath, subtitles: filepath | None)",
+      "comp": "Video"
+     },
+     {
+      "label": "Seed",
+      "type": "int",
+      "comp": "Number"
+     }
+    ]
+   }
+  }
+ },
+ "zerogpu-aoti/wan2-2-fp8da-aoti-faster": {
+  "meta_status": 200,
+  "stage": "RUNNING",
+  "hardware": "zero-a10g",
+  "host": "https://zerogpu-aoti-wan2-2-fp8da-aoti-faster.hf.space",
+  "api_status": 200,
+  "endpoints": {
+   "/generate_video": {
+    "params": [
+     {
+      "n": "input_image",
+      "label": "Input Image",
+      "type": "dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any))",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "prompt",
+      "label": "Prompt",
+      "type": "str",
+      "default": "make this image come alive, cinematic motion, smooth animation",
+      "has_default": true
+     },
+     {
+      "n": "steps",
+      "label": "Inference Steps",
+      "type": "float",
+      "default": 6,
+      "has_default": true
+     },
+     {
+      "n": "negative_prompt",
+      "label": "Negative Prompt",
+      "type": "str",
+      "default": "色调艳丽, 过曝, 静态, 细节模糊不清, 字幕, 风格, 作品, 画作, 画面, 静止, 整体发灰, 最差质量, 低质量, JPEG压缩残留, 丑陋的, 残缺的, 多余的手指, 画得不好的手部, 画得不好的脸部, 畸形的, 毁容的, 形态畸形的肢体, 手指融合, 静止不动的画面, 杂乱的背景, 三条腿, 背景人很多, 倒着走",
+      "has_default": true
+     },
+     {
+      "n": "duration_seconds",
+      "label": "Duration (seconds)",
+      "type": "float",
+      "default": 3.5,
+      "has_default": true
+     },
+     {
+      "n": "guidance_scale",
+      "label": "Guidance Scale - high noise stage",
+      "type": "float",
+      "default": 1,
+      "has_default": true
+     },
+     {
+      "n": "guidance_scale_2",
+      "label": "Guidance Scale 2 - low noise stage",
+      "type": "float",
+      "default": 1,
+      "has_default": true
+     },
+     {
+      "n": "seed",
+      "label": "Seed",
+      "type": "float",
+      "default": 42,
+      "has_default": true
+     },
+     {
+      "n": "randomize_seed",
+      "label": "Randomize seed",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Generated Video",
+      "type": "filepath",
+      "comp": "Video"
+     },
+     {
+      "label": "Seed",
+      "type": "float",
+      "comp": "Slider"
+     }
+    ]
+   }
+  }
+ },
+ "Wan-AI/Wan2.2-5B": {
+  "meta_status": 401,
+  "host": null
+ },
+ "multimodalart/wan2-1-fast": {
+  "meta_status": 200,
+  "stage": "RUNNING",
+  "hardware": "zero-a10g",
+  "host": "https://multimodalart-wan2-1-fast.hf.space",
+  "api_status": 200,
+  "endpoints": {
+   "/handle_image_upload_for_dims_wan": {
+    "params": [
+     {
+      "n": "uploaded_pil_image",
+      "label": "Input Image (auto-resized to target H/W)",
+      "type": "dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any))",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "current_h_val",
+      "label": "Output Height (multiple of 32)",
+      "type": "float",
+      "default": 512,
+      "has_default": true
+     },
+     {
+      "n": "current_w_val",
+      "label": "Output Width (multiple of 32)",
+      "type": "float",
+      "default": 896,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Output Height (multiple of 32)",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Output Width (multiple of 32)",
+      "type": "float",
+      "comp": "Slider"
+     }
+    ]
+   },
+   "/handle_image_upload_for_dims_wan_1": {
+    "params": [
+     {
+      "n": "uploaded_pil_image",
+      "label": "Input Image (auto-resized to target H/W)",
+      "type": "dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any))",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "current_h_val",
+      "label": "Output Height (multiple of 32)",
+      "type": "float",
+      "default": 512,
+      "has_default": true
+     },
+     {
+      "n": "current_w_val",
+      "label": "Output Width (multiple of 32)",
+      "type": "float",
+      "default": 896,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Output Height (multiple of 32)",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Output Width (multiple of 32)",
+      "type": "float",
+      "comp": "Slider"
+     }
+    ]
+   },
+   "/generate_video": {
+    "params": [
+     {
+      "n": "input_image",
+      "label": "Input Image (auto-resized to target H/W)",
+      "type": "dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any))",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "prompt",
+      "label": "Prompt",
+      "type": "str",
+      "default": "make this image come alive, cinematic motion, smooth animation",
+      "has_default": true
+     },
+     {
+      "n": "height",
+      "label": "Output Height (multiple of 32)",
+      "type": "float",
+      "default": 512,
+      "has_default": true
+     },
+     {
+      "n": "width",
+      "label": "Output Width (multiple of 32)",
+      "type": "float",
+      "default": 896,
+      "has_default": true
+     },
+     {
+      "n": "negative_prompt",
+      "label": "Negative Prompt",
+      "type": "str",
+      "default": "Bright tones, overexposed, static, blurred details, subtitles, style, works, paintings, images, static, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, misshapen limbs, fused fingers, still picture, messy background, three legs, many people in the background, walking backwards, watermark, text, signature",
+      "has_default": true
+     },
+     {
+      "n": "duration_seconds",
+      "label": "Duration (seconds)",
+      "type": "float",
+      "default": 2,
+      "has_default": true
+     },
+     {
+      "n": "guidance_scale",
+      "label": "Guidance Scale",
+      "type": "float",
+      "default": 1.0,
+      "has_default": true
+     },
+     {
+      "n": "steps",
+      "label": "Inference Steps",
+      "type": "float",
+      "default": 4,
+      "has_default": true
+     },
+     {
+      "n": "seed",
+      "label": "Seed",
+      "type": "float",
+      "default": 42,
+      "has_default": true
+     },
+     {
+      "n": "randomize_seed",
+      "label": "Randomize seed",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Generated Video",
+      "type": "dict(video: filepath, subtitles: filepath | None)",
+      "comp": "Video"
+     },
+     {
+      "label": "Seed",
+      "type": "float",
+      "comp": "Slider"
+     }
+    ]
+   }
+  }
+ },
+ "trellis-community/TRELLIS": {
+  "meta_status": 200,
+  "stage": "RUNNING",
+  "hardware": "zero-a10g",
+  "host": "https://trellis-community-trellis.hf.space",
+  "api_status": 200,
+  "endpoints": {
+   "/start_session": {
+    "params": [],
+    "returns": []
+   },
+   "/lambda": {
+    "params": [],
+    "returns": []
+   },
+   "/lambda_1": {
+    "params": [],
+    "returns": []
+   },
+   "/preprocess_image": {
+    "params": [
+     {
+      "n": "image",
+      "label": "Image Prompt",
+      "type": "dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any))",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Image Prompt",
+      "type": "dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any))",
+      "comp": "Image"
+     }
+    ]
+   },
+   "/preprocess_images": {
+    "params": [
+     {
+      "n": "images",
+      "label": "Image Prompt",
+      "type": "list[dict(image: dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any)), caption: str | None) | dict(video: filepath, caption: str | None)]",
+      "default": [],
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Image Prompt",
+      "type": "list[dict(image: dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any)), caption: str | None) | dict(video: filepath, caption: str | None)]",
+      "comp": "Gallery"
+     }
+    ]
+   },
+   "/get_seed": {
+    "params": [
+     {
+      "n": "randomize_seed",
+      "label": "Randomize Seed",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "seed",
+      "label": "Seed",
+      "type": "float",
+      "default": 0,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Seed",
+      "type": "float",
+      "comp": "Slider"
+     }
+    ]
+   },
+   "/generate_and_extract_glb": {
+    "params": [
+     {
+      "n": "image",
+      "label": "Image Prompt",
+      "type": "dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any))",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "multiimages",
+      "label": "Image Prompt",
+      "type": "list[dict(image: dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any)), caption: str | None) | dict(video: filepath, caption: str | None)]",
+      "default": [],
+      "has_default": true
+     },
+     {
+      "n": "seed",
+      "label": "Seed",
+      "type": "float",
+      "default": 0,
+      "has_default": true
+     },
+     {
+      "n": "ss_guidance_strength",
+      "label": "Guidance Strength",
+      "type": "float",
+      "default": 7.5,
+      "has_default": true
+     },
+     {
+      "n": "ss_sampling_steps",
+      "label": "Sampling Steps",
+      "type": "float",
+      "default": 12,
+      "has_default": true
+     },
+     {
+      "n": "slat_guidance_strength",
+      "label": "Guidance Strength",
+      "type": "float",
+      "default": 3.0,
+      "has_default": true
+     },
+     {
+      "n": "slat_sampling_steps",
+      "label": "Sampling Steps",
+      "type": "float",
+      "default": 12,
+      "has_default": true
+     },
+     {
+      "n": "multiimage_algo",
+      "label": "Multi-image Algorithm",
+      "type": "Literal['stochastic', 'multidiffusion']",
+      "default": "stochastic",
+      "has_default": true
+     },
+     {
+      "n": "mesh_simplify",
+      "label": "Simplify",
+      "type": "float",
+      "default": 0.95,
+      "has_default": true
+     },
+     {
+      "n": "texture_size",
+      "label": "Texture Size",
+      "type": "float",
+      "default": 1024,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Generated 3D Asset",
+      "type": "dict(video: filepath, subtitles: filepath | None)",
+      "comp": "Video"
+     },
+     {
+      "label": "Extracted GLB/Gaussian",
+      "type": "filepath",
+      "comp": "Litmodel3d"
+     },
+     {
+      "label": "Download GLB",
+      "type": "filepath",
+      "comp": "Downloadbutton"
+     }
+    ]
+   },
+   "/lambda_2": {
+    "params": [],
+    "returns": [
+     {
+      "label": "Download GLB",
+      "type": "filepath",
+      "comp": "Downloadbutton"
+     }
+    ]
+   },
+   "/lambda_3": {
+    "params": [],
+    "returns": [
+     {
+      "label": "Download GLB",
+      "type": "filepath",
+      "comp": "Downloadbutton"
+     },
+     {
+      "label": "Download Gaussian",
+      "type": "filepath",
+      "comp": "Downloadbutton"
+     }
+    ]
+   },
+   "/extract_gaussian": {
+    "params": [],
+    "returns": [
+     {
+      "label": "Extracted GLB/Gaussian",
+      "type": "filepath",
+      "comp": "Litmodel3d"
+     },
+     {
+      "label": "Download Gaussian",
+      "type": "filepath",
+      "comp": "Downloadbutton"
+     }
+    ]
+   },
+   "/lambda_4": {
+    "params": [],
+    "returns": [
+     {
+      "label": "Download Gaussian",
+      "type": "filepath",
+      "comp": "Downloadbutton"
+     }
+    ]
+   },
+   "/lambda_5": {
+    "params": [],
+    "returns": [
+     {
+      "label": "Download GLB",
+      "type": "filepath",
+      "comp": "Downloadbutton"
+     },
+     {
+      "label": "Download Gaussian",
+      "type": "filepath",
+      "comp": "Downloadbutton"
+     }
+    ]
+   }
+  }
+ },
+ "microsoft/TRELLIS.2": {
+  "meta_status": 200,
+  "stage": "RUNNING",
+  "hardware": "zero-a10g",
+  "host": "https://microsoft-trellis-2.hf.space",
+  "api_status": 200,
+  "endpoints": {
+   "/start_session": {
+    "params": [],
+    "returns": []
+   },
+   "/preprocess_image": {
+    "params": [
+     {
+      "n": "input",
+      "label": "Image Prompt",
+      "type": "dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any))",
+      "default": null,
+      "has_default": false
+     }
+    ],
+    "returns": [
+     {
+      "label": "Image Prompt",
+      "type": "dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any))",
+      "comp": "Image"
+     }
+    ]
+   },
+   "/start_generation": {
+    "params": [
+     {
+      "n": "randomize_seed",
+      "label": "Randomize Seed",
+      "type": "bool",
+      "default": true,
+      "has_default": true
+     },
+     {
+      "n": "seed",
+      "label": "Seed",
+      "type": "float",
+      "default": 0,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Seed",
+      "type": "float",
+      "comp": "Slider"
+     },
+     {
+      "label": "Download GLB",
+      "type": "filepath",
+      "comp": "Downloadbutton"
+     }
+    ]
+   },
+   "/generate_glb": {
+    "params": [
+     {
+      "n": "image",
+      "label": "Image Prompt",
+      "type": "dict(path: str | None (Path to a local file), url: str | None (Publicly available url or base64 encoded image), size: int | None (Size of image in bytes), orig_name: str | None (Original filename), mime_type: str | None (mime type of image), is_stream: bool (Can always be set to False), meta: dict(str, Any))",
+      "default": null,
+      "has_default": false
+     },
+     {
+      "n": "seed",
+      "label": "Seed",
+      "type": "float",
+      "default": 0,
+      "has_default": true
+     },
+     {
+      "n": "resolution",
+      "label": "Resolution",
+      "type": "Literal['512', '1024', '1536']",
+      "default": "1024",
+      "has_default": true
+     },
+     {
+      "n": "ss_guidance_strength",
+      "label": "Guidance Strength",
+      "type": "float",
+      "default": 7.5,
+      "has_default": true
+     },
+     {
+      "n": "ss_guidance_rescale",
+      "label": "Guidance Rescale",
+      "type": "float",
+      "default": 0.7,
+      "has_default": true
+     },
+     {
+      "n": "ss_sampling_steps",
+      "label": "Sampling Steps",
+      "type": "float",
+      "default": 12,
+      "has_default": true
+     },
+     {
+      "n": "ss_rescale_t",
+      "label": "Rescale T",
+      "type": "float",
+      "default": 5.0,
+      "has_default": true
+     },
+     {
+      "n": "shape_slat_guidance_strength",
+      "label": "Guidance Strength",
+      "type": "float",
+      "default": 7.5,
+      "has_default": true
+     },
+     {
+      "n": "shape_slat_guidance_rescale",
+      "label": "Guidance Rescale",
+      "type": "float",
+      "default": 0.5,
+      "has_default": true
+     },
+     {
+      "n": "shape_slat_sampling_steps",
+      "label": "Sampling Steps",
+      "type": "float",
+      "default": 12,
+      "has_default": true
+     },
+     {
+      "n": "shape_slat_rescale_t",
+      "label": "Rescale T",
+      "type": "float",
+      "default": 3.0,
+      "has_default": true
+     },
+     {
+      "n": "tex_slat_guidance_strength",
+      "label": "Guidance Strength",
+      "type": "float",
+      "default": 1.0,
+      "has_default": true
+     },
+     {
+      "n": "tex_slat_guidance_rescale",
+      "label": "Guidance Rescale",
+      "type": "float",
+      "default": 0.0,
+      "has_default": true
+     },
+     {
+      "n": "tex_slat_sampling_steps",
+      "label": "Sampling Steps",
+      "type": "float",
+      "default": 12,
+      "has_default": true
+     },
+     {
+      "n": "tex_slat_rescale_t",
+      "label": "Rescale T",
+      "type": "float",
+      "default": 3.0,
+      "has_default": true
+     },
+     {
+      "n": "decimation_target",
+      "label": "Decimation Target",
+      "type": "float",
+      "default": 300000,
+      "has_default": true
+     },
+     {
+      "n": "texture_size",
+      "label": "Texture Size",
+      "type": "float",
+      "default": 2048,
+      "has_default": true
+     }
+    ],
+    "returns": [
+     {
+      "label": "Download GLB",
+      "type": "filepath",
+      "comp": "Downloadbutton"
+     }
+    ]
+   },
+   "/lambda": {
+    "params": [],
+    "returns": [
+     {
+      "label": "Download GLB",
+      "type": "filepath",
+      "comp": "Downloadbutton"
+     }
+    ]
+   }
+  }
+ },
+ "tencent/Hunyuan3D-2.1": {
+  "meta_status": 200,
+  "stage": "RUNNING",
+  "hardware": "zero-a10g",
+  "host": "https://tencent-hunyuan3d-2-1.hf.space",
+  "api_status": 404,
+  "api_brut": "HTTP Error 404: Not Found"
+ },
+ "tencent/Hunyuan3D-2": {
+  "meta_status": 200,
+  "stage": "RUNNING",
+  "hardware": "zero-a10g",
+  "host": "https://tencent-hunyuan3d-2.hf.space",
+  "api_status": 404,
+  "api_brut": "HTTP Error 404: Not Found"
+ },
+ "stabilityai/stable-fast-3d": {
+  "meta_status": 200,
+  "stage": "RUNNING",
+  "hardware": "zero-a10g",
+  "host": "https://stabilityai-stable-fast-3d.hf.space",
+  "api_status": 404,
+  "api_brut": "HTTP Error 404: Not Found"
+ },
+ "JeffreyXiang/TRELLIS": {
+  "meta_status": 200,
+  "stage": "CONFIG_ERROR",
+  "hardware": null,
+  "host": "https://microsoft-trellis.hf.space",
+  "api_status": 503,
+  "api_brut": "HTTP Error 503: Service Unavailable"
+ }
+}
