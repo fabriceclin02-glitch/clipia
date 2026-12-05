@@ -55,7 +55,8 @@ OUTILS_SYS.google=async function(a,ctx){
   if(act==='agenda'){const l=await Google.agenda();return l.length?'Prochains événements : '+l.map(e=>`${e.titre} (${e.debut}${e.lieu?', '+e.lieu:''})`).join(' ; '):'Aucun événement à venir.'}
   if(act==='lire_mail'){const l=await Google.courriels(a.corps||'',5);return l.length?l.map(m=>`De ${m.de} — « ${m.sujet} » (${m.date}) : ${m.extrait}`).join('\n'):'Aucun courriel trouvé.'}
   if(act==='envoyer_mail'){
-    const to=(a.at.a||'').trim(),sujet=a.at.sujet||'',texte=(a.corps||'').trim();
+    const to=(a.at.a||'').trim(),sujet=a.at.sujet||'';let texte=(a.corps||'').trim();
+    if(texte&&!/Clin Fabrice/i.test(texte))texte+='\n\nM. Clin Fabrice\nFlize 08160\n07 51 88 06 50';
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to))return 'Adresse du destinataire manquante ou invalide : demande-la à la personne.';
     if(!texte)return 'Texte vide : demande ce qu\'il faut écrire.';
     ctx.etape('J\'attends ta confirmation…');

@@ -1,0 +1,128 @@
+12-05 14:26:21.958   519   532 V SplashScreenExceptionList: SplashScreen checking exception for package com.clendax.clipiax10 (target sdk:34) -> false
+12-05 14:26:21.966   519   532 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.clendax.clipiax10/com.clendax.clipia.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-05 14:26:22.167   830   864 V WindowManagerShell: Transition requested: android.os.BinderProxy@1caf2bf TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.clendax.clipiax10/com.clendax.clipia.MainActivity } baseActivity=ComponentInfo{com.clendax.clipiax10/com.clendax.clipia.MainActivity} topActivity=ComponentInfo{com.clendax.clipiax10/com.clendax.clipia.MainActivity} origActivity=null realActivity=ComponentInfo{com.clendax.clipiax10/com.clendax.clipia.MainActivity} numActivities=1 lastActiveTime=55011 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@819bd8c} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{fe8cd5 com.clendax.clipia.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-05 14:26:22.422   519   533 D CoreBackPreview: Window{7efeb6e u0 Splash Screen com.clendax.clipiax10}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@bb3507a, mPriority=0, mIsAnimationCallback=false}
+12-05 14:26:23.070   519   549 I ActivityManager: Start proc 3533:com.clendax.clipiax10/u0a192 for next-top-activity {com.clendax.clipiax10/com.clendax.clipia.MainActivity}
+12-05 14:26:23.072   519   538 V WindowManager: Sent Transition #7 createdAt=12-05 14:26:21.680 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.clendax.clipiax10/com.clendax.clipia.MainActivity } baseActivity=ComponentInfo{com.clendax.clipiax10/com.clendax.clipia.MainActivity} topActivity=ComponentInfo{com.clendax.clipiax10/com.clendax.clipia.MainActivity} origActivity=null realActivity=ComponentInfo{com.clendax.clipiax10/com.clendax.clipia.MainActivity} numActivities=1 lastActiveTime=55011 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{a3e5d19 Task{47007c1 #8 type=standard A=10192:com.clendax.clipiax10}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{74171de com.clendax.clipia.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-05 14:26:23.073   519   538 V WindowManager:     info={id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{a3e5d19 Task{47007c1 #8 type=standard A=10192:com.clendax.clipiax10}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x750a565 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{7434fbf Task{6fac9ea #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x4ba02d1 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-05 14:26:23.263  3533  3533 D nativeloader: Configuring clns-6 for other apk /data/app/~~e9-PoWCFCKBuq2D8YLPcfg==/com.clendax.clipiax10-osr2EClAizQUypMVdPZD8g==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~e9-PoWCFCKBuq2D8YLPcfg==/com.clendax.clipiax10-osr2EClAizQUypMVdPZD8g==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.clendax.clipiax10
+12-05 14:26:23.274  3533  3533 V GraphicsEnvironment: ANGLE GameManagerService for com.clendax.clipiax10: false
+12-05 14:26:23.275  3533  3533 V GraphicsEnvironment: com.clendax.clipiax10 is not listed in per-application setting
+12-05 14:26:23.495  1045  1045 D CarrierSvcBindHelper: onPackageAdded: com.clendax.clipiax10
+12-05 14:26:23.537  1045  1305 D ImsResolver: maybeAddedImsService, packageName: com.clendax.clipiax10
+12-05 14:26:23.739  3533  3610 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.clendax.clipiax10/app_webview/variations_seed_new"
+12-05 14:26:23.739  3533  3610 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.clendax.clipiax10/app_webview/variations_seed"
+12-05 14:26:23.980  1045  1045 D CarrierSvcBindHelper: onPackageModified: com.clendax.clipiax10
+12-05 14:26:24.280   519   549 I ActivityManager: Start proc 3634:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.clendax.clipiax10/org.chromium.content.app.SandboxedProcessService0:0}
+12-05 14:26:24.335  1045  1305 D ImsResolver: maybeAddedImsService, packageName: com.clendax.clipiax10
+12-05 14:26:24.370  3533  3643 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-05 14:26:24.445   519   549 I ActivityManager: Start proc 3675:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-05 14:26:24.451   519  2219 D ConnectivityService: requestNetwork for uid/pid:10192/3533 activeRequest: null callbackRequest: 86 [NetworkRequest [ REQUEST id=87, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.clendax.clipiax10 UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-05 14:26:24.467   519   758 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=87, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.clendax.clipiax10 UnderlyingNetworks: Null] ]
+12-05 14:26:24.467   519   758 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=87, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.clendax.clipiax10 UnderlyingNetworks: Null] ]
+12-05 14:26:24.467   519   758 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=87, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.clendax.clipiax10 UnderlyingNetworks: Null] ]
+12-05 14:26:24.467   519   758 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=87, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.clendax.clipiax10 UnderlyingNetworks: Null] ]
+12-05 14:26:24.550  3634  3634 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-05 14:26:24.714   519  2368 D CoreBackPreview: Window{9e6e8c0 u0 com.clendax.clipiax10/com.clendax.clipia.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a3fc68f, mPriority=0, mIsAnimationCallback=false}
+12-05 14:26:25.117   519   538 I ActivityTaskManager: Displayed com.clendax.clipiax10/com.clendax.clipia.MainActivity for user 0: +3s649ms
+12-05 14:26:25.159   519  2213 D CoreBackPreview: Window{7efeb6e u0 Splash Screen com.clendax.clipiax10 EXITING}: Setting back callback null
+12-05 14:26:25.160   519  1766 W InputManager-JNI: Input channel object '7efeb6e Splash Screen com.clendax.clipiax10 (client)' was disposed without first being removed with the input manager!
+12-05 14:26:25.358   519  1766 I ImeTracker: com.clendax.clipiax10:ca232dec: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-05 14:26:25.358   519  1766 I ImeTracker: com.clendax.clipiax10:ca232dec: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-05 14:26:25.364  1542  1542 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.clendax.clipiax10 fieldId=0 fieldName=null extras=null}, false)
+12-05 14:26:25.926  3675  3763 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-05 14:26:26.050  1401  3451 W .gms.persistent: Verification of void org.chromium.net.impl.CronetUrlRequestContext.<init>(hr) took 120.979ms (8348.51 bytecodes/s) (27720B approximate peak alloc)
+12-05 14:26:29.771  3533  3973 D ProfileInstaller: Installing profile for com.clendax.clipiax10
+12-05 14:26:36.506  3789  3926 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.clendax.clipiax10/com.clendax.clipia.MainActivity}
+12-05 14:26:46.295  1486  4524 I BlockstoreStorage: Clearing Blockstore Data for package com.clendax.clipiax10 [CONTEXT service_id=258 ]
+12-05 14:26:46.394  1401  3641 I FontLog : Package com.clendax.clipiax10 has no metadata [CONTEXT service_id=132 ]
+12-05 14:26:47.647  1676  1676 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.clendax.clipiax10], userId:[0], reason:[package is added.].
+12-05 14:26:48.456  1676  1676 I AiAiEcho: AppFetcherImpl onPackageChanged com.clendax.clipiax10.
+12-05 14:26:48.457  1676  2876 I AiAiEcho: AppIndexer Package:[com.clendax.clipiax10] UserProfile:[0] Enabled:[true].
+12-05 14:26:48.457  1676  2876 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.clendax.clipiax10], userId:[0], reason:[package is updated.].
+12-05 14:26:51.123  4830  4830 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-05 14:26:51.144  4830  4830 I AndroidRuntime: Using default boot image
+12-05 14:26:51.145  4830  4830 I AndroidRuntime: Leaving lock profiling enabled
+12-05 14:26:51.421  4830  4830 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-05 14:26:51.714  4830  4830 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 14:26:53.466  4830  4830 D AndroidRuntime: Shutting down VM
+12-05 14:26:55.870  4914  4914 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-05 14:26:55.875  4914  4914 I AndroidRuntime: Using default boot image
+12-05 14:26:55.875  4914  4914 I AndroidRuntime: Leaving lock profiling enabled
+12-05 14:26:55.969  4914  4914 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-05 14:26:56.073  4914  4914 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 14:26:57.954  4914  4914 D AndroidRuntime: Shutting down VM
+12-05 14:26:59.370  4959  4959 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-05 14:26:59.381  4959  4959 I AndroidRuntime: Using default boot image
+12-05 14:26:59.381  4959  4959 I AndroidRuntime: Leaving lock profiling enabled
+12-05 14:26:59.550  4959  4959 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-05 14:26:59.644  4959  4959 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 14:27:00.957  4959  4959 D AndroidRuntime: Shutting down VM
+12-05 14:27:02.243  1542  1542 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.clendax.clipiax10 fieldId=0 fieldName=null extras=null}, false)
+12-05 14:27:05.376  5066  5066 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-05 14:27:05.381  5066  5066 I AndroidRuntime: Using default boot image
+12-05 14:27:05.381  5066  5066 I AndroidRuntime: Leaving lock profiling enabled
+12-05 14:27:05.535  5066  5066 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-05 14:27:05.649  5066  5066 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 14:27:06.422  4573  5074 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@63b4e2
+12-05 14:27:07.449  5066  5066 D AndroidRuntime: Shutting down VM
+12-05 14:27:11.899  5132  5132 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-05 14:27:11.917  5132  5132 I AndroidRuntime: Using default boot image
+12-05 14:27:11.928  5132  5132 I AndroidRuntime: Leaving lock profiling enabled
+12-05 14:27:12.183  5132  5132 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-05 14:27:12.289  5132  5132 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 14:27:13.806  5132  5132 D AndroidRuntime: Shutting down VM
+12-05 14:27:18.215  5169  5169 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-05 14:27:18.224  5169  5169 I AndroidRuntime: Using default boot image
+12-05 14:27:18.228  5169  5169 I AndroidRuntime: Leaving lock profiling enabled
+12-05 14:27:18.353  5169  5169 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-05 14:27:18.443  5169  5169 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 14:27:20.583  5169  5169 D AndroidRuntime: Shutting down VM
+12-05 14:27:24.910  5199  5199 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-05 14:27:24.928  5199  5199 I AndroidRuntime: Using default boot image
+12-05 14:27:24.928  5199  5199 I AndroidRuntime: Leaving lock profiling enabled
+12-05 14:27:25.143  5199  5199 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-05 14:27:25.249  5199  5199 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 14:27:26.794  5199  5199 D AndroidRuntime: Shutting down VM
+12-05 14:27:31.107  5319  5319 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-05 14:27:31.117  5319  5319 I AndroidRuntime: Using default boot image
+12-05 14:27:31.117  5319  5319 I AndroidRuntime: Leaving lock profiling enabled
+12-05 14:27:31.351  5319  5319 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-05 14:27:31.453  5319  5319 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 14:27:33.316  5319  5319 D AndroidRuntime: Shutting down VM
+12-05 14:27:37.563  5399  5399 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-05 14:27:37.572  5399  5399 I AndroidRuntime: Using default boot image
+12-05 14:27:37.572  5399  5399 I AndroidRuntime: Leaving lock profiling enabled
+12-05 14:27:37.768  5399  5399 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-05 14:27:37.822  5399  5399 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 14:27:39.230  5399  5399 D AndroidRuntime: Shutting down VM
+12-05 14:27:43.426  5496  5496 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-05 14:27:43.432  5496  5496 I AndroidRuntime: Using default boot image
+12-05 14:27:43.432  5496  5496 I AndroidRuntime: Leaving lock profiling enabled
+12-05 14:27:43.528  5496  5496 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-05 14:27:43.588  5496  5496 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 14:27:44.887  5496  5496 D AndroidRuntime: Shutting down VM
+12-05 14:27:49.751  5541  5541 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-05 14:27:49.773  5541  5541 I AndroidRuntime: Using default boot image
+12-05 14:27:49.773  5541  5541 I AndroidRuntime: Leaving lock profiling enabled
+12-05 14:27:49.989  5541  5541 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-05 14:27:50.088  5541  5541 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 14:27:52.595  5541  5541 D AndroidRuntime: Shutting down VM
+12-05 14:27:57.281  5622  5622 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-05 14:27:57.289  5622  5622 I AndroidRuntime: Using default boot image
+12-05 14:27:57.300  5622  5622 I AndroidRuntime: Leaving lock profiling enabled
+12-05 14:27:57.569  5622  5622 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-05 14:27:57.682  5622  5622 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 14:28:01.518  5622  5622 D AndroidRuntime: Shutting down VM
+12-05 14:28:04.246  5718  5718 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-05 14:28:04.261  5718  5718 I AndroidRuntime: Using default boot image
+12-05 14:28:04.268  5718  5718 I AndroidRuntime: Leaving lock profiling enabled
+12-05 14:28:04.387  5718  5718 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-05 14:28:04.520  5718  5718 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 14:28:07.409  5718  5718 D AndroidRuntime: Shutting down VM
+12-05 14:28:15.624  5917  5917 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-05 14:28:15.645  5917  5917 I AndroidRuntime: Using default boot image
+12-05 14:28:15.645  5917  5917 I AndroidRuntime: Leaving lock profiling enabled
+12-05 14:28:15.811  5917  5917 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-05 14:28:15.892  5917  5917 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 14:28:17.057  5917  5917 D AndroidRuntime: Shutting down VM

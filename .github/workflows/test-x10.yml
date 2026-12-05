@@ -1,0 +1,54 @@
+name: Tester l'APK Clipia X10 (emulateur)
+
+# Installe l'APK signee de telechargements/ dans un emulateur Android 14,
+# la lance, verifie qu'elle tourne, prend des captures et range le rapport
+# dans android-x10/tests/.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'telechargements/Clipia-X10-*.apk'
+      - '.github/workflows/test-x10.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  tester:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+
+      - name: Activer KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emulateur Android 14 + installation + lancement
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash android-x10/tester-emulateur.sh
+
+      - name: Ranger le rapport dans la branche
+        if: always()
+        run: |
+          cp -r android-x10/tests "$RUNNER_TEMP/tests" 2>/dev/null || exit 0
+          git config user.name  "Atelier Clipia"
+          git config user.email "actions@github.com"
+          git fetch origin "${GITHUB_REF_NAME}"
+          git reset --hard "origin/${GITHUB_REF_NAME}"
+          rm -rf android-x10/tests && cp -r "$RUNNER_TEMP/tests" android-x10/tests
+          git add -A -f android-x10/tests
+          git commit -m "Clipia X10 : rapport de test emulateur" || exit 0
+          git push origin "HEAD:${GITHUB_REF_NAME}"

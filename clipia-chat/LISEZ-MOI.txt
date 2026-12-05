@@ -1,0 +1,35 @@
+CLIPIA CHAT — appli web + APK Android (sans Claude, sans crédits)
+=================================================================
+
+Contenu
+- chat/                     : la version web (à mettre sur GitHub Pages).
+- clipia-chat-android/      : le projet Android de l'APK (la même appli, avec la voix et la dictée d'Android).
+- .github/workflows/build-apk.yml : fabrique l'APK automatiquement sur GitHub, gratuitement.
+- PC/                       : lanceurs Windows (Ollama pour Clipia Chat, voix Qwen3-TTS).
+
+1) Obtenir l'APK (5 minutes, une seule fois)
+   a. Sur github.com, ouvre ton dépôt « clipia » (compte fabriceclin02-glitch).
+   b. Add file > Upload files : dépose les dossiers chat, clipia-chat-android et .github (tels quels), puis « Commit changes ».
+      Si le dossier .github n'apparaît pas (dossier caché) : Add file > Create new file, nom « .github/workflows/build-apk.yml »,
+      colle le contenu du fichier build-apk.yml, puis Commit.
+   c. Onglet « Actions » : « Construire l'APK Clipia Chat » démarre tout seul (environ 5 minutes). Coche verte = c'est prêt.
+   d. Onglet « Releases » (colonne de droite de la page du dépôt) : télécharge « Clipia-Chat.apk » depuis ton téléphone.
+   e. Ouvre le fichier : Android demande d'autoriser l'installation d'applications inconnues pour ton navigateur : accepte, installe.
+   À chaque modification déposée dans clipia-chat-android, une nouvelle APK est fabriquée automatiquement.
+
+2) Version web : https://fabriceclin02-glitch.github.io/clipia/chat/ (une fois le dossier chat déposé et Pages activé sur le dépôt).
+
+3) Régler le cerveau des agents (⚙ dans l'appli)
+   - Ollama (ton PC, gratuit, illimité) : lance PC/Lancer-Ollama-pour-Clipia-Chat.bat, puis mets l'adresse https du tunnel dans l'appli du téléphone.
+   - OpenRouter (gratuit, limité par jour) : clé gratuite sur openrouter.ai, modèle « :free ».
+   - Groq (gratuit, limité) : clé gratuite sur console.groq.com.
+   Attention : tant que le tunnel est ouvert, quiconque connaît son adresse peut utiliser ton Ollama. Ferme la fenêtre quand tu as fini.
+
+4) Voix
+   - Dans l'APK : la voix et la dictée d'Android (moteur de synthèse vocale Google, réglable dans les paramètres du téléphone).
+   - Voix Qwen3-TTS (ton PC) : lance PC/Lancer-voix-Qwen.bat, puis Réglages > Voix > « Qwen3-TTS (ton PC) ». Plus lent sans carte graphique.
+
+5) Tableau de bord Web Rénov : bouton « Tableau de bord Web Rénov » en haut de la liste des agents. Il s'ouvre dans ton navigateur
+   (connecte-toi à claude.ai) : https://claude.ai/artifact/DdWBXqABqyEA2W2sJgEY6h
+
+Sauvegarde : Réglages > Exporter / Importer pour passer tes agents et discussions d'un appareil à l'autre.

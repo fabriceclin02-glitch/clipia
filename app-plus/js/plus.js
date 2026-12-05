@@ -190,9 +190,9 @@ function choisirAuto(){
   const t=(_derniere||'').toLowerCase();
   if(E.pc.url&&/\b(pc|ordinateur|mon pc)\b/.test(t))return['pc','tu demandes de piloter ton PC'];
   let o,raison;
-  if(/code|site|appli|script|html|bug|programm|jeu\b/.test(t)){o=['zai','gemini','groq','openrouter'];raison='tâche de code'}
-  else if(t.length>400||/analys|résum|compar|document|pdf|image|photo|vidéo/.test(t)){o=['gemini','openrouter','groq','zai'];raison='texte long ou analyse'}
-  else{o=['groq','gemini','openrouter','zai'];raison='conversation rapide'}
+  if(/code|site|appli|script|html|bug|programm|jeu\b/.test(t)){o=['zai','gemini','groq','openrouter','ollama'];raison='tâche de code'}
+  else if(t.length>400||/analys|résum|compar|document|pdf|image|photo|vidéo/.test(t)){o=['gemini','openrouter','groq','zai','ollama'];raison='texte long ou analyse'}
+  else{o=['groq','gemini','openrouter','zai','ollama'];raison='conversation rapide'}
   const id=o.find(aCle);return id?[id,raison]:['libre','aucune clé enregistrée : moteur libre (limité)'];
 }
 window.moteursPrets=function(){
