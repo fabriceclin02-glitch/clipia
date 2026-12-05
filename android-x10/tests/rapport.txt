@@ -2,10 +2,22 @@ APK testee : telechargements/Clipia-X10-10.1.0.apk (bb517081df90833612728b09b317
 Emulateur : Android 14, Physical size: 1080x2400
 INSTALLATION : OK
 Version installee : versionName=10.1.0
-LANCEMENT : Status: ok LaunchState: COLD TotalTime: 4210 
-PROCESSUS APRES 25 s : vivant (pid 3507)
+LANCEMENT : Status: ok LaunchState: COLD TotalTime: 6994 
+PROCESSUS APRES 25 s : vivant (pid 3445)
+Fenetre systeme « ne répond pas » du lanceur : appui sur Attendre
 Textes visibles : text="Pixel Launcher isn't responding" text="Close app" text="Wait" 
+Fenetre systeme « ne répond pas » du lanceur : appui sur Attendre
+Fenetre systeme « ne répond pas » du lanceur : appui sur Attendre
+Fenetre systeme « ne répond pas » du lanceur : appui sur Attendre
+Fenetre systeme « ne répond pas » du lanceur : appui sur Attendre
+Fenetre systeme « ne répond pas » du lanceur : appui sur Attendre
+Fenetre systeme « ne répond pas » du lanceur : appui sur Attendre
+Fenetre systeme « ne répond pas » du lanceur : appui sur Attendre
+Fenetre systeme « ne répond pas » du lanceur : appui sur Attendre
+Fenetre systeme « ne répond pas » du lanceur : appui sur Attendre
+Fenetre systeme « ne répond pas » du lanceur : appui sur Attendre
+Fenetre systeme « ne répond pas » du lanceur : appui sur Attendre
 Onglet Chat : appui (694,2257)
 CHAT : texte non lu dans l'arbre d'accessibilité, voir la capture 3-chat.png
-PROCESSUS A LA FIN : 3507
+PROCESSUS A LA FIN : 3445
 PLANTAGE : aucun FATAL EXCEPTION dans le logcat
