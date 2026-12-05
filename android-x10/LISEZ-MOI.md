@@ -1,73 +1,34 @@
-# Clipia pour Android
+# Clipia X10 pour Android (com.clendax.clipiax10)
 
-Application Android de Clipia. Elle affiche la page de Clipia
-(`https://fabriceclin02-glitch.github.io/clipia/app/`) et lui prête la voix du
-téléphone : la reconnaissance vocale et la synthèse vocale d'Android, qui ne
-sont pas disponibles autrement dans une WebView.
+Projet Android de **Clipia X10**, l'appli du téléphone de Fabrice. À ne pas
+confondre avec `android/`, qui fabrique l'autre appli (`com.clendax.clipia`).
 
-## Comment l'APK est fabriqué
+- L'interface est celle du dossier `app-plus/` du dépôt : elle est copiée dans
+  l'APK (assets/app/) à chaque compilation. L'appli s'ouvre donc sans réseau.
+- `app-plus/chat/` : **Clipia Chat** (onglet « Chat »), repris du zip
+  « Clipia Chat - appli et APK » (conservé tel quel dans `clipia-chat/`).
+- Le code Java part de `android/` et ajoute le pont `ClipiaNative`
+  (speak, stopSpeak, listen, openUrl) utilisé par Clipia Chat, et coupe le bip
+  aigu du micro Android (Clipia joue un bip doux à la place).
 
-Rien à faire à la main. À chaque modification de `android/` ou de `app/`,
-GitHub compile l'application et range le fichier dans
-`telechargements/Clipia-<version>.apk`, puis met `liens.json` à jour pour que
-le site propose le téléchargement.
+## Compiler
 
-L'atelier : `.github/workflows/apk.yml` — on peut aussi le lancer à la demande
-depuis l'onglet **Actions** du dépôt (« Construire l'APK Android » →
-*Run workflow*).
+L'atelier `.github/workflows/apk-x10.yml` compile à chaque modification de
+`android-x10/` ou `app-plus/`. Sans secret de signature, l'APK sort non signée
+dans `android-x10/sortie/`.
 
-## Changer la version
+## Signature
 
-Dans `app/build.gradle` :
+Depuis la 10.1.0, Clipia X10 est signée avec une **nouvelle clé** (l'ancienne,
+« Clipia - Fabrice Clin », est perdue). La clé n'est **jamais** dans ce dépôt
+public. Empreinte SHA-256 du certificat :
+`58:F4:38:5B:55:D9:CD:8E:1F:DB:24:62:EE:CB:19:58:6C:85:7C:0A:8E:FC:88:4E:D2:C9:75:B5:DF:D3:88:4C`
 
-```
-versionCode 30100        // doit toujours augmenter
-versionName "3.1.0"      // donne son nom au fichier APK
-```
+Pour que GitHub signe tout seul : créer les secrets `CLIPIA_X10_KEYSTORE_B64`,
+`CLIPIA_X10_KEYSTORE_MDP` et `CLIPIA_X10_KEY_ALIAS` (= `clipiax10`).
 
-Android refuse d'installer une mise à jour dont le `versionCode` est inférieur
-ou égal à celui déjà installé.
+## Tester
 
-## La clé de signature
-
-Android exige qu'une mise à jour soit signée avec **la même clé** que la
-version déjà installée. Aucune clé n'est rangée dans ce dépôt : publier une
-clé privée permettrait à n'importe qui de signer une fausse mise à jour de
-Clipia.
-
-Tant qu'aucun secret n'est défini, l'atelier fabrique une clé à chaque
-compilation. L'APK s'installe sans problème, mais **la version suivante ne
-s'installera pas par-dessus** : il faudra désinstaller Clipia d'abord. La clé
-de chaque compilation est jointe au résultat (onglet Actions → la compilation
-→ pièce jointe *Clipia-cle-de-signature*).
-
-### Fixer la clé une fois pour toutes (2 minutes)
-
-1. Onglet **Actions** → dernière compilation → télécharger la pièce jointe
-   *Clipia-cle-de-signature* (elle contient `clipia.keystore` et son mot de
-   passe). La garder en lieu sûr, hors de GitHub.
-2. Encoder la clé : `base64 -w0 clipia.keystore` (sur Windows :
-   `certutil -encode clipia.keystore sortie.txt`).
-3. Dépôt GitHub → **Settings → Secrets and variables → Actions → New
-   repository secret**, et créer :
-
-| Secret | Contenu |
-|---|---|
-| `CLIPIA_KEYSTORE_B64` | le résultat de l'encodage base64 |
-| `CLIPIA_KEYSTORE_MDP` | le mot de passe indiqué dans `mots-de-passe.txt` |
-| `CLIPIA_KEY_ALIAS` | `clipia` |
-| `CLIPIA_KEY_MDP` | le même mot de passe |
-
-À partir de là, toutes les compilations utilisent cette clé et les mises à
-jour s'installent normalement par-dessus la précédente.
-
-## Compiler sur son ordinateur
-
-Il faut Android Studio (ou le SDK Android) et Java 17 :
-
-```
-cd android
-gradle assembleRelease
-```
-
-L'APK sort dans `app/build/outputs/apk/release/`.
+`.github/workflows/test-x10.yml` installe l'APK de `telechargements/` dans un
+émulateur Android 14, la lance, ouvre l'onglet Chat et range le rapport et les
+captures dans `android-x10/tests/`.

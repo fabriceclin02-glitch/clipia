@@ -138,7 +138,10 @@ jobs:
           taille = os.environ['TAILLE'].replace('M', ' Mo').replace('K', ' Ko')
           with open('liens.json', encoding='utf-8') as f:
               d = json.load(f)
-          d['fichiers']['android'] = {
+          # Le bouton Android du site propose Clipia X10 (telechargements/Clipia-X10-*.apk) :
+          # cette appli-ci (com.clendax.clipia) est rangee a cote, sans l'ecraser.
+          cle = 'android-clipia' if 'Clipia-X10' in d['fichiers'].get('android', {}).get('url', '') else 'android'
+          d['fichiers'][cle] = {
               'nom': nom,
               'url': 'telechargements/' + nom,
               'taille': taille,
