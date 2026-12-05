@@ -2,6 +2,6 @@ Starting: Intent { cmp=com.clendax.clipiax10/com.clendax.clipia.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.clendax.clipiax10/com.clendax.clipia.MainActivity
-TotalTime: 4283
-WaitTime: 4285
+TotalTime: 4210
+WaitTime: 4279
 Complete
