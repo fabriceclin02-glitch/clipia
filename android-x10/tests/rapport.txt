@@ -1,0 +1,5 @@
+APK testee :  ()
+Emulateur : Android 14, Physical size: 1080x2400
+INSTALLATION : ECHEC
+Performing Streamed Install
+adb: filename doesn't end .apk or .apex: 
