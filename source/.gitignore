@@ -7,3 +7,4 @@ www/
 key.properties
 .DS_Store
 *.log
+deploiement/aws/.env

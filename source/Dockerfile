@@ -5,6 +5,7 @@ COPY package.json ./
 COPY server ./server
 COPY web ./web
 COPY scripts ./scripts
+COPY skills-defaut ./skills-defaut
 COPY .env.example ./.env.example
 ENV HOST=0.0.0.0 PORT=8787 CLIPIA_DATA_DIR=/data
 VOLUME /data

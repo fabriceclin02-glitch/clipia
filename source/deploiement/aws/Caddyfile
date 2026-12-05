@@ -1,0 +1,13 @@
+# Le nom de domaine vient de .env (CLIPIA_DOMAINE), ex. 13-37-42-1.sslip.io
+{$CLIPIA_DOMAINE} {
+	encode gzip
+	reverse_proxy clipia:8787 {
+		# Le flux en direct du tableau de bord ne doit pas être mis en mémoire tampon
+		flush_interval -1
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
+}
