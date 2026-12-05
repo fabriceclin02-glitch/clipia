@@ -125,9 +125,17 @@ export async function conseiller({ appeler, etat = store.setting('systeme:dernie
 }
 
 let minuteur = null;
-export function demarrerVeille({ toutesLesMin = 30 } = {}) {
+export function demarrerVeille({ toutesLesMin = 30, surTour = null } = {}) {
   if (minuteur) return;
-  const tour = () => observer().then(() => archive.reflechir()).catch(() => {});
+  const signaler = (e) => { try { surTour?.(e); } catch {} };
+  const tour = () => {
+    const ref = 'veille_' + Date.now();
+    signaler({ type: 'debut', ref, titre: 'Tour de veille', texte: 'Je regarde la machine (mémoire, disque, réseau, erreurs).' });
+    return observer().then((e) => {
+      signaler({ type: 'fin', ref, titre: 'Tour de veille', texte: `RAM libre ${e.ramLibreGo}/${e.ramGo} Go · charge ${e.charge}${e.disque?.pct != null ? ' · disque ' + e.disque.pct + ' %' : ''}${e.servicesEnEchec?.length ? ' · ' + e.servicesEnEchec.length + ' service(s) en échec' : ''}` });
+      return archive.reflechir();
+    }).catch((err) => signaler({ type: 'erreur', ref, titre: 'Tour de veille', texte: err?.message || String(err) }));
+  };
   setTimeout(tour, 15000);
   minuteur = setInterval(tour, toutesLesMin * 60000); minuteur.unref?.();
 }

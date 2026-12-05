@@ -12,6 +12,7 @@ import { store } from '../lib/store.js';
 import { OUTILS } from './outils.js';
 import { consommer } from './machine.js';
 import * as travaux from './travaux.js';
+import { noter as noterActivite } from './activite.js';
 
 const CLE = 'planning.taches';
 export const MAX_ACTIVES = 10, MIN_MINUTES = 15;
@@ -72,7 +73,7 @@ export function verifier(maintenant = Date.now()) {
     t.prochaine = prochaine(t.frequence, maintenant); change = true;
     if (enRetard > 12 * 3600000) continue;                                          // trop ancien : on saute, sans rattraper
     if (travaux.actifsListe().some(w => w.titre === 'Planifié · ' + t.titre)) continue; // la précédente tourne encore
-    try { travaux.lancer({ mission: t.mission, titre: 'Planifié · ' + t.titre }); t.derniere = new Date(maintenant).toISOString(); lances.push(t.id); }
+    try { travaux.lancer({ mission: t.mission, titre: 'Planifié · ' + t.titre }); noterActivite('planificateur', { type: 'info', titre: t.titre, texte: `Mission programmée lancée : « ${t.titre} »` }); t.derniere = new Date(maintenant).toISOString(); lances.push(t.id); }
     catch (e) { if (process.env.CLIPIA_DEBUG_PLAN) console.error(e.message); }
   }
   if (change) sauver(l);

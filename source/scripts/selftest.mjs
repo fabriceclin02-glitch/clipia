@@ -39,20 +39,32 @@ async function lancer(env) {
   const port = 4700 + Math.floor(Math.random() * 200);
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clipia-data-'));
   const srv = spawn(process.execPath, ['server/index.js'], { cwd: racine, env: { ...process.env, PORT: String(port), CLIPIA_DATA_DIR: dataDir, ...env }, stdio: 'ignore' });
-  let statut = 0, licence = null;
+  let statut = 0, licence = null, agents = null;
   for (let i = 0; i < 40 && !statut; i++) {
     await new Promise(r => setTimeout(r, 250));
-    try { const r = await fetch(`http://127.0.0.1:${port}/api/etat`); statut = r.status; licence = await (await fetch(`http://127.0.0.1:${port}/api/licence/etat`)).json(); } catch {}
+    try { const r = await fetch(`http://127.0.0.1:${port}/api/etat`); statut = r.status; licence = await (await fetch(`http://127.0.0.1:${port}/api/licence/etat`)).json(); agents = await (await fetch(`http://127.0.0.1:${port}/api/agents/activite`)).json(); } catch {}
   }
   srv.kill();
   await new Promise(r => { srv.once('exit', r); setTimeout(r, 1500); });
   try { fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {}
-  return { statut, licence };
+  return { statut, licence, agents };
 }
 const avec = await lancer({ CLIPIA_TEST_SANS_LICENCE: '1' });
 t('le serveur répond sur /api/etat', () => assert.equal(avec.statut, 200, 'serveur injoignable'));
 const sans = await lancer({ CLIPIA_TEST_SANS_LICENCE: '' });
 t('gratuite : l\'API répond sans licence (pas de 402) et l\'option développeur est inactive', () => { assert.equal(sans.statut, 200); assert.equal(sans.licence?.active, true); assert.equal(sans.licence?.dev, false); });
+t('tableau de bord : /api/agents/activite liste les agents', () => { assert.ok(Array.isArray(avec.agents?.agents)); assert.ok(avec.agents.agents.some(a => a.id === 'travaux')); });
+const act = await import(new URL('../server/noyau/activite.js', import.meta.url));
+t('activité : les secrets sont masqués et les étapes suivies', () => {
+  act._reinitialiser();
+  const suivi = act.suivre('developpeur', 'essai');
+  suivi({ type: 'outil', outil: 'executer', parametres: { commande: 'ls', api_key: 'gsk_abcdefghijklmnop1234' } });
+  suivi.terminer('ok');
+  const i = act.instantane();
+  assert.equal(i.evenements.length, 3);
+  assert.ok(!JSON.stringify(i).includes('gsk_abcdefghijklmnop1234'));
+  assert.equal(i.agents.find(a => a.id === 'developpeur').statut, 'repos');
+});
 const { verifier } = await import(new URL('../server/noyau/licence.js', import.meta.url));
 t('un faux code de licence est rejeté', () => { assert.equal(verifier('CLIPX-AAAAA-BBBBB-CCCCC', 'a@b.fr').ok, false); assert.equal(verifier('n\'importe quoi'.repeat(12), 'a@b.fr').ok, false); });
 console.log(`\n${ok} vérifications réussies`);

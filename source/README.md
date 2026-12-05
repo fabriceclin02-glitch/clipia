@@ -33,6 +33,7 @@ Si vous préférez un installateur qui met aussi Node, FFmpeg et Ollama en place
 | Windows | clic droit sur `installers\installer-windows.ps1` → Exécuter avec PowerShell |
 | macOS / Linux | `bash installers/installer-unix.sh` |
 | Docker | `docker compose up -d` (Clipia + Ollama inclus) |
+| Serveur AWS (EC2) | voir [`deploiement/aws/GUIDE-AWS.md`](deploiement/aws/GUIDE-AWS.md) — HTTPS, code d'accès, agents en direct sur `/agents` |
 
 ---
 

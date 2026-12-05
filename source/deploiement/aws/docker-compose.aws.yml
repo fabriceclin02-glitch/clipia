@@ -1,0 +1,32 @@
+# Clipia sur un serveur AWS (EC2) : Clipia + Caddy (HTTPS automatique).
+# Lancé par installer.sh. Aucune clé ici : elles vont dans .env (sur le serveur) ou dans l'interface de Clipia.
+services:
+  clipia:
+    build: ../..
+    container_name: clipia
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0            # mode réseau : le code d'accès devient obligatoire
+      PORT: 8787
+      CLIPIA_DATA_DIR: /data
+      CLIPIA_NO_BROWSER: 1
+      CLIPIA_CONCURRENCY: 2
+    volumes:
+      - /opt/clipia-donnees:/data
+    expose: ["8787"]           # jamais publié directement : seul Caddy est exposé
+    mem_limit: 1400m
+
+  caddy:
+    image: caddy:2
+    container_name: clipia-caddy
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    env_file: .env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-donnees:/data
+    depends_on: [clipia]
+
+volumes:
+  caddy-donnees:

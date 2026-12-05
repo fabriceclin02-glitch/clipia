@@ -22,7 +22,8 @@ import { chat, chatStream, ping, chatWithFallback, GatewayError, credential } fr
 import { MEDIA_DIR } from './providers/media.js';
 import { CONNECTORS, byId as connectorById, groups } from './connectors/manifests.js';
 import { buildAuthUrl, handleCallback, disconnect, isConfigured, redirectUri } from './connectors/oauth.js';
-import { enqueue, listJobs, getJob, subscribe, cancel, stats as jobStats } from './jobs/queue.js';
+import { enqueue, listJobs, getJob, subscribe, cancel, stats as jobStats, observer as observerFile } from './jobs/queue.js';
+import * as activite from './noyau/activite.js';
 import './jobs/runners.js';
 import { PLANS, createCheckout, customerPortal, verifyWebhook, applyEvent, currentPlan, checkQuota } from './billing/stripe.js';
 import { RATIOS } from './pipelines/music-to-clip.js';
@@ -756,10 +757,11 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache', connection: 'keep-alive' });
       const envoyer = d => res.write(`data: ${JSON.stringify(d)}\n\n`);
       const ctl = new AbortController(); res.on('close', () => ctl.abort());
+      const suivi = activite.suivre('autonome', String(b.objectif || 'Objectif'), envoyer);
       try {
-        const r = await autonome.lancer({ objectif: b.objectif, workflowId: b.workflowId, projet: b.projet || 'studio', accords: b.accords || null, signal: ctl.signal, onEvent: envoyer });
-        envoyer({ type: 'termine', ...r });
-      } catch (e) { envoyer({ type: 'erreur', message: e.message }); }
+        const r = await autonome.lancer({ objectif: b.objectif, workflowId: b.workflowId, projet: b.projet || 'studio', accords: b.accords || null, signal: ctl.signal, onEvent: suivi });
+        envoyer({ type: 'termine', ...r }); suivi.terminer(r?.synthese || r?.conclusion || 'Terminé.');
+      } catch (e) { envoyer({ type: 'erreur', message: e.message }); suivi.terminer(e.message, true); }
       return res.end();
     }
     if (p === '/api/autonome/workflows' && req.method === 'POST') { try { return json(res, autonome.enregistrerWorkflow(await jbody(req))); } catch (e) { return json(res, { erreur: e.message }, 400); } }
@@ -771,10 +773,11 @@ const server = http.createServer(async (req, res) => {
       const b = await jbody(req);
       res.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache', connection: 'keep-alive' });
       const envoyer = d => res.write(`data: ${JSON.stringify(d)}\n\n`);
+      const suivi = activite.suivre('developpeur', `${b.projet || 'projet'} — ${String(b.demande || '')}`, envoyer);
       try {
-        const r = await lancerAgent(b, envoyer);
-        envoyer({ type: 'termine', ...r });
-      } catch (e) { envoyer({ type: 'erreur', message: e.message }); }
+        const r = await lancerAgent(b, suivi);
+        envoyer({ type: 'termine', ...r }); suivi.terminer(r?.resume || 'Terminé.');
+      } catch (e) { envoyer({ type: 'erreur', message: e.message }); suivi.terminer(e.message, true); }
       return res.end();
     }
     if (p === '/api/projets' && req.method === 'GET') return json(res, listerProjets());
@@ -932,10 +935,11 @@ const server = http.createServer(async (req, res) => {
       const b = await jbody(req);
       res.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache', connection: 'keep-alive' });
       const envoyer = d => res.write(`data: ${JSON.stringify(d)}\n\n`);
+      const suivi = activite.suivre('pilote', String(b.objectif || 'Objectif'), envoyer);
       try {
-        const r = await piloter({ ...b, etatStudio: await resumeStudio() }, executerTache, envoyer);
-        envoyer({ type: 'termine', ...r });
-      } catch (e) { envoyer({ type: 'erreur', message: e.message }); }
+        const r = await piloter({ ...b, etatStudio: await resumeStudio() }, executerTache, suivi);
+        envoyer({ type: 'termine', ...r }); suivi.terminer(r?.resume || 'Terminé.');
+      } catch (e) { envoyer({ type: 'erreur', message: e.message }); suivi.terminer(e.message, true); }
       return res.end();
     }
     if (p === '/api/capacites') return json(res, CAPACITES);
@@ -1010,14 +1014,17 @@ const server = http.createServer(async (req, res) => {
       if (b.flux) {
         res.writeHead(200, { 'content-type':'text/event-stream', 'cache-control':'no-cache', connection:'keep-alive' });
         const envoie = (t, d) => res.write(`event: ${t}\ndata: ${JSON.stringify(d)}\n\n`);
+        const suivi = activite.suivre('cycle', String(b.objectif || 'Cycle proactif'), (e) => envoie('avancement', e));
         try {
           const r = await ccycle.cycle({ ...b, capacites: CAPACITES,
-            surAvancement: (e) => envoie('avancement', e) });
-          envoie('fini', r);
-        } catch (e) { envoie('erreur', { erreur: e.message }); }
+            surAvancement: (e) => suivi({ texte: [e.etape, e.quoi, e.fait && e.sur ? `${e.fait}/${e.sur}` : ''].filter(Boolean).join(' · '), ...e, type: undefined }) });
+          envoie('fini', r); suivi.terminer('Rapport prêt.');
+        } catch (e) { envoie('erreur', { erreur: e.message }); suivi.terminer(e.message, true); }
         return res.end();
       }
-      return json(res, await ccycle.cycle({ ...b, capacites: CAPACITES }));
+      const suiviC = activite.suivre('cycle', String(b.objectif || 'Cycle proactif'));
+      try { const r = await ccycle.cycle({ ...b, capacites: CAPACITES }); suiviC.terminer('Rapport prêt.'); return json(res, r); }
+      catch (e) { suiviC.terminer(e.message, true); throw e; }
     }
 
     if (p === '/api/cerveau/conseil' && req.method === 'POST') {
@@ -1657,6 +1664,18 @@ const server = http.createServer(async (req, res) => {
       return json(res, { recu: true });
     }
 
+    // ─── ACTIVITÉ DES AGENTS (tableau de bord /agents) ─────────────────────
+    if (p === '/agents' || p === '/agents/') return serveStatic(res, path.join(WEB, 'agents.html'), req);
+    if (p === '/api/agents/activite' && req.method === 'GET') return json(res, activite.instantane());
+    if (p === '/api/agents/flux' && req.method === 'GET') {
+      res.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache', connection: 'keep-alive', 'x-accel-buffering': 'no' });
+      const ecrire = d => { try { res.write(`data: ${JSON.stringify(d)}\n\n`); } catch {} };
+      ecrire({ type: 'instantane', ...activite.instantane() });
+      const off = activite.abonner(evt => ecrire({ type: 'evenement', evenement: evt }));
+      const bat = setInterval(() => { try { res.write(': ♥\n\n'); } catch {} }, 15000);
+      req.on('close', () => { off(); clearInterval(bat); }); return;
+    }
+
     // ─── WORKFLOWS ────────────────────────────────────────────────────────
     if (p === '/api/workflows' && req.method === 'GET') return json(res, store.all('workflows'));
     if (p === '/api/workflows' && req.method === 'POST') return json(res, store.insert('workflows', await jbody(req)));
@@ -1725,6 +1744,7 @@ if (distant.actif()) setTimeout(ecouteTelephone, 400);
 server.listen(PORT, HOST, () => {
   /* Correctif 10.2.2 — Telegram / Slack repartent tout seuls au lancement si un jeton est enregistré (avant : muets jusqu'à un clic manuel). */
   setTimeout(() => { try { const e = etatMessagerie(); if (e.configure && e.autorises.length) { const r = demarrerMessagerie((t, c) => repondreMessage(t, {}, c)); console.log('  Messagerie : écoute de ' + r.canaux.join(', ')); } } catch (err) { console.error('messagerie :', err.message); } }, 1500);
+  try { activite.brancherFile(observerFile); activite.brancherTravaux(travaux.abonner); } catch (e) { console.error('activité des agents :', e.message); }
   try { travaux.reprisePostDemarrage(); planning.demarrer();
 sauvegarde.demarrer(); } catch {}
   try { extChrome.preparer(PORT); } catch (e) { console.error('extension Chrome :', e.message); }
@@ -1742,7 +1762,7 @@ ${RESEAU ? `   MODE TÉLÉPHONE  code d'accès : ${CODE_ACCES}  (ouvre http://<I
    Ctrl+C pour arrêter.
 `);
   setTimeout(() => { try { archiveMem.reflechir(); } catch {} }, 20000); setInterval(() => { try { archiveMem.reflechir(); } catch {} }, 6 * 3600e3).unref?.();
-  systemeIA.demarrerVeille();
+  systemeIA.demarrerVeille({ surTour: (t) => activite.noter('veille', t) });
   noyauDemarrage.amorcer();
   try { const n = atelier.marquerInterrompus(); if (n) console.log(`   Atelier       ${n} exécution(s) interrompue(s) par l'arrêt précédent — reprenables`); } catch {}
 });
