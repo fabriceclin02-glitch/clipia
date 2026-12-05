@@ -1,0 +1,11 @@
+{
+  "name": "clipia-poste",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Poste de travail virtuel d'un agent Clipia (navigateur, commandes, fichiers, mails)",
+  "main": "serveur.js",
+  "dependencies": {
+    "imapflow": "2.11.0",
+    "playwright": "1.63.0"
+  }
+}

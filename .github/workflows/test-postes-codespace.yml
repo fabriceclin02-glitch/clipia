@@ -1,0 +1,34 @@
+name: Test postes (Codespaces)
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/postes-agents]
+    paths: ['postes/**', '.devcontainer/postes/**', '.github/workflows/test-postes-codespace.yml']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "postes\n.devcontainer" }
+      - name: Installation (comme à la création du Codespace)
+        run: bash postes/codespace/installer.sh
+      - name: Démarrage (comme à chaque démarrage du Codespace)
+        run: bash postes/codespace/demarrer.sh > /dev/null
+      - name: Essais
+        run: |
+          set -e; cd postes
+          T=$(grep ^JETON_CODEUR= .env | cut -d= -f2); TC=$(grep ^JETON_CHEF= .env | cut -d= -f2)
+          d(){ curl -s --max-time 120 -X POST "localhost:8100/$1/do" -H "Authorization: Bearer $2" -H 'Content-Type: application/json' -d "$3"; }
+          postes etat | tee etat.txt; [ "$(grep -c '"ok":true' etat.txt)" = 11 ]
+          d codeur "$TC" '{"action":"ls"}' | grep -q 'jeton refusé'
+          d codeur "$T" '{"action":"shell","cmd":"whoami; cat /home/poste-chef/.jeton"}' | tee s.txt; grep -q poste-codeur s.txt; grep -q 'Permission denied' s.txt
+          d codeur "$T" '{"action":"goto","url":"https://example.com"}' | tee g.txt; grep -q 'Example Domain' g.txt
+          d codeur "$T" '{"action":"search","q":"Flize Ardennes"}' | head -c 600; echo
+          curl -s -o ecran.png -w '%{http_code} %{content_type}\n' "localhost:8100/codeur/ecran.png?t=$T" | tee e.txt; grep -q '200 image/png' e.txt
+          curl -s "localhost:8100/codeur/view?t=$T" | grep -q 'Poste de codeur'
+          bash codespace/demarrer.sh > /dev/null; sleep 2; [ "$(ps -eo args | grep -c '[s]erveur.js$')" = 11 ]
+          echo "TOUT EST BON"
+      - if: always()
+        run: tail -n 20 /tmp/postes/*.log
