@@ -20,7 +20,7 @@ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.x
 grep -o 'text="[^"]\+"' "$OUT/1-ouverture.xml" | head -30 > "$OUT/1-textes.txt" || true
 note "Textes visibles : $(tr '\n' ' ' < "$OUT/1-textes.txt" | cut -c1-400)"
 # Ecran 1080x2400 : on passe l'assistant de demarrage (bouton « Suivant » en bas, 7 etapes)
-for i in 1 2 3 4 5 6 7 8; do adb shell input tap 540 2235; sleep 2; done
+for i in 1 2 3 4 5 6 7 8 9; do adb shell input tap 900 2241; sleep 3; done
 adb exec-out screencap -p > "$OUT/2-apres-assistant.png"
 # Onglet « Chat » : 5e bouton sur 7 de la barre du bas
 TAB_Y=$(python3 - <<'PY'
