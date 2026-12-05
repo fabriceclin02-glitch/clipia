@@ -1,5 +1,11 @@
-APK testee :  ()
+APK testee : telechargements/Clipia-X10-10.1.0.apk (bb517081df90833612728b09b31767d2717c70684edfec66ec0955f1aa47e9a4)
 Emulateur : Android 14, Physical size: 1080x2400
-INSTALLATION : ECHEC
-Performing Streamed Install
-adb: filename doesn't end .apk or .apex: 
+INSTALLATION : OK
+Version installee : versionName=10.1.0
+LANCEMENT : Status: ok LaunchState: COLD TotalTime: 4283 
+PROCESSUS APRES 25 s : vivant (pid 2769)
+Textes visibles : 
+Onglet Chat : appui (694,2257)
+CHAT : texte non lu dans l'arbre d'accessibilité, voir la capture 3-chat.png
+PROCESSUS A LA FIN : 2769
+PLANTAGE : aucun FATAL EXCEPTION dans le logcat
