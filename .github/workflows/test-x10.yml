@@ -43,9 +43,12 @@ jobs:
       - name: Ranger le rapport dans la branche
         if: always()
         run: |
+          cp -r android-x10/tests "$RUNNER_TEMP/tests" 2>/dev/null || exit 0
           git config user.name  "Atelier Clipia"
           git config user.email "actions@github.com"
-          git add -f android-x10/tests || true
+          git fetch origin "${GITHUB_REF_NAME}"
+          git reset --hard "origin/${GITHUB_REF_NAME}"
+          rm -rf android-x10/tests && cp -r "$RUNNER_TEMP/tests" android-x10/tests
+          git add -A -f android-x10/tests
           git commit -m "Clipia X10 : rapport de test emulateur" || exit 0
-          git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"

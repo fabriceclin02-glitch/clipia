@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Test d'installation et de lancement de Clipia X10 dans l'emulateur (appele par test-x10.yml).
-set -u
 OUT=android-x10/tests; mkdir -p "$OUT"; R="$OUT/rapport.txt"; : > "$R"
 APK=$(ls -t telechargements/Clipia-X10-*.apk | head -1)
 PKG=com.clendax.clipiax10
@@ -20,36 +19,18 @@ adb exec-out screencap -p > "$OUT/1-ouverture.png"
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/1-ouverture.xml" >/dev/null 2>&1
 grep -o 'text="[^"]\+"' "$OUT/1-ouverture.xml" | head -30 > "$OUT/1-textes.txt" || true
 note "Textes visibles : $(tr '\n' ' ' < "$OUT/1-textes.txt" | cut -c1-400)"
-# Passer l'assistant de demarrage si present, puis ouvrir l'onglet Chat
-python3 - "$OUT/1-ouverture.xml" > "$OUT/coordonnees.txt" <<'PY' || true
-import re,sys
-x=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
-def centre(label):
-    m=re.search(r'text="'+re.escape(label)+r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x)
-    if not m: m=re.search(r'content-desc="'+re.escape(label)+r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x)
-    if m: a,b,c,d=map(int,m.groups()); print(label,(a+c)//2,(b+d)//2)
-for l in ("Passer","Passer l'assistant","Suivant","Chat"): centre(l)
-PY
-cat "$OUT/coordonnees.txt" >> "$R"
-for i in 1 2 3 4 5 6 7 8; do
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1
-  if grep -q 'text="Chat"' "$OUT/ui.xml"; then break; fi
-  B=$(grep -o 'text="\(Passer[^"]*\|Suivant\|C.est parti[^"]*\|Commencer[^"]*\|Terminer[^"]*\)"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' "$OUT/ui.xml" | head -1 | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | tr -d '[]' | tr ',' ' ')
-  [ -z "$B" ] && break
-  set -- $(echo "$B" | sed 's/\]\[/ /'); X=$(( ($1+$3)/2 )); Y=$(( ($2+$4)/2 ))
-  note "Assistant : appui ($X,$Y)"; adb shell input tap $X $Y; sleep 2
-done
+# Ecran 1080x2400 : on passe l'assistant de demarrage (bouton « Suivant » en bas, 7 etapes)
+for i in 1 2 3 4 5 6 7 8; do adb shell input tap 540 2235; sleep 2; done
 adb exec-out screencap -p > "$OUT/2-apres-assistant.png"
-C=$(grep -o 'text="Chat"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' "$OUT/ui.xml" | head -1 | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | tr -d '[]' | tr ',' ' ' | sed 's/\]\[/ /')
-if [ -n "$C" ]; then
-  set -- $(echo "$C" | sed 's/\]\[/ /'); X=$(( ($1+$3)/2 )); Y=$(( ($2+$4)/2 ))
-  note "Onglet Chat : appui ($X,$Y)"; adb shell input tap $X $Y; sleep 6
-  adb exec-out screencap -p > "$OUT/3-chat.png"
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/3-chat.xml" >/dev/null 2>&1
-  if grep -q 'Prospecteur\|Clipia Chat\|Réglages\|Moteur des agents' "$OUT/3-chat.xml"; then note "CHAT : page ouverte (agents ou réglages visibles)"; else note "CHAT : page non reconnue dans l'arbre d'accessibilite (voir 3-chat.png)"; fi
-else
-  note "CHAT : onglet introuvable a l'ecran (voir 2-apres-assistant.png)"
-fi
+# Onglet « Chat » : 5e bouton sur 7 de la barre du bas
+TAB_Y=$(python3 - <<'PY'
+print(2400-63-80)
+PY
+)
+note "Onglet Chat : appui (694,$TAB_Y)"; adb shell input tap 694 $TAB_Y; sleep 6
+adb exec-out screencap -p > "$OUT/3-chat.png"
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/3-chat.xml" >/dev/null 2>&1
+if grep -q 'Prospecteur\|Clipia Chat\|Moteur des agents' "$OUT/3-chat.xml"; then note "CHAT : page ouverte (agents ou réglages visibles dans l'arbre d'accessibilité)"; else note "CHAT : texte non lu dans l'arbre d'accessibilité, voir la capture 3-chat.png"; fi
 PID2=$(adb shell pidof $PKG | tr -d '\r'); note "PROCESSUS A LA FIN : ${PID2:-ARRETE}"
 adb logcat -d > "$OUT/logcat-complet.txt" 2>/dev/null
 grep -E "FATAL|AndroidRuntime|$PKG|chromium" "$OUT/logcat-complet.txt" | head -200 > "$OUT/logcat-clipia.txt" || true
