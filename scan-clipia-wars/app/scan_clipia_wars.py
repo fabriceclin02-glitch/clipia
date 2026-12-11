@@ -254,12 +254,15 @@ def autotest(dossier, demo_mode):
         res = collecte.scan_complet(lambda m, p=None: None, duree_disque=90)
         res["surveillance"] = collecte.surveiller(15)
     chemin, est_pdf = rapport.exporter_pdf(res, dossier)
+    multi = winutil.ps("$a = @{\n  x = 1\n}\nforeach($i in 1..2){\n  $a.x += $i\n}\n$a | ConvertTo-Json -Compress") if winutil.IS_WIN else {"x": 4}
+    sigs = sum(1 for k in ("demarrage", "services") for it in (res.get(k) or []) if it.get("signature"))
     with open(os.path.join(dossier, "resultats.json"), "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, indent=1, default=str)
     resume = {"version": VERSION, "duree_s": round(time.time() - t0), "admin": winutil.est_admin(), "pdf": est_pdf, "rapport": chemin,
               "erreurs": res.get("erreurs"), "compte": {k: len(v) for k, v in res.items() if isinstance(v, list)},
               "disque_fichiers": (res.get("disque") or {}).get("nb_fichiers"), "defender_present": (res.get("defender") or {}).get("present"),
-              "surveillance_mode": res["surveillance"].get("mode"), "surveillance_evenements": len(res["surveillance"].get("evenements") or [])}
+              "surveillance_mode": res["surveillance"].get("mode"), "surveillance_diag": res["surveillance"].get("diag"),
+              "ps_multiligne": multi == {"x": 4}, "signatures_lues": sigs, "defender_diag": (res.get("defender") or {}).get("diag"), "surveillance_evenements": len(res["surveillance"].get("evenements") or [])}
     with open(os.path.join(dossier, "autotest.json"), "w", encoding="utf-8") as f:
         json.dump(resume, f, ensure_ascii=False, indent=1)
     return 0

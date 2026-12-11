@@ -4,6 +4,7 @@ import json, os, subprocess, tempfile, threading, ctypes, sys
 
 IS_WIN = os.name == "nt"
 CREATE_NO_WINDOW = 0x08000000
+DERNIERE_ERREUR = ""
 MES_PIDS = set()          # processus lances par Scan Clipia Wars (exclus de la surveillance)
 _verrou = threading.Lock()
 
@@ -51,16 +52,22 @@ def ps(script, donnees=None, timeout=600, brut=False, env_sup=None):
     if env_sup:
         env.update({k: str(v) for k, v in env_sup.items()})
     exe = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), r"System32\WindowsPowerShell\v1.0\powershell.exe")
+    # script dans un fichier .ps1 (UTF-8 avec BOM pour PowerShell 5.1) : l'entree standard casse les scripts sur plusieurs lignes
+    fd, fps = tempfile.mkstemp(suffix=".ps1", prefix="scw_")
+    with os.fdopen(fd, "w", encoding="utf-8-sig") as f:
+        f.write(ENTETE + "\n" + script)
     try:
         code, out, err = lancer_cache([exe, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-                                       "-Command", "-"], timeout=timeout,
-                                      entree=(ENTETE + script).encode("utf-8"), env=env)
+                                       "-File", fps], timeout=timeout, env=env)
     finally:
-        if tmp:
-            try:
-                os.remove(tmp)
-            except OSError:
-                pass
+        for t in (tmp, fps):
+            if t:
+                try:
+                    os.remove(t)
+                except OSError:
+                    pass
+    global DERNIERE_ERREUR
+    DERNIERE_ERREUR = (err or "").strip()[-600:]
     out = out.strip().lstrip("\ufeff")
     if brut:
         return out

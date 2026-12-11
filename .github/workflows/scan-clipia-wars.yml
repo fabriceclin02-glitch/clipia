@@ -39,7 +39,10 @@ jobs:
           $r | ConvertTo-Json -Depth 4
           if(-not $r.pdf){ throw 'Le rapport PDF n a pas ete cree' }
           if($r.disque_fichiers -lt 1000){ throw 'Le parcours du disque n a presque rien compte' }
-          if(-not $r.defender_present){ Write-Warning 'Etat Defender illisible sur ce runner' }
+          if(-not $r.ps_multiligne){ throw 'Les scripts PowerShell sur plusieurs lignes ne marchent pas' }
+          if($r.surveillance_mode -notin @('trace','sondage')){ throw "Surveillance des fenetres CMD en echec : $($r.surveillance_diag)" }
+          if($r.signatures_lues -lt 1){ throw 'Aucune signature numerique lue' }
+          if(-not $r.defender_present){ Write-Warning "Etat Defender illisible sur ce runner : $($r.defender_diag)" }
           if($r.erreurs.PSObject.Properties.Count -gt 0){ throw "Parties du scan en erreur : $($r.erreurs | ConvertTo-Json)" }
       - name: Test 2 - lancement normal (fenêtre) et API
         run: |

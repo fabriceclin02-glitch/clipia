@@ -378,7 +378,8 @@ $av = @(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProd
   protection_falsification=[bool]$s.IsTamperProtected; detections=$det; antivirus_installes=$av} | ConvertTo-Json -Compress -Depth 5
 """, timeout=120)
     if not r:
-        return {"present": False}
+        import winutil
+        return {"present": False, "diag": winutil.DERNIERE_ERREUR}
     r["detections"] = liste(r.get("detections"))
     r["antivirus_installes"] = liste(r.get("antivirus_installes"))
     for d in r["detections"]:
@@ -423,12 +424,12 @@ if($mode -eq 'trace'){
 
 def surveiller(duree=120):
     import winutil
-    r = ps(SCRIPT_SURV, timeout=duree + 120, env_sup={"SCW_DUREE": duree}) or {"mode": "indisponible", "evenements": []}
+    r = ps(SCRIPT_SURV, timeout=duree + 120, env_sup={"SCW_DUREE": duree}) or {"mode": "indisponible", "evenements": [], "diag": winutil.DERNIERE_ERREUR}
     exclus = set(winutil.MES_PIDS) | {os.getpid(), r.get("moi")}
     ev = [e for e in liste(r.get("evenements")) if e.get("pid") not in exclus and e.get("ppid") not in exclus]
     for e in ev:
         e["niveau"], e["raisons"] = regles.analyser(e.get("chemin") or "", e.get("ligne") or "", nom=e.get("nom"), contexte="processus")
-    return {"duree": duree, "mode": r.get("mode"), "evenements": ev, "resume": regles.resumer_surveillance(ev)}
+    return {"duree": duree, "mode": r.get("mode"), "diag": r.get("diag", ""), "evenements": ev, "resume": regles.resumer_surveillance(ev)}
 
 
 # ── Scan complet ─────────────────────────────────────────────────────────

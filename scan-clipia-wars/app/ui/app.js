@@ -46,9 +46,9 @@ function resume(){
   const s=SCAN.systeme||{},c=(s.disques||[])[0]||{},plein=c.total?Math.round(100*(1-c.libre/c.total)):0;
   const rec=(SCAN.nettoyage||[]).reduce((a,x)=>a+(x.taille||0),0),sus=(SCAN.suspects||[]).length,df=SCAN.defender||{};
   const cartes=[
-    ['disque','Disque '+(c.lettre||'C:'),to(c.libre)+' libres',`${plein} % plein<div class="jauge"><i class="${plein>90?'plein':''}" style="width:${plein}%"></i></div>`],
-    ['nettoyage','Place récupérable',to(rec),'en fichiers inutiles'],
-    ['securite','Éléments à vérifier',String(sus),sus?'indices expliqués, pas des virus confirmés':'aucun indice relevé'],
+    ['disque','Disque '+(c.lettre||'C:'),c.total?to(c.libre)+' libres':'—',c.total?`${plein} % plein<div class="jauge"><i class="${plein>90?'plein':''}" style="width:${plein}%"></i></div>`:'lance le scan'],
+    ['nettoyage','Place récupérable',SCAN.debut?to(rec):'—','en fichiers inutiles'],
+    ['securite','Éléments à vérifier',SCAN.debut?String(sus):'—',!SCAN.debut?'lance le scan':sus?'indices expliqués, pas des virus confirmés':'aucun indice relevé'],
     ['securite','Microsoft Defender',df.present?(df.antivirus?'Actif':'Inactif'):'?',df.present?('signatures du '+(df.maj_signatures||'?')):'état illisible'],
     ['cmd','Fenêtres CMD',SCAN.surveillance?String(((SCAN.surveillance||{}).resume||[]).reduce((a,g)=>a+g.nb,0)):'—',SCAN.surveillance?'consoles ouvertes pendant la surveillance':'lance la surveillance'],
   ];
