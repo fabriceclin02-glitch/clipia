@@ -22,7 +22,9 @@ import { env, ffmpegBin, ffprobeBin } from '../lib/env.js';
 
 const FFMPEG = () => ffmpegBin();
 import { sondeJson } from '../lib/sonde.js';
+import { analyserRythme, bornesSurLeRythme, imagesParPlan } from '../sciences/tempo.js';
 const FFPROBE = () => ffprobeBin();
+const FPS = 30;
 
 export function run(bin, args, { onLog } = {}) {
   return new Promise((resolve, reject) => {
@@ -44,39 +46,33 @@ export const RATIOS = {
   'cinema':    { w: 1920, h: 816,  label: '2.35:1 — cinéma' }
 };
 
-/** ÉTAPE 1 — Analyse audio : durée, BPM estimé, pics d'énergie. */
+/**
+ * ÉTAPE 1 — Analyse audio : durée, tempo précis, position des temps, attaques.
+ *
+ * L'ancienne version lisait `astats=reset=0.1` en croyant mesurer toutes les
+ * 100 ms. Or `reset` compte des IMAGES : 0,1 tombait à zéro, le niveau restait
+ * cumulé sur tout le morceau (et « -inf » au début n'était même pas lu). Aucun
+ * pic n'était trouvé, le tempo retombait toujours sur 120, et les coupes
+ * n'avaient aucun rapport avec la musique. On s'appuie désormais sur le module
+ * de rythme (autocorrélation + affinage tempo/phase), déjà validé ailleurs.
+ */
 export async function analyzeAudio(audioPath) {
   const meta = sondeJson(audioPath);
-  const duration = parseFloat(meta.format?.duration || 0);
-
-  // Détection des onsets via le filtre de volume ffmpeg (échantillonnage 100 ms)
-  const tmp = path.join(MEDIA_DIR, `${uid('an')}.txt`);
-  await run(FFMPEG(), ['-hide_banner','-i', audioPath,
-    '-af','astats=metadata=1:reset=0.1,ametadata=print:key=lavfi.astats.Overall.RMS_level:file=' + tmp,
-    '-f','null','-']).catch(() => {});
-  let levels = [];
-  if (fs.existsSync(tmp)) {
-    const txt = fs.readFileSync(tmp, 'utf8');
-    for (const m of txt.matchAll(/frame:(\d+)\s+pts:\d+\s+pts_time:([\d.]+)[\s\S]*?RMS_level=(-?[\d.inf]+)/g)) {
-      const v = parseFloat(m[3]);
-      if (!Number.isNaN(v)) levels.push({ t: parseFloat(m[2]), db: v });
-    }
-    fs.unlinkSync(tmp);
-  }
-  // BPM estimé : intervalle médian entre les pics d'énergie
-  const avg = levels.reduce((a, b) => a + b.db, 0) / (levels.length || 1);
-  const peaks = levels.filter((l, i) => l.db > avg + 4 && (i === 0 || l.t - levels[i-1].t > 0.25)).map(l => l.t);
-  const gaps = peaks.slice(1).map((t, i) => t - peaks[i]).filter(g => g > 0.25 && g < 2).sort((a,b)=>a-b);
-  const medGap = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 0.5;
-  const bpm = Math.round(60 / medGap);
+  const audio = meta.streams?.find(s => s.codec_type === 'audio') || meta.streams?.[0] || {};
+  let r = null;
+  try { r = await analyserRythme(audioPath); } catch { /* ffmpeg absent ou fichier illisible : on garde la durée */ }
+  const duration = parseFloat(meta.format?.duration || 0) || r?.duree || 0;
 
   return {
     duration,
-    bpm: bpm > 50 && bpm < 220 ? bpm : 120,
-    peaks: peaks.slice(0, 400),
+    bpm: r?.bpm ? Math.round(r.bpm) : 120,       // valeur affichée / donnée au scénario
+    bpmPrecis: r?.bpm || null,                   // null = aucun rythme net détecté
+    phase: r?.phase || 0,                        // instant du premier temps (s)
+    beats: r?.temps || [],                       // grille des temps (s)
+    peaks: (r?.attaques || []).slice(0, 4000),   // attaques réelles (s)
     bitrate: meta.format?.bit_rate,
-    channels: meta.streams?.[0]?.channels,
-    sampleRate: meta.streams?.[0]?.sample_rate
+    channels: audio.channels,
+    sampleRate: audio.sample_rate
   };
 }
 
@@ -126,10 +122,35 @@ Les scènes doivent couvrir 0 à ${analysis.duration.toFixed(1)} s sans trou ni 
   const m = r.text.match(/\{[\s\S]*\}/);
   if (!m) throw new Error('Le modèle n\'a pas renvoyé de JSON exploitable.');
   const sb = JSON.parse(m[0]);
-  // Garde-fou : on recale les bornes sur la durée réelle
-  const step = analysis.duration / sb.scenes.length;
-  sb.scenes = sb.scenes.map((s, i) => ({ ...s, index: i + 1, start: +(i * step).toFixed(2), end: +((i + 1) * step).toFixed(2) }));
+  if (!Array.isArray(sb.scenes) || !sb.scenes.length) throw new Error('Le scénario ne contient aucune scène.');
+  sb.scenes = calerScenes(sb.scenes, analysis);
   return sb;
+}
+
+/**
+ * Cale les scènes sur la musique.
+ *
+ * Avant : les bornes du modèle étaient jetées et remplacées par un découpage
+ * régulier (durée ÷ nombre de scènes) — les coupes tombaient n'importe où par
+ * rapport aux temps. Maintenant : on garde les coupes proposées par le modèle
+ * si elles sont cohérentes (croissantes, dans le morceau), sinon un découpage
+ * régulier, puis chaque coupe est ramenée sur un début de mesure, et sur
+ * l'attaque réelle la plus proche. Un plan trop court est fusionné au suivant.
+ */
+export function calerScenes(scenes, analysis) {
+  const duree = analysis.duration;
+  const n = scenes.length;
+  const proposees = scenes.slice(1).map(s => Number(s.start));
+  const coherentes = proposees.every((t, i) => Number.isFinite(t) && t > 0 && t < duree && (i === 0 || t > proposees[i - 1]));
+  const bornes = bornesSurLeRythme({
+    duree, n, cibles: coherentes ? proposees : null,
+    temps: analysis.beats || [], attaques: analysis.peaks || [], bpm: analysis.bpmPrecis || null,
+    planMin: Math.min(1.5, duree / n / 2)
+  });
+  // Moins de bornes que de scènes = des plans ont été fusionnés : on garde les premières.
+  return bornes.slice(0, -1).map((start, i) => ({
+    ...scenes[i], index: i + 1, start, end: bornes[i + 1]
+  }));
 }
 
 /** ÉTAPE 4+5 — Visuels puis animation de chaque scène. */
@@ -185,9 +206,11 @@ Style: Clipia,Montserrat,${fontSize},${primary},${accent},&H00101010,&H88000000,
 [Events]
 Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
 `;
+  // En centièmes entiers : « 59,996 s » donnait « 0:00:60.00 », horodatage invalide.
   const ts = s => {
-    const hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = (s % 60);
-    return `${hh}:${String(mm).padStart(2,'0')}:${ss.toFixed(2).padStart(5,'0')}`;
+    const c = Math.max(0, Math.round(s * 100));
+    const hh = Math.floor(c / 360000), mm = Math.floor((c % 360000) / 6000), ss = Math.floor((c % 6000) / 100), cc = c % 100;
+    return `${hh}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}.${String(cc).padStart(2,'0')}`;
   };
   // Regroupement en lignes de 6 mots max / 3,5 s max
   const lines = []; let cur = [];
@@ -200,8 +223,19 @@ Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
 
   const events = lines.map(line => {
     const start = line[0].start, end = line[line.length - 1].end + 0.15;
-    const txt = line.map(wd => {
-      const cs = Math.max(1, Math.round((wd.end - wd.start) * 100));
+    /**
+     * Chaque \k doit couvrir le mot ET le silence qui le suit jusqu'au mot
+     * suivant. Avant, seule la durée du mot comptait : à chaque pause, la
+     * surbrillance prenait de l'avance sur la voix, et l'écart s'accumulait
+     * jusqu'à la fin de la ligne. On calcule donc depuis les instants absolus,
+     * en centièmes arrondis une seule fois : aucune dérive possible.
+     */
+    const c0 = Math.round(start * 100);
+    let pos = c0;
+    const txt = line.map((wd, i) => {
+      const fin = i < line.length - 1 ? line[i + 1].start : wd.end;
+      const cible = Math.max(pos + 1, Math.round(fin * 100));
+      const cs = cible - pos; pos = cible;
       return `{\\k${cs}}${wd.word.replace(/[{}\\]/g, '')} `;
     }).join('');
     return `Dialogue: 0,${ts(start)},${ts(end)},Clipia,,0,0,0,,{\\fad(120,120)}${txt.trim()}`;
@@ -216,30 +250,52 @@ export async function assemble({ audioPath, shots, analysis, lyrics, ratio = 'yo
   const work = path.join(MEDIA_DIR, uid('clip'));
   fs.mkdirSync(work, { recursive: true });
 
-  // 1) Chaque plan devient un segment vidéo à la bonne durée
+  /**
+   * 1) Chaque plan devient un segment d'un nombre EXACT d'images.
+   *
+   * Les durées en images viennent des bornes absolues des scènes (voir
+   * imagesParPlan) : la coupe n°k tombe à l'image près sur son instant, quel
+   * que soit le nombre de plans avant elle. Avant, chaque plan était arrondi
+   * de son côté (« -t 7.83 ») et les erreurs s'additionnaient.
+   *
+   * Un clip animé plus COURT que sa scène (le fournisseur rend 5 s pour une
+   * scène de 8 s, cas courant) faisait remonter tout le reste du montage de
+   * 3 s : toutes les coupes suivantes tombaient en avance sur la musique. On
+   * prolonge donc la dernière image (tpad) jusqu'au compte exact.
+   */
+  const bornes = [0];
+  for (const s of shots) bornes.push(bornes[bornes.length - 1] + Math.max(0.5, s.end != null && s.start != null ? s.end - s.start : s.duration));
+  // Si les scènes portent leurs instants absolus, on les utilise tels quels.
+  if (shots.every(s => Number.isFinite(s.start) && Number.isFinite(s.end))) {
+    bornes.length = 0; bornes.push(shots[0].start, ...shots.map(s => s.end));
+  }
+  const images = imagesParPlan(bornes, FPS);
   const segs = [];
   for (let i = 0; i < shots.length; i++) {
     const s = shots[i];
     const seg = path.join(work, `seg${String(i).padStart(3,'0')}.mp4`);
-    const d = Math.max(0.5, s.duration);
+    const n = images[i], d = n / FPS;
+    const commun = ['-frames:v', String(n), '-r', String(FPS), '-c:v','libx264','-pix_fmt','yuv420p',
+      '-video_track_timescale', String(FPS * 512), '-an', seg];
     if (s.video) {
       const src = await fetchTo(s.video, 'mp4');
-      await run(FFMPEG(), ['-y','-i',src,'-t',String(d),
-        '-vf',`scale=${R.w}:${R.h}:force_original_aspect_ratio=increase,crop=${R.w}:${R.h},fps=30`,
-        '-c:v','libx264','-pix_fmt','yuv420p','-an',seg], { onLog });
+      await run(FFMPEG(), ['-y','-i',src,
+        '-vf',`scale=${R.w}:${R.h}:force_original_aspect_ratio=increase,crop=${R.w}:${R.h},fps=${FPS},` +
+              `tpad=stop_mode=clone:stop_duration=${(d + 1).toFixed(3)},setsar=1`,
+        ...commun], { onLog });
     } else {
       const src = await fetchTo(s.image, 'png');
       // Ken Burns : zoom/panoramique lent pour donner vie à une image fixe
-      const frames = Math.round(d * 30);
       const zp = kenBurns
-        ? `zoompan=z='min(zoom+0.0012,1.25)':d=${frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=${R.w}x${R.h}:fps=30`
+        ? `zoompan=z='min(zoom+0.0012,1.25)':d=${n}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=${R.w}x${R.h}:fps=${FPS}`
         : `scale=${R.w}:${R.h}`;
-      await run(FFMPEG(), ['-y','-loop','1','-i',src,'-t',String(d),
-        '-vf',`scale=${R.w*2}:-2,${zp},format=yuv420p`,
-        '-c:v','libx264','-r','30',seg], { onLog });
+      await run(FFMPEG(), ['-y','-loop','1','-framerate',String(FPS),'-i',src,
+        '-vf',`scale=${R.w*2}:-2,${zp},format=yuv420p,setsar=1`,
+        ...commun], { onLog });
     }
     segs.push(seg);
   }
+  const dureeAudio = analysis?.duration || (bornes[bornes.length - 1] - bornes[0]);
 
   // 2) Concaténation
   const listFile = path.join(work, 'list.txt');
@@ -256,12 +312,21 @@ export async function assemble({ audioPath, shots, analysis, lyrics, ratio = 'yo
   }
   // Léger étalonnage + vignettage pour un rendu "clip"
   vfilter.push('eq=contrast=1.08:saturation=1.12', 'vignette=PI/5');
+  // Filet de sécurité : si l'image finit avant le son, on tient la dernière image.
+  vfilter.push('tpad=stop_mode=clone:stop_duration=2');
 
+  /**
+   * Durée finale = durée du SON, pas « -shortest ». Avec -shortest, une vidéo
+   * un peu courte coupait la fin du morceau, et une piste plus longue que la
+   * vidéo était tronquée sans prévenir. On cale sur la musique, à l'image près.
+   */
   const out = path.join(MEDIA_DIR, `${outName || uid('final')}.mp4`);
   await run(FFMPEG(), ['-y','-i',silent,'-i',audioPath,
+    '-map','0:v:0','-map','1:a:0',
     '-vf', vfilter.join(','),
-    '-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p',
-    '-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart', out], { onLog });
+    '-t', dureeAudio.toFixed(3),
+    '-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p','-r',String(FPS),
+    '-c:a','aac','-b:a','192k','-movflags','+faststart', out], { onLog });
 
   fs.rmSync(work, { recursive: true, force: true });
   const stat = fs.statSync(out);

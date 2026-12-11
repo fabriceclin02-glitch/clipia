@@ -67,4 +67,45 @@ t('activité : les secrets sont masqués et les étapes suivies', () => {
 });
 const { verifier } = await import(new URL('../server/noyau/licence.js', import.meta.url));
 t('un faux code de licence est rejeté', () => { assert.equal(verifier('CLIPX-AAAAA-BBBBB-CCCCC', 'a@b.fr').ok, false); assert.equal(verifier('n\'importe quoi'.repeat(12), 'a@b.fr').ok, false); });
+
+// 4. Synchronisation audio/vidéo des clips (calcul pur, sans ffmpeg)
+const tempo = await import(new URL('../server/sciences/tempo.js', import.meta.url));
+t('rythme : tempo précis au centième et phase du premier temps', () => {
+  const sr = tempo.SR, bpm = 117.4, phase = 0.37, duree = 60, per = 60 / bpm;
+  const s = new Float32Array(sr * duree);
+  for (let i = 0; i < s.length; i++) {
+    const x = i / sr - phase, dt = x - Math.floor(x / per) * per;
+    s[i] = (x >= 0 && dt < 0.03 ? Math.sin(2 * Math.PI * 1000 * i / sr) : 0) + 0.02 * (Math.random() - 0.5);
+  }
+  const { net, parSeconde } = tempo.enveloppeAttaques(s);
+  const r = tempo.estimerTempo(net, parSeconde);
+  assert.ok(r && Math.abs(r.bpm - bpm) < 0.15, 'tempo ' + r?.bpm);
+  assert.ok(Math.abs(r.phase - phase) < 0.02, 'phase ' + r?.phase);
+});
+t('rythme : coupes sur les débuts de mesure, durées en images sans dérive', () => {
+  const temps = tempo.grilleDesTemps({ bpm: 120, phase: 0.37, duree: 30 });
+  const b = tempo.bornesSurLeRythme({ duree: 30, n: 6, temps, bpm: 120 });
+  assert.equal(b[0], 0); assert.equal(b[b.length - 1], 30);
+  for (const x of b.slice(1, -1)) assert.ok(Math.abs(((x - 0.37) / 2) - Math.round((x - 0.37) / 2)) < 1e-6, 'coupe hors mesure ' + x);
+  const im = tempo.imagesParPlan([0, 7.83, 15.66, 23.49, 31.33], 30);
+  assert.equal(im.reduce((x, y) => x + y, 0), Math.round(31.33 * 30));
+});
+const m2c = await import(new URL('../server/pipelines/music-to-clip.js', import.meta.url));
+t('karaoké : la surbrillance inclut les pauses et reste calée sur la voix', () => {
+  const words = [{ word: 'un', start: 1.0, end: 1.2 }, { word: 'deux', start: 2.0, end: 2.3 }, { word: 'trois', start: 3.5, end: 3.9 }];
+  const ass = m2c.buildKaraoke(words, { w: 1920, h: 1080 });
+  const ks = [...ass.matchAll(/\\k(\d+)/g)].map(m => +m[1]);
+  assert.deepEqual(ks, [100, 150, 40]);              // 1,0→2,0 · 2,0→3,5 · 3,5→3,9
+  assert.ok(ass.includes('Dialogue: 0,0:00:01.00,0:00:04.05'));
+  assert.ok(!/:60\.00/.test(m2c.buildKaraoke([{ word: 'x', start: 59.996, end: 60.2 }], { w: 10, h: 10 })));
+});
+t('scénario : les scènes couvrent tout le morceau et coupent sur les mesures', () => {
+  const beats = tempo.grilleDesTemps({ bpm: 100, phase: 0.2, duree: 90 });
+  const sc = m2c.calerScenes(Array.from({ length: 9 }, (_, i) => ({ start: i * 10, prompt: 'p' + i })),
+    { duration: 90, beats, peaks: [], bpmPrecis: 100 });
+  assert.equal(sc[0].start, 0); assert.equal(sc[sc.length - 1].end, 90);
+  for (let i = 1; i < sc.length; i++) assert.equal(sc[i].start, sc[i - 1].end);
+  for (const s of sc.slice(1)) assert.ok(Math.abs(((s.start - 0.2) / 2.4) - Math.round((s.start - 0.2) / 2.4)) < 1e-3, 'coupe ' + s.start);
+});
+
 console.log(`\n${ok} vérifications réussies`);
