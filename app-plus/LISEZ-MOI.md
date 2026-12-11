@@ -30,11 +30,31 @@ Il enveloppe `afficher`, `basculeConv`, `demander`, `majReglages`, `moteursPrets
 **`js/plus-outils.js`** — Projets, Automatisation, agent Conseil avec son idée
 du jour, Coffre-fort, MEGA et l'enregistrement d'écran.
 
-## Ce qui manque, au 4 décembre 2026
+## Version web installable (10.2.0, 11 décembre 2026)
 
-- le moteur **Clipia FCML 1.1** dans la liste des cerveaux ;
-- le choix du modèle **par catégorie** de l'atelier et **par agent** : il n'y a
-  pour l'instant qu'un seul menu, global, dans la barre de dialogue.
+Le même dossier est publié par GitHub Pages et s'ouvre dans n'importe quel
+navigateur : **https://fabriceclin02-glitch.github.io/clipia/x10/** (lien court,
+il ouvre `app-plus/` avec la présentation).
 
-L'Automatisation et l'agent Conseil, eux, sont déjà là : inutile de les
-reconstruire.
+**`js/plus-web.js`** ajoute, sans rien retirer :
+
+- la **présentation** au premier passage dans un navigateur, avec le bouton
+  « Installer Clipia X10 » (vraie invite d'installation sur Android et
+  ordinateur Chrome/Edge, marche à suivre pour iPhone/Safari) ;
+- le moteur **Clipia FCML 1.1** dans la liste des cerveaux (passe par Ollama,
+  adresse réglable ; dans un navigateur elle doit être en https) ;
+- le choix du cerveau et du modèle **par catégorie** (conversation, code,
+  analyse, images, musique, vidéo, équipes d'agents) et **par agent**
+  (menu de gauche → 🧠 Cerveaux, bouton 🧠 sur chaque agent, Réglages).
+  Priorité : agent qui travaille, puis catégorie, puis Auto ;
+- la page **« Ce qui marche ici »** : ce qui fonctionne dans un navigateur et
+  ce qui demande l'APK (contacts, SMS, appels, ouverture d'applications,
+  installation directe, voix enregistrée dans les clips). L'enregistrement
+  d'écran marche sur ordinateur, pas dans un téléphone.
+
+Dans l'APK (`NATIF` présent), la présentation ne s'affiche pas ; le reste
+fonctionne pareil.
+
+Le doublon Automatisation/Conseil construit le 4 décembre au matin
+(`app/js/automatisation.js`) est retiré : la version gardée est celle de
+`js/plus-outils.js`.
