@@ -255,7 +255,7 @@ def autotest(dossier, demo_mode):
         res["surveillance"] = collecte.surveiller(15)
     chemin, est_pdf = rapport.exporter_pdf(res, dossier)
     multi = winutil.ps("$a = @{\n  x = 1\n}\nforeach($i in 1..2){\n  $a.x += $i\n}\n$a | ConvertTo-Json -Compress") if winutil.IS_WIN else {"x": 4}
-    sigs = sum(1 for k in ("demarrage", "services") for it in (res.get(k) or []) if it.get("signature"))
+    sigs = sum(1 for k in ("demarrage", "services") for it in (res.get(k) or []) if it.get("signature") == "Valid")
     with open(os.path.join(dossier, "resultats.json"), "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, indent=1, default=str)
     resume = {"version": VERSION, "duree_s": round(time.time() - t0), "admin": winutil.est_admin(), "pdf": est_pdf, "rapport": chemin,

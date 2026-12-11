@@ -51,6 +51,8 @@ def ps(script, donnees=None, timeout=600, brut=False, env_sup=None):
         env["SCW_IN"] = tmp
     if env_sup:
         env.update({k: str(v) for k, v in env_sup.items()})
+    # si PowerShell 7 est installe, son PSModulePath casse des modules de PowerShell 5.1 (signatures, Defender…)
+    env.pop("PSModulePath", None)
     exe = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), r"System32\WindowsPowerShell\v1.0\powershell.exe")
     # script dans un fichier .ps1 (UTF-8 avec BOM pour PowerShell 5.1) : l'entree standard casse les scripts sur plusieurs lignes
     fd, fps = tempfile.mkstemp(suffix=".ps1", prefix="scw_")
