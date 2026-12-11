@@ -1,0 +1,12 @@
+{
+  // Postes des agents Clipia dans GitHub Codespaces (voir postes/codespace/LISEZ-MOI.md)
+  "name": "Postes des agents Clipia",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "features": { "ghcr.io/devcontainers/features/github-cli:1": {} },
+  "forwardPorts": [8100],
+  "portsAttributes": { "8100": { "label": "Postes Clipia", "onAutoForward": "silent" } },
+  "postCreateCommand": "bash postes/codespace/installer.sh",
+  "postStartCommand": "bash postes/codespace/demarrer.sh",
+  "postAttachCommand": "cat postes/a-coller-dans-l-app.txt 2>/dev/null || true",
+  "customizations": { "vscode": { "settings": { "workbench.startupEditor": "none" } } }
+}
