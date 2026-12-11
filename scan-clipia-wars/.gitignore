@@ -1,0 +1,6 @@
+build/
+dist/
+autotest/
+captures/
+__pycache__/
+*.spec

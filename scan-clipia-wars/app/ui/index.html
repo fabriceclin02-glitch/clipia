@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scan Clipia Wars</title>
+<link rel="icon" href="icone.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="fond"><i></i><i></i><i></i></div>
+<aside class="barre">
+  <div class="marque"><canvas id="mini" aria-hidden="true"></canvas><div><b>SCAN CLIPIA</b><span>WARS</span></div></div>
+  <nav id="nav">
+    <a data-v="accueil" class="on">🏠 Accueil</a>
+    <a data-v="securite">🛡 Sécurité <em id="n-securite"></em></a>
+    <a data-v="nettoyage">🧹 Nettoyage <em id="n-nettoyage"></em></a>
+    <a data-v="disque">💽 Disque <em id="n-disque"></em></a>
+    <a data-v="cmd">⌨ Fenêtres CMD <em id="n-cmd"></em></a>
+    <a data-v="demarrage">🚀 Démarrage <em id="n-demarrage"></em></a>
+    <a data-v="taches">⏰ Tâches planifiées <em id="n-taches"></em></a>
+    <a data-v="services">⚙ Services <em id="n-services"></em></a>
+    <a data-v="processus">🧠 Processus et scripts <em id="n-processus"></em></a>
+    <a data-v="programmes">📦 Programmes <em id="n-programmes"></em></a>
+    <a data-v="journal">📜 Journal et rapport</a>
+  </nav>
+  <div class="pied"><span id="admin"></span><span id="ver"></span><button id="quitter" class="lien">Quitter</button></div>
+</aside>
+
+<main>
+  <div id="bandeau" class="bandeau" hidden></div>
+
+  <section id="v-accueil" class="vue on">
+    <div class="hero">
+      <div class="orbe"><canvas id="sphere" aria-label="Sphère 3D de Clipia"></canvas></div>
+      <div class="hero-t">
+        <span class="etiq"><b></b>Analyse, réparation et optimisation de Windows</span>
+        <h1>Scan <span class="deg">Clipia Wars</span></h1>
+        <p class="lead">Je regarde tout d'abord <b>sans rien toucher</b> : disque, fichiers inutiles, programmes au démarrage, tâches cachées, scripts et fenêtres de commande qui s'ouvrent toutes seules. Ensuite <b>c'est toi qui choisis</b> ce qu'on enlève.</p>
+        <div class="boutons">
+          <button class="btn p" id="bScan">🔍 Lancer le scan complet</button>
+          <button class="btn" data-aller="cmd">⌨ Surveiller les fenêtres CMD</button>
+        </div>
+        <div id="progres" class="progres" hidden><div class="barre-p"><i id="pBarre"></i></div><span id="pTexte"></span></div>
+      </div>
+    </div>
+    <div class="cartes" id="resume"></div>
+    <div class="honnete">
+      <b>🤝 En toute honnêteté</b>
+      <p>Scan Clipia Wars <b>n'est pas un antivirus à signatures</b> et ne prétend pas reconnaître les virus. Il repère des <b>éléments suspects</b> grâce à des indices qu'il t'explique (programme lancé depuis Temp, tâche cachée qui relance un script, programme sans éditeur…). Pour chercher les virus, il fait travailler <b>Microsoft Defender</b>, l'antivirus déjà dans Windows. Rien n'est supprimé sans que tu aies coché et confirmé, un <b>point de restauration Windows</b> est créé avant, et tout est noté dans le journal.</p>
+    </div>
+  </section>
+
+  <section id="v-securite" class="vue">
+    <h2>🛡 Sécurité</h2>
+    <p class="sous">Microsoft Defender cherche les virus. Scan Clipia Wars ajoute une liste d'éléments <b>suspects, à vérifier</b>, chacun avec sa raison.</p>
+    <div id="defender" class="carte"></div>
+    <h3>Éléments suspects, à vérifier</h3>
+    <p class="aide">Un indice n'est pas une preuve : un logiciel normal peut aussi avoir l'un de ces signes. En cas de doute, désactive plutôt que supprimer : c'est réversible.</p>
+    <div id="l-suspects" class="liste"></div>
+  </section>
+
+  <section id="v-nettoyage" class="vue">
+    <h2>🧹 Nettoyage</h2>
+    <p class="sous">Fichiers inutiles que Windows et les programmes laissent derrière eux. Tes documents, images et ton bureau ne sont jamais touchés ici.</p>
+    <div class="outils"><button class="btn petit" id="bSurs">✔ Cocher les nettoyages sans risque</button></div>
+    <div id="l-nettoyage" class="liste"></div>
+  </section>
+
+  <section id="v-disque" class="vue">
+    <h2>💽 Disque</h2>
+    <p class="sous">Où part la place. Les fichiers listés ici peuvent être envoyés à la corbeille (récupérables tant que tu ne la vides pas).</p>
+    <div id="disques" class="cartes"></div>
+    <h3>Gros fichiers créés ou modifiés ces 3 derniers jours</h3>
+    <p class="aide">Si ton disque se remplit tout seul, le coupable est souvent ici : un journal ou des captures qui grossissent sans arrêt.</p>
+    <div id="l-recents" class="liste"></div>
+    <h3>Plus gros dossiers</h3>
+    <div id="l-dossiers" class="barres"></div>
+    <h3>Fichiers de plus de 100 Mo</h3>
+    <div id="l-fichiers" class="liste"></div>
+    <h3>Gros journaux (.log)</h3>
+    <div id="l-journaux" class="liste"></div>
+  </section>
+
+  <section id="v-cmd" class="vue">
+    <h2>⌨ Fenêtres de commande qui s'ouvrent toutes seules</h2>
+    <p class="sous">Je note chaque programme qui démarre pendant la surveillance, et surtout <b>qui l'a lancé</b>. Laisse l'ordinateur tourner normalement pendant ce temps.</p>
+    <div class="outils">
+      <label>Durée <select id="dureeSurv"><option value="60">1 minute</option><option value="180" selected>3 minutes</option><option value="300">5 minutes</option><option value="600">10 minutes</option></select></label>
+      <button class="btn p" id="bSurv">▶ Lancer la surveillance</button>
+    </div>
+    <div id="r-cmd"></div>
+    <h3>Tâches planifiées qui relancent une console</h3>
+    <div id="l-cmd-taches" class="liste"></div>
+  </section>
+
+  <section id="v-demarrage" class="vue"><h2>🚀 Programmes au démarrage</h2><p class="sous">Ce qui se lance tout seul quand Windows démarre. Désactiver est réversible (Gestionnaire des tâches → Démarrage).</p><div id="l-demarrage" class="liste"></div></section>
+  <section id="v-taches" class="vue"><h2>⏰ Tâches planifiées (hors Microsoft)</h2><p class="sous">Programmes que Windows relance à heure fixe ou toutes les X minutes. Désactiver est réversible.</p><div id="l-taches" class="liste"></div></section>
+  <section id="v-services" class="vue"><h2>⚙ Services non Microsoft</h2><p class="sous">Programmes qui tournent en arrière-plan sans fenêtre. Ne désactive que ce que tu reconnais ou ce qui est signalé.</p><div id="l-services" class="liste"></div></section>
+  <section id="v-processus" class="vue"><h2>🧠 Processus et scripts en cours</h2><p class="sous">Ce qui tourne en ce moment, avec qui l'a lancé et la ligne de commande. Les agents autonomes et scripts (cmd, PowerShell, node, python…) sont en tête.</p>
+    <div class="outils"><label><input type="checkbox" id="fScripts" checked> Scripts et éléments signalés seulement</label><input id="fProc" placeholder="Rechercher…" class="champ"></div>
+    <div id="l-processus" class="liste"></div></section>
+  <section id="v-programmes" class="vue"><h2>📦 Programmes installés</h2><p class="sous">Du plus récent au plus ancien : un programme installé sans que tu le saches se repère souvent par sa date.</p>
+    <div class="outils"><input id="fProg" placeholder="Rechercher…" class="champ"></div><div id="l-programmes" class="liste"></div></section>
+
+  <section id="v-journal" class="vue">
+    <h2>📜 Journal et rapport</h2>
+    <div class="outils"><button class="btn p" id="bPdf">📄 Exporter le rapport d'audit en PDF</button><button class="btn" id="bJournal">↻ Actualiser le journal</button></div>
+    <p class="aide" id="pdfInfo">Le PDF est enregistré sur ton Bureau et s'ouvre tout seul.</p>
+    <pre id="journal" class="journal"></pre>
+  </section>
+
+  <div id="actionbar" class="actionbar" hidden><span id="nbCoches"></span><button class="btn lien" id="bDecocher">Tout décocher</button><button class="btn p" id="bAgir">⚡ Passer à l'action</button></div>
+</main>
+
+<div id="voile" class="voile" hidden><div class="modale" id="modale"></div></div>
+<script src="sphere.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
