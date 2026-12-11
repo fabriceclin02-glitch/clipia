@@ -41,6 +41,8 @@ jobs:
           if($r.disque_fichiers -lt 1000){ throw 'Le parcours du disque n a presque rien compte' }
           $j = Get-Content "$d/resultats.json" -Raw -Encoding UTF8 | ConvertFrom-Json
           'Services (8 premiers) :'; $j.services | Select-Object -First 8 | % { "  $($_.nom) | $($_.chemin) | sig=$($_.signature) | ed=$($_.editeur)" }
+          'Diagnostic signature :'; powershell.exe -NoProfile -Command "try { (Get-AuthenticodeSignature -LiteralPath C:\Windows\System32\alg.exe -ErrorAction Stop).Status } catch { 'ERREUR ' + `$_.Exception.Message }"
+          python -c "import sys,json;sys.path.insert(0,'app');import winutil;print(winutil.signatures([r'C:\Windows\System32\alg.exe',r'C:\Windows\System32\cmd.exe']));print('stderr:',winutil.DERNIERE_ERREUR)"
           'Demarrage :'; $j.demarrage | % { "  $($_.nom) | $($_.niveau) | $($_.raisons -join ' / ')" }
           'Suspects :'; $j.suspects | % { "  $($_.categorie) $($_.nom) | $($_.niveau) | $($_.raisons -join ' / ')" }
           if(-not $r.ps_multiligne){ throw 'Les scripts PowerShell sur plusieurs lignes ne marchent pas' }

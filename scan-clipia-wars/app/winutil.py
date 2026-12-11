@@ -192,8 +192,10 @@ $r = @{}
 foreach($f in $l){
   $o = @{statut='Absent'; signataire=''; editeur=''; description=''}
   if(Test-Path -LiteralPath $f -PathType Leaf){
-    $s = Get-AuthenticodeSignature -LiteralPath $f
-    if($s){ $o.statut = [string]$s.Status; if($s.SignerCertificate){ $o.signataire = $s.SignerCertificate.GetNameInfo('SimpleName',$false) } }
+    try {
+      $s = Get-AuthenticodeSignature -LiteralPath $f -ErrorAction Stop
+      $o.statut = [string]$s.Status; if($s.SignerCertificate){ $o.signataire = [string]$s.SignerCertificate.GetNameInfo('SimpleName',$false) }
+    } catch { $o.statut = 'Erreur'; $o.erreur = [string]$_.Exception.Message }
     $v = (Get-Item -LiteralPath $f).VersionInfo
     if($v){ $o.editeur = [string]$v.CompanyName; $o.description = [string]$v.FileDescription }
   }
