@@ -185,7 +185,7 @@ def args_windows(cmd):
 
 
 SCRIPT_SIGNATURES = r"""
-$l = @(Get-Content -Raw -Encoding UTF8 $env:SCW_IN | ConvertFrom-Json)
+$l = @(Get-Content -Raw -Encoding UTF8 $env:SCW_IN | ConvertFrom-Json | ForEach-Object { $_ })  # PS 5.1 : deplie le tableau
 $r = @{}
 foreach($f in $l){
   $o = @{statut='Absent'; signataire=''; editeur=''; description=''}
