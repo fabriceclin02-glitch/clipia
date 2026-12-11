@@ -52,7 +52,14 @@ def ps(script, donnees=None, timeout=600, brut=False, env_sup=None):
     if env_sup:
         env.update({k: str(v) for k, v in env_sup.items()})
     # si PowerShell 7 est installe, son PSModulePath casse des modules de PowerShell 5.1 (signatures, Defender…)
-    env.pop("PSModulePath", None)
+    # (sous Windows, Python met les noms de variables en MAJUSCULES : on retire toutes les variantes)
+    for k in [k for k in env if k.upper() == "PSMODULEPATH"]:
+        del env[k]
+    sr = os.environ.get("SystemRoot", r"C:\Windows")
+    env["PSModulePath"] = ";".join([
+        os.path.join(os.environ.get("USERPROFILE", ""), r"Documents\WindowsPowerShell\Modules"),
+        os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), r"WindowsPowerShell\Modules"),
+        os.path.join(sr, r"system32\WindowsPowerShell\v1.0\Modules")])
     exe = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), r"System32\WindowsPowerShell\v1.0\powershell.exe")
     # script dans un fichier .ps1 (UTF-8 avec BOM pour PowerShell 5.1) : l'entree standard casse les scripts sur plusieurs lignes
     fd, fps = tempfile.mkstemp(suffix=".ps1", prefix="scw_")
