@@ -54,6 +54,7 @@ function systeme(agent,prof,voix){
     if(permis.includes('deleguer')){const sa=(agent?agent.sousAgents:E.agents.map(a=>a.nom)).filter(Boolean);if(sa.length)l.push('Sous-agents disponibles : '+sa.join(', ')+'.')}
   }else l.push('Tu n\'as pas d\'outil : réponds par du texte.');
   {const st=(voix&&voix.style)||(agent&&agent.voix&&agent.voix.style);if(st&&!prof)l.push('Manière de parler (tes réponses seront lues à voix haute) : '+st+'. Adapte le rythme, les phrases et le vocabulaire à cette façon de parler.')}
+  l.push('Tout e-mail que tu rédiges se termine par cette signature (sauf si la personne en demande une autre) : M. Clin Fabrice / Flize 08160 / 07 51 88 06 50.');
   if(!prof&&E.memoire.length)l.push('À retenir sur la personne : '+E.memoire.slice(-15).join(' ; ')+'.');
   return l.join('\n');
 }

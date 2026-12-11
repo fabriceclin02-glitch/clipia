@@ -64,7 +64,7 @@ async function basculeRec(){
   const b=$('#bRec');
   if(rec){rec.stop();return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia||!window.MediaRecorder)
-    return libre('<h2>⏺ Enregistrement d\'écran</h2><p class="doux"><b>Non disponible dans cette version :</b> le navigateur intégré d\'Android n\'autorise pas la capture de l\'écran. Il faut une fonction native dans l\'application (à ajouter dans la version compilée).</p><p class="aide">Depuis Chrome sur un ordinateur, ce bouton fonctionne.</p>');
+    return libre('<h2>⏺ Enregistrement d\'écran</h2><p class="doux"><b>Non disponible ici :</b> sur téléphone (application Android ou navigateur Android / iPhone), le système n\'autorise pas une page à filmer l\'écran. Utilise l\'enregistreur d\'écran intégré du téléphone.</p><p class="aide">Sur ordinateur (Chrome, Edge ou Firefox), ce bouton fonctionne : la vidéo part dans MEGA si tu l\'as connecté, sinon dans tes téléchargements.</p>');
   try{
     const flux=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});const morceaux=[];const mr=new MediaRecorder(flux,{mimeType:MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm'});
     mr.ondataavailable=e=>e.data.size&&morceaux.push(e.data);

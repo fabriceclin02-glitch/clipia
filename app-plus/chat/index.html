@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070a17">
+<title>Clipia X10 · Chat</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{color-scheme:dark;--bg:#070a17;--side:#0b1022;--card:#121833;--card2:#1a2145;--ink:#eef1ff;--mute:#9aa3c7;--line:#232b52;--blue:#3b82f6;--vio:#8b5cf6;--green:#22c55e}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;overflow:hidden}
+button{font:inherit}
+.app{display:grid;grid-template-columns:330px minmax(0,1fr);height:100%}
+.side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100%}
+.sh{padding:14px 16px 10px;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-left:max(16px,env(safe-area-inset-left,0px))}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.brand span{background:linear-gradient(90deg,#60a5fa,#a78bfa,#4ade80);-webkit-background-clip:text;background-clip:text;color:transparent;flex:1}
+.retour{color:var(--ink);text-decoration:none;font-size:30px;line-height:1;padding:0 4px 0 0;font-weight:400}
+.gear{background:var(--card);border:0;color:var(--ink);width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:18px}
+.engine{margin-top:10px;font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.engine i{width:8px;height:8px;border-radius:50%;background:#64748b;display:inline-block}.engine i.ok{background:var(--green)}.engine i.ko{background:#ef4444}
+.wr{display:block;margin-top:10px;padding:9px 12px;border-radius:12px;background:linear-gradient(135deg,#1e3a8a,#5b21b6);color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+.search{margin-top:10px;width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:9px 12px;border-radius:12px}
+.list{flex:1;overflow:auto;padding:6px 8px}
+.it{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 8px;border-radius:12px;cursor:pointer}
+.it:hover{background:var(--card)}.it.on{background:var(--card2)}
+.it .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .lst{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.it .tm{font-size:11.5px;color:var(--mute);align-self:start;margin-top:4px}
+.it .acts{grid-column:2/4;display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}.it .acts button{border:0;font:inherit;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:9px;cursor:pointer;color:#fff;background:var(--card2)}.it .acts .ap{background:#7c3aed}.it .acts .po{background:linear-gradient(135deg,#1e3a8a,#5b21b6)}
+.it{grid-template-rows:auto auto}
+.add{margin:8px 16px calc(14px + env(safe-area-inset-bottom,0px));border:1px dashed #3b4683;background:none;color:#c7d2fe;font-weight:700;padding:11px;border-radius:12px;cursor:pointer}
+.main{display:flex;flex-direction:column;height:100%;background:radial-gradient(circle at 80% -10%,rgba(139,92,246,.18),transparent 45%),radial-gradient(circle at 0% 110%,rgba(59,130,246,.14),transparent 40%),var(--bg)}
+.ch{display:flex;align-items:center;gap:12px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);background:rgba(11,16,34,.9)}
+.ch .who{flex:1}.ch .who b{display:block;font-size:16px;line-height:1.2}.ch .who small{color:var(--green);font-size:12.5px;font-weight:600}
+.back{display:none;background:none;border:0;color:var(--ink);font-size:28px;cursor:pointer;padding:0 4px}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:var(--card2);color:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
+.ib svg{width:21px;height:21px}.ib.call{background:var(--green);color:#052e16}.ib.send{background:linear-gradient(135deg,var(--blue),var(--vio))}
+.ib.rec{background:var(--green);color:#052e16;animation:pulse 1.2s infinite}
+.msgs{flex:1;overflow:auto;padding:18px max(4vw,14px);display:flex;flex-direction:column;gap:8px}
+.b{max-width:min(80%,640px);padding:9px 13px 6px;border-radius:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.b.me{align-self:flex-end;background:linear-gradient(135deg,#4338ca,#6d28d9);border-bottom-right-radius:5px}
+.b.ag{align-self:flex-start;background:var(--card2);border-bottom-left-radius:5px}
+.b.er{align-self:flex-start;background:#3b1d0a;color:#fdba74}
+.b .t{display:block;font-size:11px;color:rgba(255,255,255,.55);text-align:right;margin-top:3px}
+.b img{max-width:100%;max-height:320px;border-radius:10px;display:block;margin-bottom:6px}
+.b .doc{display:inline-block;background:rgba(0,0,0,.25);padding:6px 10px;border-radius:9px;margin-bottom:6px;font-weight:600;font-size:13.5px}
+.b .spk{background:none;border:0;color:#93c5fd;cursor:pointer;font-size:12px;font-weight:700;margin-top:3px}
+.day{align-self:center;font-size:12px;color:var(--mute);background:var(--card);padding:4px 10px;border-radius:99px}
+.comp{display:flex;gap:8px;align-items:flex-end;padding:10px max(3vw,10px);padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:rgba(11,16,34,.92)}
+.comp textarea{flex:1;resize:none;max-height:140px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:11px 14px;border-radius:22px}
+.pend{display:flex;gap:6px;flex-wrap:wrap;padding:6px max(3vw,10px) 0}.pend span{background:var(--card2);border-radius:10px;padding:5px 9px;font-size:13px;cursor:pointer}
+.empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--mute);padding:20px}
+.orb{--c:#8b5cf6;position:relative;width:48px;height:48px;flex:none}
+.orb .core{position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0,var(--c) 28%,color-mix(in srgb,var(--c) 35%,#030412) 78%);box-shadow:0 0 18px color-mix(in srgb,var(--c) 70%,transparent),inset -5px -7px 14px rgba(0,0,0,.45);animation:breathe 3.2s ease-in-out infinite}
+.orb .eyes{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:15%;padding-bottom:6%}
+.orb .eyes i{width:9%;height:13%;background:#fff;border-radius:50%;box-shadow:0 0 6px #fff;animation:blink 5s infinite}
+.orb .ring{position:absolute;inset:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--c) 32%,transparent);animation:spin 7s linear infinite}
+.orb .ring.r2{inset:9%;animation-duration:4.6s;animation-direction:reverse;border-style:dashed}
+.orb .ring i{position:absolute;top:-4%;left:46%;width:10%;height:10%;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}.orb .ring.r2 i{width:7%;height:7%;background:#fff}.orb .ring.r3{inset:-6%;animation-duration:11s;border-color:transparent}.orb .ring.r3 i{width:6%;height:6%;top:auto;bottom:-3%;opacity:.8}
+.orb .on{position:absolute;right:4%;bottom:4%;width:22%;height:22%;border-radius:50%;background:var(--green);border:2px solid var(--side)}
+.orb.talk .core{animation:talk .45s ease-in-out infinite alternate}.orb.listen .ring{border-color:color-mix(in srgb,var(--green) 70%,transparent)}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes breathe{50%{transform:scale(1.06)}}@keyframes talk{from{transform:scale(.95)}to{transform:scale(1.13)}}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes pulse{50%{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.orb *,.ib.rec{animation:none!important}}
+.ov{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(3,4,12,.84)}
+.ov[hidden]{display:none}
+.callv{width:100%;max-width:480px;height:min(760px,100%);border-radius:26px;display:flex;flex-direction:column;align-items:center;padding:26px 20px 22px;background:radial-gradient(circle at 50% 22%,color-mix(in srgb,var(--c) 30%,#0b1022),#060816 70%);text-align:center}
+.callv .orb{width:200px;height:200px;margin:14px 0}.callv h2{font-size:23px}.callv .st{color:var(--mute);font-size:14px;margin-top:4px;min-height:20px}
+.said{flex:1;width:100%;overflow:auto;margin-top:12px;line-height:1.5;color:#dbe3ff;text-align:left;display:flex;flex-direction:column;gap:8px}
+.said div{background:rgba(255,255,255,.06);border-radius:12px;padding:8px 11px}.said .me{background:rgba(99,102,241,.3);align-self:flex-end}
+.cbt{display:flex;gap:18px;margin-top:14px}.cbt button{width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;color:#fff}.cbt svg{width:26px;height:26px}
+.mic{background:var(--vio)}.mic.on{background:var(--green);color:#052e16;animation:pulse 1.2s infinite}.hang{background:#dc2626}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;width:100%;max-width:520px;max-height:100%;overflow:auto}
+.modal h2{font-size:20px;margin-bottom:6px}.modal h3{font-size:15px;margin:16px 0 4px}
+.modal label{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-top:10px}
+.modal input,.modal textarea,.modal select{display:block;width:100%;margin-top:4px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-size:16px;padding:9px 11px;border-radius:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.seg button{border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:8px 12px;border-radius:99px;cursor:pointer;font-weight:600}.seg button.on{background:var(--vio);border-color:var(--vio)}
+.sw{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}.sw button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer}.sw button.on{border-color:#fff}
+.mf{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.btn{border:0;font-weight:700;padding:10px 15px;border-radius:11px;cursor:pointer;background:var(--card2);color:var(--ink)}.btn.p{background:linear-gradient(135deg,var(--blue),var(--vio));color:#fff}.btn.d{background:#3b1418;color:#fca5a5}
+.note{font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.5}.note code{background:var(--card2);padding:1px 5px;border-radius:5px;color:#c7d2fe;overflow-wrap:anywhere}
+.msg{font-size:13.5px;margin-top:8px;min-height:18px}
+@media(max-width:760px){.app{grid-template-columns:1fr}.app.chat .side{display:none}.app:not(.chat) .main{display:none}.back{display:block}.b{max-width:88%}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side">
+  <div class="sh">
+    <div class="brand"><a class="retour" id="retX10" href="../index.html" aria-label="Retour à Clipia X10">‹</a><div class="orb" style="--c:#8b5cf6;width:38px;height:38px"><div class="ring"><i></i></div><div class="core"></div></div><span>Clipia Chat</span><button class="gear" id="setB" title="Réglages" aria-label="Réglages">⚙</button></div>
+    <div class="engine" id="engTxt"><i></i>Moteur non configuré</div>
+    <a class="wr" id="wrB" href="https://claude.ai/artifact/DdWBXqABqyEA2W2sJgEY6h" target="_blank" rel="noopener">📊 Tableau de bord Web Rénov · résultats des agents ↗</a>
+    <input class="search" id="q" placeholder="Rechercher un agent" aria-label="Rechercher un agent">
+  </div>
+  <div class="list" id="list"></div>
+  <button class="add" id="addB">+ Ajouter un agent</button>
+</aside>
+<section class="main" id="main"><div class="empty"><div><div class="orb" style="--c:#3b82f6;width:110px;height:110px;margin:0 auto 14px"><div class="ring"><i></i></div><div class="ring r2"><i></i></div><div class="core"></div><div class="eyes"><i></i><i></i></div></div><b style="font-size:18px;color:var(--ink)">Choisis un agent pour discuter</b><p style="margin-top:6px">Messages, appels vocaux, photos et documents. Sans abonnement.</p></div></div></section>
+</div>
+<input type="file" id="file" multiple hidden accept="image/*,.txt,.md,.csv,.json,.html,.pdf">
+<div class="ov" id="callOv" hidden><div class="callv" id="callV"></div></div>
+<div class="ov" id="modOv" hidden><div class="modal" id="modBox"></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SIG="M. Clin Fabrice\nFlize 08160\n07 51 88 06 50";
+const IC={call:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m21 11-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>',mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>',send:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5l2.2 7L14 12l-8.8 1.5z"/></svg>',hang:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 15c5-5 13-5 18 0l-2 3-4-1.5V14a10 10 0 0 0-6 0v2.5L5 18z"/></svg>'};
+const COLORS=["#8b5cf6","#3b82f6","#22c55e","#06b6d4","#a855f7","#6366f1","#14b8a6","#f472b6"];
+const DEF_AGENTS=[
+ ["clipia","Clipia","Ton assistante IA générale (style Jarvis) : elle répond à tout, coordonne les autres agents et t'aide sur tous tes projets.","#8b5cf6"],
+ ["prospecteur","Agent 1 · Prospecteur internet","Trouve des entreprises dont le site est vieillissant ou pas adapté au téléphone, et note leurs coordonnées publiques.","#38bdf8"],
+ ["auditeur","Agent 2 · Auditeur technique","Analyse un site (design, mobile, vitesse, SEO, liens cassés, HTTPS), relève les défauts et donne les priorités.","#22d3ee"],
+ ["createur","Agent 3 · Créateur & architecte web","Imagine et rédige des refontes de sites modernes, sans inventer d'informations.","#a78bfa"],
+ ["verificateur","Agent 4 · Vérificateur qualité","Contrôle une maquette ou un texte : boutons, liens, mobile, fautes, cohérence.","#3b82f6"],
+ ["commercial","Agent 5 · Commercial & rédacteur","Écrit les e-mails et réponses aux prospects, courts, polis et exacts, avec ta signature.","#6366f1"],
+ ["reponses","Agent 6 · Spécialiste des réponses","Analyse les réponses des prospects (intéressé, devis, refus, STOP) et propose la réponse.","#22c55e"],
+ ["relance","Agent 7 · Relance","Prépare des relances polies, et s'arrête net en cas de refus ou de STOP.","#14b8a6"],
+ ["superviseur","Agent 8 · Gestionnaire","Fait le point sur l'activité, les chiffres et les priorités du jour.","#a855f7"],
+ ["concepteur","Agent 9 · Concepteur, cartes & flyers","Imagine sites, cartes de visite et flyers pour les entreprises prospectées.","#2dd4bf"]];
+const ENG={ollama:{nom:"Ollama (ton PC)",chat:u=>u.replace(/\/$/,"")+"/v1/chat/completions"},openrouter:{nom:"OpenRouter (gratuit)",chat:()=>"https://openrouter.ai/api/v1/chat/completions"},groq:{nom:"Groq (gratuit)",chat:()=>"https://api.groq.com/openai/v1/chat/completions"}};
+/* ---------- stockage (IndexedDB) ---------- */
+let idb=null;
+const openDB=()=>new Promise((res,rej)=>{const r=indexedDB.open("clipia-chat",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("agents",{keyPath:"id"});const m=d.createObjectStore("messages",{keyPath:"id"});m.createIndex("agent","agent")};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=(st,mode,fn)=>new Promise((res,rej)=>{const t=idb.transaction(st,mode);const s=t.objectStore(st);const out=fn(s);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error)});
+const all=(st)=>new Promise((res,rej)=>{const r=idb.transaction(st).objectStore(st).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const msgsOf=a=>new Promise((res,rej)=>{const r=idb.transaction("messages").objectStore("messages").index("agent").getAll(a);r.onsuccess=()=>res(r.result.sort((x,y)=>x.quand.localeCompare(y.quand)));r.onerror=()=>rej(r.error)});
+const put=(st,v)=>tx(st,"readwrite",s=>s.put(v));
+const del=(st,k)=>tx(st,"readwrite",s=>s.delete(k));
+let S={};try{S=JSON.parse(localStorage.getItem("cc-set")||"{}")}catch(_){}
+S=Object.assign({moteur:"ollama",ollamaUrl:"http://localhost:11434",ollamaModele:"",orCle:"",orModele:"",groqCle:"",groqModele:"llama-3.3-70b-versatile",contexte:"",voix:"",voixMoteur:"navigateur",qwenUrl:"http://localhost:8880",qwenVoix:"Serena"},S);
+const saveS=()=>{try{localStorage.setItem("cc-set",JSON.stringify(S))}catch(_){}};
+/* ---------- état ---------- */
+let agents=[],cur=null,msgs=[],q="",pending=[],busy=false,last={};
+const orb=(c,sz,eyes=true,on=false)=>`<div class="orb" style="--c:${esc(c)};width:${sz}px;height:${sz}px"><div class="ring"><i></i></div><div class="ring r2"><i></i></div><div class="ring r3"><i></i></div><div class="core"></div>${eyes?'<div class="eyes"><i></i><i></i></div>':""}${on?'<div class="on"></div>':""}</div>`;
+const hhmm=i=>new Date(i).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+const modelOf=()=>S.moteur==="ollama"?S.ollamaModele:S.moteur==="openrouter"?S.orModele:S.groqModele;
+function engLabel(st){const e=$("#engTxt");const ok=modelOf()&&(S.moteur==="ollama"||(S.moteur==="openrouter"?S.orCle:S.groqCle));e.innerHTML=`<i class="${st||(ok?"":"ko")}"></i>${ok?esc(ENG[S.moteur].nom+" · "+modelOf()):"Moteur à configurer : touche ⚙"}`}
+async function loadAgents(){agents=await all("agents");if(!agents.length){for(const [id,nom,role,c] of DEF_AGENTS)await put("agents",{id,nom,role,couleur:c,consignes:"",ordre:DEF_AGENTS.findIndex(x=>x[0]===id)});agents=await all("agents")}
+ for(const a of agents){const m=await msgsOf(a.id);last[a.id]=m[m.length-1]||null}renderList()}
+function renderList(){
+ const L=agents.filter(a=>!q||(a.nom+" "+a.role).toLowerCase().includes(q)).sort((a,b)=>(a.ordre??99)-(b.ordre??99));
+ $("#list").innerHTML=L.map(a=>{const l=last[a.id];return `<div class="it ${cur&&cur.id===a.id?"on":""}" data-a="${esc(a.id)}">${orb(a.couleur,48,true,true)}<div><div class="nm">${esc(a.nom)}</div><div class="lst">${esc(l?(l.texte||"Pièce jointe"):a.role)}</div></div><div class="tm">${l?esc(hhmm(l.quand)):""}</div><div class="acts"><button class="ap" data-call="${esc(a.id)}">📞 Appeler</button><button class="po" data-poste="${esc(a.id)}" title="Voir son poste en direct">🖥 Poste</button><button data-opt="${esc(a.id)}">⚙ Options</button></div></div>`}).join("")||'<div class="note" style="padding:14px">Aucun agent.</div>';
+}
+$("#list").onclick=async e=>{
+ const c=e.target.closest("[data-call]"),po=e.target.closest("[data-poste]"),op=e.target.closest("[data-opt]");
+ if(c){e.stopPropagation();await openChat(c.dataset.call);openCall();return}
+ if(po){e.stopPropagation();voirPoste(agents.find(x=>x.id===po.dataset.poste));return}
+ if(op){e.stopPropagation();agentForm(agents.find(x=>x.id===op.dataset.opt));return}
+ const it=e.target.closest("[data-a]");if(it)openChat(it.dataset.a)};
+$("#q").oninput=e=>{q=e.target.value.toLowerCase();renderList()};
+async function openChat(id){
+ const a=agents.find(x=>x.id===id);if(!a)return;cur=a;pending=[];try{history.replaceState(null,"","#"+id)}catch(_){}
+ $("#app").classList.add("chat");renderList();
+ $("#main").innerHTML=`<header class="ch"><button class="back" id="back" aria-label="Retour">‹</button>${orb(a.couleur,44)}<div class="who"><b>${esc(a.nom)}</b><small>En ligne</small></div><button class="ib" id="posteB" title="Voir son poste en direct">🖥</button><button class="ib" id="editB" title="Options de l'agent">✎</button><button class="ib call" id="callB" title="Appeler">${IC.call}</button></header><div class="msgs" id="msgs"></div><div class="pend" id="pend"></div>
+ <form class="comp" id="comp"><button type="button" class="ib" id="clipB" title="Joindre une photo ou un document">${IC.clip}</button><textarea id="txt" rows="1" placeholder="Écris un message"></textarea><button type="button" class="ib" id="micB" title="Dicter">${IC.mic}</button><button type="submit" class="ib send" title="Envoyer">${IC.send}</button></form>`;
+ $("#back").onclick=()=>{$("#app").classList.remove("chat");cur=null;try{history.replaceState(null,"","#")}catch(_){}};
+ $("#callB").onclick=openCall;$("#editB").onclick=()=>agentForm(a);$("#posteB").onclick=()=>voirPoste(a);
+ $("#clipB").onclick=()=>$("#file").click();$("#micB").onclick=()=>dictate();
+ const ta=$("#txt");ta.oninput=()=>{ta.style.height="auto";ta.style.height=Math.min(140,ta.scrollHeight)+"px"};
+ ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!matchMedia("(pointer:coarse)").matches){e.preventDefault();$("#comp").requestSubmit()}};
+ $("#comp").onsubmit=e=>{e.preventDefault();const t=ta.value.trim();if(!t&&!pending.length)return;ta.value="";ta.style.height="auto";send(t)};
+ msgs=await msgsOf(id);draw();
+}
+function draw(stream){
+ const box=$("#msgs");if(!box)return;let ld="";
+ box.innerHTML=(msgs.length?"":`<div class="day">Début de la discussion avec ${esc(cur.nom)}</div>`)+msgs.map(m=>{const d=new Date(m.quand).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});const sep=d!==ld?`<div class="day">${esc(d)}</div>`:"";ld=d;
+  const att=(m.pieces||[]).map(p=>p.img&&/^data:image\//.test(p.img)?`<img src="${p.img}" alt="${esc(p.nom)}">`:`<span class="doc">📄 ${esc(p.nom)}</span>`).join("");
+  return sep+`<div class="b ${m.de==="moi"?"me":m.de==="erreur"?"er":"ag"}">${att}${esc(m.texte)}${m.de==="agent"?`<br><button class="spk" data-say="${esc(m.id)}">▶ Écouter</button>`:""}<span class="t">${esc(hhmm(m.quand))}</span></div>`}).join("")+(stream!==undefined?`<div class="b ag">${esc(stream||"…")}</div>`:"");
+ box.scrollTop=box.scrollHeight;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b){const m=msgs.find(x=>x.id===b.dataset.say);if(m)speak(m.texte,cur)}});
+/* ---------- pièces jointes ---------- */
+function shrink(f){return new Promise(res=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);res(c.toDataURL("image/jpeg",.82))};im.onerror=()=>res(null);im.src=URL.createObjectURL(f)})}
+$("#file").onchange=async e=>{const fs=[...e.target.files];e.target.value="";for(const f of fs){const p={nom:f.name,type:f.type};if(f.type.startsWith("image/"))p.img=await shrink(f);else if(/text|json|csv|markdown|html/.test(f.type)||/\.(txt|md|csv|json|html)$/i.test(f.name))p.texte=(await f.text()).slice(0,12000);else p.note="non lisible par le modèle";pending.push(p)}drawPend()};
+function drawPend(){const p=$("#pend");if(p)p.innerHTML=pending.map((x,i)=>`<span data-rm="${i}" title="Retirer">${esc(x.nom)} ✕</span>`).join("")}
+document.addEventListener("click",e=>{const r=e.target.closest("[data-rm]");if(r){pending.splice(+r.dataset.rm,1);drawPend()}});
+/* ---------- moteur IA (sans Claude) ---------- */
+function sysPrompt(a){return `Tu es « ${a.nom} », un agent IA de l'équipe de Clin Fabrice (Clipia et l'agence Web Rénov, à Flize dans les Ardennes), dans la messagerie Clipia Chat. Ton rôle : ${a.role}. ${a.consignes||""}
+Réponds toujours en français, tutoie Fabrice, de façon naturelle et courte comme dans une messagerie, sans markdown ni listes à puces sauf si on te le demande.
+Ne dis que ce que tu sais vraiment et n'invente jamais de chiffres. Tu ne peux pas agir hors de cette discussion (pas d'envoi d'e-mail) : si on te confie une mission, dis comment tu t'y prendrais. Signature des e-mails que tu rédiges : M. Clin Fabrice / Flize 08160 / 07 51 88 06 50.${S.contexte?"\nInformations à connaître :\n"+S.contexte:""}`}
+function toApi(list){
+ return list.filter(m=>m.de!=="erreur").slice(-16).map(m=>{const docs=(m.pieces||[]).filter(p=>!p.img).map(p=>p.texte?`\n[Document « ${p.nom} »]\n${p.texte}`:`\n[Fichier « ${p.nom} » joint, ${p.note||""}]`).join("");const imgs=(m.pieces||[]).filter(p=>p.img);
+  const text=(m.texte||"")+docs;if(m.de==="moi"&&imgs.length)return {role:"user",content:[{type:"text",text:text||"Regarde cette image."},...imgs.map(p=>({type:"image_url",image_url:{url:p.img}}))]};return {role:m.de==="moi"?"user":"assistant",content:text||"…"}})}
+async function complete(a,list,onText){
+ const model=modelOf();if(!model)throw new Error("Choisis d'abord un moteur et un modèle dans les réglages (⚙).");
+ const url=ENG[S.moteur].chat(S.ollamaUrl);const h={"Content-Type":"application/json"};
+ if(S.moteur==="openrouter"){if(!S.orCle)throw new Error("Ajoute ta clé OpenRouter dans les réglages.");h.Authorization="Bearer "+S.orCle;h["HTTP-Referer"]=/^https?:/.test(location.origin)?location.origin:"https://fabriceclin02-glitch.github.io/clipia/";h["X-Title"]="Clipia Chat"}
+ if(S.moteur==="groq"){if(!S.groqCle)throw new Error("Ajoute ta clé Groq dans les réglages.");h.Authorization="Bearer "+S.groqCle}
+ let r;try{r=await fetch(url,{method:"POST",headers:h,body:JSON.stringify({model,stream:true,messages:[{role:"system",content:sysPrompt(a)},...toApi(list)]})})}
+ catch(_){throw new Error(S.moteur==="ollama"?"Impossible de joindre Ollama à "+S.ollamaUrl+". Vérifie que ton PC est allumé, qu'Ollama tourne et qu'il accepte cette appli (voir le guide dans les réglages).":"Pas de connexion au moteur. Vérifie ta connexion internet.")}
+ if(!r.ok){let t="";try{t=(await r.json()).error?.message||""}catch(_){}throw new Error((r.status===401?"Clé refusée. ":r.status===429?"Limite gratuite atteinte pour l'instant, réessaie plus tard ou change de modèle. ":"Erreur "+r.status+". ")+t)}
+ const rd=r.body.getReader(),dec=new TextDecoder();let buf="",out="";
+ for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf("\n"))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith("data:"))continue;const d=line.slice(5).trim();if(d==="[DONE]")continue;try{const j=JSON.parse(d);const t=j.choices?.[0]?.delta?.content;if(t){out+=t;onText&&onText(out)}}catch(_){}}}
+ return out.trim()||"(réponse vide)";
+}
+const nid=()=>"m"+Date.now()+Math.random().toString(36).slice(2,6);
+async function send(t){
+ const a=cur;if(!a||busy)return"";const m={id:nid(),agent:a.id,de:"moi",texte:t,quand:new Date().toISOString(),pieces:pending};pending=[];drawPend();
+ await put("messages",m);msgs.push(m);last[a.id]=m;renderList();busy=true;draw("");
+ let rep,de="agent";try{rep=await complete(a,msgs,x=>{if(cur===a)draw(x)})}catch(e){rep=e.message;de="erreur"}
+ busy=false;const r={id:nid(),agent:a.id,de,texte:rep,quand:new Date().toISOString()};await put("messages",r);if(cur===a){msgs.push(r);draw()}last[a.id]=r;renderList();return de==="agent"?rep:"";
+}
+/* ---------- voix (intégrée au navigateur, gratuite) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,recMode="",heard="",listening=false,actx=null,callA=null,voices=[];
+const loadVoices=()=>{voices=speechSynthesis?.getVoices?.().filter(v=>/^fr/i.test(v.lang))||[]};
+if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+const QWEN_VOIX=["Serena","Vivian","Ryan","Aiden","Eric","Dylan","Uncle_Fu","Ono_Anna","Sohee"];
+/* Qwen3-TTS en ligne (sans PC) : démo officielle gratuite de Qwen sur Hugging Face */
+const QWEN_LIGNE="https://qwen-qwen3-tts-demo.hf.space",QWEN_VOIX_LIGNE=["Cherry / 芊悦","Serena / 苏瑶","Ethan / 晨煦","Chelsie / 千雪","Momo / 茉兔","Vivian / 十三","Moon / 月白","Maia / 四月","Kai / 凯","Bella / 萌宝","Jennifer / 詹妮弗"];
+async function qwenLigne(t,v){
+ const r=await fetch(QWEN_LIGNE+"/gradio_api/call/tts_interface",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:[t.slice(0,600),v||QWEN_VOIX_LIGNE[0],"French / 法语"]})});
+ if(!r.ok)throw 0;const id=(await r.json()).event_id;const ev=await (await fetch(QWEN_LIGNE+"/gradio_api/call/tts_interface/"+id)).text();
+ const m=/event:\s*complete\s*\ndata:\s*(.+)/.exec(ev);if(!m)throw 0;const d=JSON.parse(m[1]);const f=Array.isArray(d)?d[0]:d;
+ const u=f&&(f.url||(f.path&&QWEN_LIGNE+"/gradio_api/file="+f.path));if(!u)throw 0;const a=await fetch(u);if(!a.ok)throw 0;return a.blob()}
+let curAudio=null;
+function stopVoice(){try{window.ClipiaNative&&ClipiaNative.stopSpeak()}catch(_){}try{speechSynthesis.cancel()}catch(_){}try{curAudio&&curAudio.pause()}catch(_){}}
+async function speak(t,ag){
+ const who=ag||callA||cur;
+ if(S.voixMoteur==="qwen"||S.voixMoteur==="qwen-ligne"){
+  try{let bl;if(S.voixMoteur==="qwen-ligne")bl=await qwenLigne(t.replace(/[*#_`]/g,""),(who&&who.voixQwenLigne)||S.qwenVoixLigne);
+   else{const r=await fetch(S.qwenUrl.replace(/\/$/,"")+"/v1/audio/speech",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({input:t.replace(/[*#_`]/g,""),voice:(who&&who.voixQwen)||S.qwenVoix,language:"French"})});
+   if(!r.ok)throw 0;bl=await r.blob()}const u=URL.createObjectURL(bl);stopVoice();curAudio=new Audio(u);
+   await new Promise(res=>{curAudio.onended=curAudio.onerror=()=>{URL.revokeObjectURL(u);res()};curAudio.play().catch(()=>res())});return}
+  catch(_){const e=$("#engTxt");if(e&&!speak.warned){speak.warned=1;e.insertAdjacentHTML("beforeend"," · voix Qwen injoignable, voix du téléphone utilisée")}}
+ }
+ return speakBrowser(t);
+}
+function speakBrowser(t){if(window.ClipiaNative){return new Promise(res=>{window.__ttsDone=()=>{window.__ttsDone=null;res()};try{ClipiaNative.speak(t.replace(/[*#_`]/g,""))}catch(_){res()}})}return new Promise(res=>{if(!window.speechSynthesis){res();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[*#_`]/g,""));u.lang="fr-FR";const v=voices.find(x=>x.name===S.voix)||voices[0];if(v)u.voice=v;u.rate=1.02;u.onend=u.onerror=()=>res();speechSynthesis.speak(u)})}
+function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();const t=actx.currentTime+.01,o=actx.createOscillator(),f=actx.createBiquadFilter(),g=actx.createGain();o.type="sine";o.frequency.setValueAtTime(330,t);o.frequency.exponentialRampToValueAtTime(300,t+.15);f.type="lowpass";f.frequency.value=900;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(f).connect(g).connect(actx.destination);o.start(t);o.stop(t+.19)}catch(_){}}
+function ring(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();[0,.5].forEach(d=>{const t=actx.currentTime+d,o=actx.createOscillator(),g=actx.createGain();o.frequency.value=440;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.04);g.gain.linearRampToValueAtTime(0,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.36)})}catch(_){}}
+function startRec(mode){
+ if(window.ClipiaNative){recMode=mode;listening=true;ui();window.__sttResult=h=>{window.__sttResult=null;listening=false;ui();h=String(h||"").trim();if(mode==="chat"){const t=$("#txt");if(t&&h)t.value=(t.value?t.value+" ":"")+h}else if(callA){if(h)callTurn(h);else cst("Je n'ai rien entendu : touche le micro.")}};try{ClipiaNative.listen()}catch(_){listening=false;ui()}return true}
+ if(!SR){alertBox("La reconnaissance vocale n'existe pas dans ce navigateur. Utilise Chrome (Android, Windows, Mac) ou Safari récent.");return false}
+ try{rec&&rec.abort()}catch(_){}
+ rec=new SR();rec.lang="fr-FR";rec.interimResults=true;rec.continuous=false;recMode=mode;heard="";
+ rec.onresult=e=>{let fin="",tmp="";for(const r of e.results){if(r.isFinal)fin+=r[0].transcript;else tmp+=r[0].transcript}heard=fin||heard;if(mode==="chat"){const t=$("#txt");if(t)t.placeholder=(fin||tmp)||"Écris un message"}else cst("« "+(fin||tmp)+" »")};
+ rec.onstart=()=>{listening=true;ui()};
+ rec.onerror=e=>{if(e.error==="not-allowed")alertBox("Micro refusé : autorise le micro pour cette appli dans ton navigateur.")};
+ rec.onend=()=>{listening=false;ui();const h=heard.trim();heard="";if(mode==="chat"){const t=$("#txt");if(t&&h){t.value=(t.value?t.value+" ":"")+h;t.placeholder="Écris un message"}}else if(callA){if(h)callTurn(h);else cst("Je n'ai rien entendu : touche le micro.")}};
+ try{rec.start();return true}catch(_){return false}
+}
+function ui(){const mb=$("#micB");if(mb)mb.classList.toggle("rec",listening&&recMode==="chat");const cm=$("#cMic");if(cm)cm.classList.toggle("on",listening&&recMode==="call");corb(listening&&recMode==="call"?"listen":"")}
+function dictate(){if(listening&&rec){rec.stop();return}startRec("chat")}
+const cst=t=>{const e=$("#cst");if(e)e.textContent=t};
+const corb=k=>{const o=document.querySelector("#callV .orb");if(o){o.classList.toggle("talk",k==="talk");o.classList.toggle("listen",k==="listen")}};
+const csay=(w,t)=>{const s=$("#said");if(!s)return;const d=document.createElement("div");d.className=w;d.textContent=t;s.appendChild(d);s.scrollTop=s.scrollHeight};
+async function sayCall(t){corb("talk");await speak(t,callA);corb("")}
+function openCall(){
+ const a=cur;callA=a;const v=$("#callV");v.style.setProperty("--c",a.couleur);
+ v.innerHTML=`<div class="st">Clipia Chat · appel vocal</div>${orb(a.couleur,200)}<h2>${esc(a.nom)}</h2><div class="st" id="cst">Appel en cours…</div><div class="said" id="said"></div><div class="cbt"><button class="mic" id="cMic" title="Parler">${IC.mic}</button><button class="hang" id="cHang" title="Raccrocher">${IC.hang}</button></div>`;
+ $("#callOv").hidden=false;ring();
+ $("#cMic").onclick=()=>{if(listening&&rec)rec.stop();else startRec("call")};$("#cHang").onclick=hang;
+ setTimeout(async()=>{if(callA!==a)return;const hi=`Allô Fabrice, c'est ${a.nom.split("·").pop().trim()}. Je t'écoute.`;csay("ag",hi);cst("Parle…");await sayCall(hi);if(callA!==a)return;beep();cst("Je t'écoute…");startRec("call")},1100);
+}
+async function callTurn(t){const a=callA;beep();csay("me",t);cst("Réfléchit…");const rep=await send(t);if(callA!==a)return;if(!rep){cst("Le moteur n'a pas répondu : regarde le message dans la discussion.");return}csay("ag",rep);cst("Parle…");await sayCall(rep);if(callA!==a)return;beep();cst("Je t'écoute…");startRec("call")}
+function hang(){callA=null;stopVoice();try{rec&&rec.abort()}catch(_){}$("#callOv").hidden=true}
+/* ---------- fenêtres ---------- */
+const MO=$("#modOv"),MB=$("#modBox");MO.onclick=e=>{if(e.target===MO)MO.hidden=true};
+function alertBox(t){MB.innerHTML=`<p style="line-height:1.5">${esc(t)}</p><div class="mf"><button class="btn p" id="okB">OK</button></div>`;MO.hidden=false;$("#okB").onclick=()=>MO.hidden=true}
+function agentForm(a){
+ const isNew=!a;a=a||{id:"",nom:"",role:"",consignes:"",couleur:COLORS[agents.length%COLORS.length]};let col=a.couleur;
+ MB.innerHTML=`<h2>${isNew?"Nouvel agent":"Modifier l'agent"}</h2><label for="fNom">Nom</label><input id="fNom" value="${esc(a.nom)}"><label for="fRole">Son rôle</label><textarea id="fRole" rows="3">${esc(a.role)}</textarea><label for="fCons">Consignes (facultatif)</label><textarea id="fCons" rows="3">${esc(a.consignes||"")}</textarea><label for="fPo">Adresse de son poste en direct (facultatif : lien « …/view?t=… » de ton serveur)</label><input id="fPo" value="${esc(a.poste||"")}" placeholder="https://xxx.trycloudflare.com/prospecteur/view?t=…"><label for="fVl">Voix Qwen en ligne de cet agent</label><select id="fVl"><option value="">Voix par défaut</option>${QWEN_VOIX_LIGNE.map(v=>`<option ${v===a.voixQwenLigne?"selected":""}>${v}</option>`).join("")}</select><label for="fVq">Voix Qwen (mon PC) de cet agent</label><select id="fVq"><option value="">Voix par défaut</option>${QWEN_VOIX.map(v=>`<option ${v===a.voixQwen?"selected":""}>${v}</option>`).join("")}</select><label>Couleur</label><div class="sw" id="fCol">${COLORS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" class="${c===col?"on":""}" aria-label="Couleur"></button>`).join("")}</div>
+ <div class="mf">${isNew?"":'<button class="btn d" id="fDel">Supprimer</button>'}<button class="btn" id="fNo">Annuler</button><button class="btn p" id="fOk">${isNew?"Créer":"Enregistrer"}</button></div>`;
+ MO.hidden=false;
+ $("#fCol").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;col=b.dataset.c;[...$("#fCol").children].forEach(x=>x.classList.toggle("on",x===b))};
+ $("#fNo").onclick=()=>MO.hidden=true;
+ $("#fOk").onclick=async()=>{const nom=$("#fNom").value.trim();if(!nom){$("#fNom").focus();return}const v=Object.assign({},a,{nom:nom.slice(0,60),role:$("#fRole").value.trim(),consignes:$("#fCons").value.trim(),couleur:col,voixQwen:$("#fVq").value,voixQwenLigne:$("#fVl").value,poste:$("#fPo").value.trim()});if(isNew){v.id="ag"+Date.now().toString(36);v.ordre=100}await put("agents",v);MO.hidden=true;await loadAgents();openChat(v.id)};
+ if(!isNew)$("#fDel").onclick=()=>{MB.innerHTML=`<h2>Supprimer « ${esc(a.nom)} » ?</h2><p class="note">L'agent et toute sa discussion seront effacés de cet appareil.</p><div class="mf"><button class="btn" id="dNo">Annuler</button><button class="btn d" id="dOk">Supprimer</button></div>`;$("#dNo").onclick=()=>MO.hidden=true;$("#dOk").onclick=async()=>{for(const m of await msgsOf(a.id))await del("messages",m.id);await del("agents",a.id);MO.hidden=true;cur=null;$("#app").classList.remove("chat");await loadAgents();$("#main").innerHTML='<div class="empty">Agent supprimé.</div>'}};
+}
+$("#addB").onclick=()=>agentForm(null);
+const RANG=["clipia","codeur","illustrateur","compositeur","realisateur","chef","psychologue","coach","conteur","professeur","conseil"];
+function urlPosteDe(a){
+ if(a.poste)return a.poste;
+ let c={};try{c=JSON.parse(localStorage.getItem("clipia.postes")||"{}")}catch(_){}
+ const t=(c.jetons||{})[a.id];if(!c.base||!t)return "";
+ const port=8101+Math.max(0,RANG.indexOf(a.id));
+ const b=c.base.includes("{")?c.base.replace("{agent}",a.id).replace("{port}",port):c.base.replace(/\/$/,"")+":"+port;
+ return b+"/view?t="+encodeURIComponent(t)}
+function voirPoste(a){
+ if(!a)return;const u=urlPosteDe(a);
+ if(!u){MB.innerHTML=`<h2>🖥 Poste de ${esc(a.nom)}</h2><p class="note">Ce petit ordinateur montre en direct ce que fait l'agent. Indique l'adresse de son poste dans ses options (lien « …/view?t=… » donné par ton serveur « postes », commande <code>sudo postes infos</code>).</p><div class="mf"><button class="btn" id="pvN">Fermer</button><button class="btn p" id="pvO">Ouvrir ses options</button></div>`;MO.hidden=false;$("#pvN").onclick=()=>MO.hidden=true;$("#pvO").onclick=()=>agentForm(a);return}
+ const v=$("#callV");v.style.setProperty("--c",a.couleur);
+ v.innerHTML=`<div style="display:flex;width:100%;align-items:center;gap:10px;margin-bottom:8px"><b style="flex:1;text-align:left">🖥 Poste de ${esc(a.nom)}</b><button class="btn" id="pvX">Fermer</button></div><iframe src="${esc(u)}" style="flex:1;width:100%;border:0;border-radius:14px;background:#000"></iframe>`;
+ $("#callOv").hidden=false;$("#pvX").onclick=()=>{$("#callOv").hidden=true;v.innerHTML=""}}
+$("#wrB").onclick=e=>{if(window.ClipiaNative&&ClipiaNative.openUrl){e.preventDefault();ClipiaNative.openUrl(e.currentTarget.href)}};
+function settings(){
+ MB.innerHTML=`<h2>Réglages</h2><p class="note">Clipia Chat ne passe jamais par Claude : il parle directement au moteur que tu choisis ici. Tes clés restent sur cet appareil.</p>
+ <h3>Moteur des agents</h3><div class="seg" id="sEng">${Object.keys(ENG).map(k=>`<button data-e="${k}" class="${S.moteur===k?"on":""}">${ENG[k].nom}</button>`).join("")}</div><div id="sBox"></div>
+ <h3>Voix</h3><div class="seg" id="sVm"><button data-v="navigateur" class="${S.voixMoteur!=="qwen"&&S.voixMoteur!=="qwen-ligne"?"on":""}">${window.ClipiaNative?"Voix d'Android":"Voix du navigateur"}</button><button data-v="qwen-ligne" class="${S.voixMoteur==="qwen-ligne"?"on":""}">Qwen3-TTS en ligne (gratuit)</button><button data-v="qwen" class="${S.voixMoteur==="qwen"?"on":""}">Qwen3-TTS (mon PC)</button></div>
+ <div id="vQL"><label for="qlVoix">Voix Qwen en ligne (par défaut)</label><select id="qlVoix">${QWEN_VOIX_LIGNE.map(v=>`<option ${v===S.qwenVoixLigne?"selected":""}>${v}</option>`).join("")}</select><p class="note">Sans PC : démo gratuite de Qwen sur Hugging Face. Si elle est saturée, la voix d'Android prend le relais.</p><div class="seg"><button id="qlTest" type="button">Écouter un essai</button></div></div>
+ <div id="vNav"><label for="sVoix">Voix du navigateur</label><select id="sVoix">${voices.length?voices.map(v=>`<option ${v.name===S.voix?"selected":""}>${esc(v.name)}</option>`).join(""):"<option value=''>Voix française du système</option>"}</select></div>
+ <div id="vQwen"><label for="qUrl">Adresse du serveur de voix Qwen</label><input id="qUrl" value="${esc(S.qwenUrl)}"><label for="qVoix">Voix de Clipia (par défaut)</label><select id="qVoix">${QWEN_VOIX.map(v=>`<option ${v===S.qwenVoix?"selected":""}>${v}</option>`).join("")}</select><p class="note">Lance <code>Lancer-voix-Qwen.bat</code> sur ton PC. Sur le PC : <code>http://localhost:8880</code> ; sur le téléphone : l'adresse https du tunnel affichée par le lanceur. Si le serveur ne répond pas, la voix d'Android (ou du navigateur) prend le relais.</p><div class="seg"><button id="qTest" type="button">Écouter un essai</button></div></div>
+ <h3>Ce que les agents doivent savoir</h3><textarea id="sCtx" rows="4" placeholder="Ex. : l'état de tes prospects, tes prix, tes projets…">${esc(S.contexte)}</textarea>
+ <h3>Sauvegarde</h3><p class="note">Pour retrouver tes agents et discussions sur un autre appareil : exporte ici, puis importe là-bas.</p><div class="seg"><button id="sExp">Exporter</button><button id="sImp">Importer</button></div><input type="file" id="impF" accept=".json" hidden>
+ <div class="msg" id="sMsg"></div><div class="mf"><button class="btn" id="sTest">Tester le moteur</button><button class="btn p" id="sOk">Enregistrer</button></div>`;
+ MO.hidden=false;let eng=S.moteur;
+ const box=()=>{const b=$("#sBox");
+  if(eng==="ollama")b.innerHTML=`<label for="oUrl">Adresse d'Ollama</label><input id="oUrl" value="${esc(S.ollamaUrl)}"><label for="oMod">Modèle</label><select id="oMod"><option>${esc(S.ollamaModele||"")}</option></select><p class="note">Gratuit et illimité, sur ton PC. Sur le PC : <code>http://localhost:11434</code>. Sur le téléphone : l'adresse https de ton tunnel (voir le guide). Ollama doit autoriser cette appli : variable <code>OLLAMA_ORIGINS=*</code>.</p>`;
+  else if(eng==="openrouter")b.innerHTML=`<label for="oKey">Clé OpenRouter</label><input id="oKey" type="password" value="${esc(S.orCle)}" placeholder="sk-or-…"><label for="oMod">Modèle gratuit</label><select id="oMod"><option>${esc(S.orModele||"")}</option></select><p class="note">Clé gratuite sur openrouter.ai (Keys). Seuls les modèles gratuits (« :free ») sont proposés : aucun crédit dépensé, avec une limite de messages par jour.</p>`;
+  else b.innerHTML=`<label for="oKey">Clé Groq</label><input id="oKey" type="password" value="${esc(S.groqCle)}" placeholder="gsk_…"><label for="oMod">Modèle</label><select id="oMod"><option>${esc(S.groqModele||"")}</option></select><p class="note">Clé gratuite sur console.groq.com (API Keys). Très rapide, gratuit avec une limite par minute et par jour.</p>`;
+  fillModels()};
+ async function fillModels(){const sel=$("#oMod");const msg=$("#sMsg");msg.textContent="Recherche des modèles…";
+  try{let ids=[];
+   if(eng==="ollama"){const r=await fetch($("#oUrl").value.replace(/\/$/,"")+"/api/tags");ids=(await r.json()).models.map(m=>m.name)}
+   else if(eng==="openrouter"){const r=await fetch("https://openrouter.ai/api/v1/models");ids=(await r.json()).data.filter(m=>/:free$/.test(m.id)).map(m=>m.id).sort()}
+   else{const k=$("#oKey").value.trim();if(!k){msg.textContent="Ajoute ta clé pour voir les modèles.";return}const r=await fetch("https://api.groq.com/openai/v1/models",{headers:{Authorization:"Bearer "+k}});ids=(await r.json()).data.map(m=>m.id).sort()}
+   const curM=eng==="ollama"?S.ollamaModele:eng==="openrouter"?S.orModele:S.groqModele;
+   sel.innerHTML=ids.map(i=>`<option ${i===curM?"selected":""}>${esc(i)}</option>`).join("");msg.textContent=ids.length?ids.length+" modèles trouvés.":"Aucun modèle trouvé."}
+  catch(_){msg.textContent=eng==="ollama"?"Ollama ne répond pas à cette adresse (PC éteint, Ollama fermé, ou OLLAMA_ORIGINS manquant).":"Liste des modèles indisponible."}}
+ let vm=S.voixMoteur;const vbox=()=>{$("#vNav").hidden=vm!=="navigateur";$("#vQwen").hidden=vm!=="qwen";$("#vQL").hidden=vm!=="qwen-ligne"};vbox();
+ $("#sVm").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;vm=b.dataset.v;[...$("#sVm").children].forEach(x=>x.classList.toggle("on",x===b));vbox()};
+ $("#qlTest").onclick=async()=>{collect();$("#sMsg").textContent="Essai de la voix Qwen en ligne…";await speak("Bonjour Fabrice, je suis Clipia. Voici ma voix Qwen.",{});$("#sMsg").textContent=""};
+ $("#qTest").onclick=async()=>{collect();$("#sMsg").textContent="Essai de la voix Qwen…";await speak("Bonjour Fabrice, je suis Clipia. Voici ma nouvelle voix.",{voixQwen:S.qwenVoix});$("#sMsg").textContent=""};
+ $("#sEng").onclick=e=>{const b=e.target.closest("[data-e]");if(!b)return;eng=b.dataset.e;[...$("#sEng").children].forEach(x=>x.classList.toggle("on",x===b));box()};
+ const collect=()=>{S.moteur=eng;const m=$("#oMod").value;if(eng==="ollama"){S.ollamaUrl=$("#oUrl").value.trim()||"http://localhost:11434";S.ollamaModele=m}else if(eng==="openrouter"){S.orCle=$("#oKey").value.trim();S.orModele=m}else{S.groqCle=$("#oKey").value.trim();S.groqModele=m}S.voix=$("#sVoix").value;S.voixMoteur=vm;S.qwenUrl=($("#qUrl").value.trim()||"http://localhost:8880");S.qwenVoix=$("#qVoix").value;S.qwenVoixLigne=$("#qlVoix").value;S.contexte=$("#sCtx").value.trim();saveS();engLabel()};
+ $("#sOk").onclick=()=>{collect();MO.hidden=true};
+ $("#sTest").onclick=async()=>{collect();const msg=$("#sMsg");msg.textContent="Test en cours…";try{const t=await complete({nom:"Clipia",role:"test"},[{de:"moi",texte:"Réponds juste : ça marche."}]);msg.textContent="Réponse du moteur : "+t.slice(0,120);engLabel("ok")}catch(e){msg.textContent=e.message;engLabel("ko")}};
+ $("#sExp").onclick=async()=>{const data={agents:await all("agents"),messages:await all("messages"),date:new Date().toISOString()};const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));a.download="clipia-chat-sauvegarde.json";a.click()};
+ $("#sImp").onclick=()=>$("#impF").click();
+ $("#impF").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());for(const a of d.agents||[])await put("agents",a);for(const m of d.messages||[])await put("messages",m);await loadAgents();$("#sMsg").textContent="Import terminé."}catch(_){$("#sMsg").textContent="Fichier de sauvegarde illisible."}};
+ box();
+}
+$("#setB").onclick=settings;
+/* ---------- démarrage ---------- */
+(async()=>{
+ try{idb=await openDB()}catch(_){alertBox("Le stockage de ce navigateur est bloqué (navigation privée ?). Les discussions ne seront pas gardées.");return}
+ await loadAgents();engLabel();
+ const h=(location.hash||"").slice(1);if(h&&agents.some(a=>a.id===h))openChat(h);
+ if(!modelOf())settings();
+ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+}
+</script>
+</body>
+</html>

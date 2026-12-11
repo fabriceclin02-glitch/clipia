@@ -71,6 +71,13 @@
       "sha256": "b1457c8da930929c3da6190c59e4edc1d0a4aa4228635dcf168b7917105f24b8"
     },
     "android": {
+      "nom": "Clipia-X10-10.1.0.apk",
+      "url": "telechargements/Clipia-X10-10.1.0.apk",
+      "taille": "2,9 Mo",
+      "sha256": "f353eac8fdb2a5a10e64c17c5c116e3fb57573e1b4a93e5eb308c7801db6c40c",
+      "version": "10.1.0"
+    },
+    "android-clipia": {
       "nom": "Clipia-10.1.0.apk",
       "url": "telechargements/Clipia-10.1.0.apk",
       "taille": "2.6 Mo",

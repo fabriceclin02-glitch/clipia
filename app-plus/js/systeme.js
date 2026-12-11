@@ -1,6 +1,6 @@
 'use strict';
 /* Clipia X10 — couche « système » : écran d'accueil, Studio, Store, Dépôt IA, contacts, messages, appels */
-const SITE=new URL('../',location.href).href;
+const SITE=location.protocol==='file:'?'https://fabriceclin02-glitch.github.io/clipia/':new URL('../',location.href).href;   // dans l'APK (fichiers embarqués) : le site en ligne
 const attendrePerm=nom=>new Promise(res=>{if(!NATIF||!NATIF.aPermission)return res(false);if(NATIF.aPermission(nom))return res(true);const t=setTimeout(()=>{window.__clipiaPerm=null;res(false)},60000);window.__clipiaPerm=ok=>{clearTimeout(t);window.__clipiaPerm=null;res(ok)};NATIF.demanderPermission(nom)});
 let _pend=null;$('#voile').addEventListener('click',()=>{if(_pend){const f=_pend;_pend=null;f(null)}});
 function confirmerMessage({nom,numero,canal,texte}){

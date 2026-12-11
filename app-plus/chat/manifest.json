@@ -1,0 +1,1 @@
+{"name":"Clipia Chat","short_name":"Clipia Chat","description":"La messagerie de Clipia et de ses agents, sans abonnement.","start_url":"./","scope":"./","display":"standalone","background_color":"#070a17","theme_color":"#070a17","lang":"fr","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
