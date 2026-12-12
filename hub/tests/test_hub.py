@@ -1,0 +1,362 @@
+"""Tests automatisés de Clipia Hub (bibliothèque standard, sans Internet ni vrai moteur).
+
+Les vrais moteurs (Ollama, llama.cpp, LocalAI) sont testés par le workflow GitHub
+.github/workflows/hub-ia.yml sur Windows, Linux et macOS.
+Lancer : python -m unittest discover -s hub/tests -v
+"""
+from __future__ import annotations
+
+import hashlib
+import http.client
+import json
+import os
+import socket
+import sys
+import tempfile
+import threading
+import time
+import unittest
+import zipfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from unittest import mock
+
+ICI = Path(__file__).resolve().parent
+sys.path.insert(0, str(ICI.parent))
+os.environ["CLIPIA_HUB_DIR"] = tempfile.mkdtemp(prefix="clipia-hub-test-")
+
+from clipia_hub import materiel, memoire, sources, telecharge  # noqa: E402
+from clipia_hub.base import Base  # noqa: E402
+from clipia_hub.gestionnaire import Gestionnaire  # noqa: E402
+from clipia_hub.moteurs.base import ErreurMoteur, extraire  # noqa: E402
+from clipia_hub.serveur import creer_serveur  # noqa: E402
+
+GO = 1024 ** 3
+
+
+def port_libre() -> int:
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
+class FauxOllama(BaseHTTPRequestHandler):
+    """Imite les routes d'Ollama utilisées par le hub."""
+    def log_message(self, *a):
+        pass
+
+    def _j(self, obj, code=200):
+        b = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+    def do_GET(self):
+        if self.path == "/api/version":
+            return self._j({"version": "0.0-test"})
+        if self.path == "/api/tags":
+            return self._j({"models": [{"name": "petit:1b", "size": 123, "details": {"family": "qwen3", "parameter_size": "0.6B", "quantization_level": "Q4_K_M"}}]})
+        self._j({"error": "inconnu"}, 404)
+
+    def do_POST(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        c = json.loads(self.rfile.read(n) or b"{}")
+        if self.path == "/v1/chat/completions":
+            if c.get("stream"):
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.end_headers()
+                for mot in ("bon", "jour"):
+                    self.wfile.write(b'data: {"choices":[{"delta":{"content":"' + mot.encode() + b'"}}]}\n\n')
+                self.wfile.write(b"data: [DONE]\n\n")
+                return
+            return self._j({"model": c.get("model"), "choices": [{"message": {"role": "assistant", "content": "ok:" + c.get("model", "")}}]})
+        if self.path == "/api/show":
+            return self._j({"capabilities": ["completion", "tools"], "modelfile": "FROM /introuvable\n"})
+        if self.path == "/api/pull":
+            self.send_response(200)
+            self.end_headers()
+            for l in ({"status": "pulling", "total": 100, "completed": 50}, {"status": "success"}):
+                self.wfile.write((json.dumps(l) + "\n").encode())
+            return
+        self._j({"error": "inconnu"}, 404)
+
+
+class FichierAvecReprise(BaseHTTPRequestHandler):
+    CONTENU = os.urandom(300_000)
+
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        debut = 0
+        r = self.headers.get("Range")
+        if r:
+            debut = int(r.split("=")[1].split("-")[0])
+            self.send_response(206)
+        else:
+            self.send_response(200)
+        corps = self.CONTENU[debut:]
+        self.send_header("Content-Length", str(len(corps)))
+        self.end_headers()
+        self.wfile.write(corps)
+
+
+def demarrer(classe):
+    srv = ThreadingHTTPServer(("127.0.0.1", port_libre()), classe)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv
+
+
+# ─── Phase 1 ─────────────────────────────────────────────────────────────────
+
+class TestDiagnostic(unittest.TestCase):
+    def test_diagnostic_reel_de_cette_machine(self):
+        d = materiel.diagnostic(avec_internet=False)
+        for k in ("systeme", "architecture", "processeur", "memoire", "gpu", "accelerations", "npu",
+                  "disque", "bibliotheques", "docker", "internet", "profil"):
+            self.assertIn(k, d)
+        self.assertIn(d["architecture"], ("x86-64", "arm64"))
+        self.assertGreater(d["processeur"]["coeurs_logiques"], 0)
+        self.assertGreater(d["memoire"]["total_octets"], 256 * 1024 ** 2)
+        self.assertGreater(d["disque"]["libre_octets"], 0)
+        self.assertIn(d["profil"]["nom"], ("leger", "standard", "performance"))
+        self.assertEqual(d["erreurs"], {}, d["erreurs"])
+
+    def test_profils(self):
+        self.assertEqual(materiel.profil(6, [], {})["nom"], "leger")
+        self.assertEqual(materiel.profil(12, [], {})["nom"], "standard")
+        self.assertEqual(materiel.profil(32, [], {})["nom"], "performance")
+        self.assertIn("alerte", materiel.profil(3, [], {}))
+        self.assertEqual(materiel.profil(None, [], {})["nom"], "inconnu")
+        self.assertFalse(materiel.profil(32, [], {})["gpu_utile"])
+
+    def test_base_15_tables_et_diagnostic_enregistre(self):
+        b = Base(Path(tempfile.mkdtemp()) / "t.sqlite3")
+        attendues = {"models", "model_versions", "model_sources", "model_licenses", "model_capabilities",
+                     "hardware_profiles", "installed_models", "model_downloads", "model_configurations",
+                     "model_benchmarks", "model_usage", "api_providers", "voice_catalog", "agent_profiles",
+                     "agent_model_assignments"}
+        self.assertTrue(attendues <= set(b.tables()))
+        d = materiel.diagnostic(avec_internet=False)
+        b.enregistrer_diagnostic(d)
+        self.assertEqual(b.dernier_diagnostic()["architecture"], d["architecture"])
+
+    def test_licence_inconnue_jamais_libre_par_defaut(self):
+        b = Base(Path(tempfile.mkdtemp()) / "t.sqlite3")
+        b.executer("INSERT INTO models(id, nom, categorie) VALUES ('x','X','langage')")
+        b.executer("INSERT INTO model_licenses(model_id, classe) VALUES ('x','inconnue')")
+        self.assertEqual(b.lignes("SELECT commercial FROM model_licenses")[0]["commercial"], "inconnu")
+        with self.assertRaises(Exception):
+            b.executer("INSERT INTO model_licenses(model_id, classe) VALUES ('x','libre_peut_etre')")
+
+
+class TestMemoire(unittest.TestCase):
+    def test_poids_q4(self):
+        e = memoire.estimer(1.2e9, "Q4_K_M", 4096)
+        self.assertAlmostEqual(e["poids_octets"] / 1e9, 1.2 * 4.89 / 8, places=2)
+        self.assertGreater(e["total_octets"], e["poids_octets"])
+
+    def test_cache_kv_exact(self):
+        # Exemple : 32 couches, 8 têtes KV, dim 128, 8192 tokens, f16 → 1 Gio
+        o, exact = memoire.octets_cache_kv(8192, 32, 8, 128)
+        self.assertTrue(exact)
+        self.assertEqual(o, 2 * 32 * 8192 * 8 * 128 * 2)
+
+    def test_taille_fichier_prioritaire(self):
+        self.assertEqual(memoire.estimer(8e9, "Q4_K_M", taille_fichier=5_000_000_000)["poids_octets"], 5_000_000_000)
+
+    def test_verdicts(self):
+        cpu8 = {"memoire": {"total_octets": 8 * GO, "disponible_octets": 6 * GO}, "gpu": [], "accelerations": {},
+                "systeme": {"famille": "windows"}, "architecture": "x86-64"}
+        self.assertEqual(memoire.verdict(memoire.estimer(1.2e9), cpu8)["etat"], "compatible")
+        self.assertEqual(memoire.verdict(memoire.estimer(30e9), cpu8)["etat"], "incompatible")
+        cpu32 = {**cpu8, "memoire": {"total_octets": 32 * GO, "disponible_octets": 28 * GO}}
+        self.assertEqual(memoire.verdict(memoire.estimer(14e9, "Q4_K_M"), cpu32)["etat"], "lent")
+        gpu = {**cpu8, "gpu": [{"vram_octets": 8 * GO}], "accelerations": {"cuda": "12.4"}}
+        self.assertEqual(memoire.verdict(memoire.estimer(8e9), gpu)["ou"], "GPU")
+        mac = {"memoire": {"total_octets": 16 * GO, "disponible_octets": 10 * GO}, "gpu": [], "accelerations": {"metal": True},
+               "systeme": {"famille": "macos"}, "architecture": "arm64"}
+        self.assertIn("Metal", memoire.verdict(memoire.estimer(8e9), mac)["ou"])
+
+
+# ─── Sécurité des téléchargements ────────────────────────────────────────────
+
+class TestTelechargement(unittest.TestCase):
+    def test_liste_blanche(self):
+        self.assertTrue(telecharge.hote_autorise("https://github.com/ollama/ollama/releases/download/v1/x"))
+        self.assertTrue(telecharge.hote_autorise("https://release-assets.githubusercontent.com/a"))
+        self.assertFalse(telecharge.hote_autorise("http://github.com/x"))           # pas de HTTP
+        self.assertFalse(telecharge.hote_autorise("https://github.com.pirate.io/x"))  # faux sous-domaine
+        self.assertFalse(telecharge.hote_autorise("https://exemple.com/script.sh"))
+        with self.assertRaises(telecharge.SourceRefusee):
+            telecharge.ouvrir("https://exemple.com/")
+
+    def test_reprise_empreinte_annulation(self):
+        srv = demarrer(FichierAvecReprise)
+        url = f"http://127.0.0.1:{srv.server_port}/f.bin"
+        d = Path(tempfile.mkdtemp()) / "f.bin"
+        # 1. un morceau existe déjà (téléchargement interrompu) → reprise par Range
+        (d.with_name("f.bin.part")).write_bytes(FichierAvecReprise.CONTENU[:100_000])
+        bon = hashlib.sha256(FichierAvecReprise.CONTENU).hexdigest()
+        vu = []
+        with mock.patch.object(telecharge, "hote_autorise", return_value=True):
+            telecharge.telecharger(url, d, "sha256:" + bon, vu.append)
+            self.assertEqual(d.read_bytes(), FichierAvecReprise.CONTENU)
+            self.assertEqual(vu[-1]["pourcent"], 100.0)
+            # 2. mauvaise empreinte → fichier supprimé, erreur
+            d2 = d.with_name("g.bin")
+            with self.assertRaises(ValueError):
+                telecharge.telecharger(url, d2, "0" * 64)
+            self.assertFalse(d2.exists())
+            self.assertFalse(d2.with_name("g.bin.part").exists())
+            # 3. annulation
+            ev = threading.Event()
+            ev.set()
+            with self.assertRaises(telecharge.Annule):
+                telecharge.telecharger(url, d.with_name("h.bin"), None, None, ev)
+        srv.shutdown()
+
+    def test_archive_dangereuse_refusee(self):
+        z = Path(tempfile.mkdtemp()) / "x.zip"
+        with zipfile.ZipFile(z, "w") as f:
+            f.writestr("../../evade.txt", "non")
+        with self.assertRaises(ErreurMoteur):
+            extraire(z, Path(tempfile.mkdtemp()))
+
+    def test_choix_des_fichiers_officiels(self):
+        f = [{"nom": n} for n in ("llama-b7000-bin-win-cpu-x64.zip", "llama-b7000-bin-win-cuda-12.4-x64.zip",
+                                  "cudart-llama-bin-win-cuda-12.4-x64.zip", "llama-b7000-bin-ubuntu-x64.zip",
+                                  "llama-b7000-bin-macos-arm64.zip", "ollama-linux-amd64.tgz", "ollama-linux-amd64-rocm.tgz")]
+        self.assertEqual(sources.choisir(f, [r"bin-win-cuda-12\.\d+-x64\.zip$"], ["cudart"])["nom"], "llama-b7000-bin-win-cuda-12.4-x64.zip")
+        self.assertEqual(sources.choisir(f, [r"^ollama-linux-amd64\.(tgz|tar\.zst)$"], ["rocm"])["nom"], "ollama-linux-amd64.tgz")
+        self.assertIsNone(sources.choisir(f, [r"bin-win-cpu-arm64"]))
+
+
+# ─── Phase 2 : API locale, moteurs, adaptateur commun ────────────────────────
+
+class TestServeur(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.faux = demarrer(FauxOllama)
+        cls.g = Gestionnaire(Base(Path(tempfile.mkdtemp()) / "s.sqlite3"))
+        cls.g.moteurs["ollama"].port = cls.faux.server_port
+        cls.g.moteurs["llamacpp"].port = port_libre()
+        cls.g.moteurs["localai"].port = port_libre()
+        cls.g._diag = materiel.diagnostic(avec_internet=False)
+        cls.port = port_libre()
+        cls.srv = creer_serveur(cls.port, g=cls.g)
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        cls.jeton = cls.srv.RequestHandlerClass.jeton
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+        cls.faux.shutdown()
+
+    def req(self, verbe, chemin, corps=None, jeton=True, entetes=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        h = {"Content-Type": "application/json", **(entetes or {})}
+        if jeton:
+            h["Authorization"] = "Bearer " + self.jeton
+        c.request(verbe, chemin, json.dumps(corps).encode() if corps is not None else None, h)
+        r = c.getresponse()
+        b = r.read()
+        return r.status, dict(r.getheaders()), b
+
+    def test_etat_sans_code(self):
+        s, _, b = self.req("GET", "/api/etat", jeton=False)
+        self.assertEqual(s, 200)
+        self.assertTrue(json.loads(b)["ok"])
+
+    def test_code_obligatoire(self):
+        self.assertEqual(self.req("GET", "/api/materiel", jeton=False)[0], 401)
+        self.assertEqual(self.req("GET", "/api/materiel", entetes={"Authorization": "Bearer faux"}, jeton=False)[0], 401)
+
+    def test_hote_refuse_dns_rebinding(self):
+        self.assertEqual(self.req("GET", "/api/etat", entetes={"Host": "pirate.exemple:%d" % self.port})[0], 403)
+
+    def test_cors(self):
+        _, h, _ = self.req("OPTIONS", "/api/moteurs", jeton=False, entetes={"Origin": "https://fabriceclin02-glitch.github.io"})
+        self.assertEqual(h.get("Access-Control-Allow-Origin"), "https://fabriceclin02-glitch.github.io")
+        self.assertEqual(h.get("Access-Control-Allow-Private-Network"), "true")
+        _, h, _ = self.req("OPTIONS", "/api/moteurs", jeton=False, entetes={"Origin": "https://site-pirate.example"})
+        self.assertNotIn("Access-Control-Allow-Origin", h)
+
+    def test_page_locale(self):
+        s, h, b = self.req("GET", "/", jeton=False)
+        self.assertEqual(s, 200)
+        self.assertIn(b"#080a1c", b)  # couleurs Clipia X10
+        self.assertEqual(h.get("X-Frame-Options"), "DENY")
+
+    def test_materiel_et_moteurs(self):
+        s, _, b = self.req("GET", "/api/materiel")
+        self.assertEqual(s, 200)
+        self.assertIn("profil", json.loads(b))
+        s, _, b = self.req("GET", "/api/moteurs")
+        etats = {m["id"]: m for m in json.loads(b)}
+        self.assertTrue(etats["ollama"]["en_marche"])
+        self.assertEqual(etats["ollama"]["version"], "0.0-test")
+        self.assertFalse(etats["llamacpp"]["en_marche"])
+        self.assertIn("conseil", etats["ollama"])
+
+    def test_installation_refusee_sans_confirmation(self):
+        s, _, b = self.req("POST", "/api/moteurs/llamacpp/installer", {})
+        self.assertEqual(s, 409)
+        self.assertIn("plan", json.loads(b))
+
+    def test_modeles_et_routage_chat(self):
+        s, _, b = self.req("GET", "/v1/models")
+        ids = [m["id"] for m in json.loads(b)["data"]]
+        self.assertEqual(ids, ["ollama/petit:1b"])
+        s, _, b = self.req("POST", "/v1/chat/completions", {"model": "ollama/petit:1b", "messages": [{"role": "user", "content": "salut"}]})
+        self.assertEqual(s, 200, b)
+        r = json.loads(b)
+        self.assertEqual(r["choices"][0]["message"]["content"], "ok:petit:1b")  # préfixe retiré avant le moteur
+        self.assertEqual(r["clipia_moteur"], "ollama")
+        self.assertEqual(self.g.base.lignes("SELECT COUNT(*) n FROM model_usage")[0]["n"] >= 1, True)
+
+    def test_chat_en_flux(self):
+        s, h, b = self.req("POST", "/v1/chat/completions", {"model": "ollama/petit:1b", "stream": True, "messages": []})
+        self.assertEqual(s, 200)
+        self.assertIn("text/event-stream", h.get("Content-Type"))
+        self.assertIn(b"[DONE]", b)
+        self.assertIn(b"jour", b)
+
+    def test_moteur_arrete_erreur_claire(self):
+        s, _, b = self.req("POST", "/v1/chat/completions", {"model": "llamacpp/x", "messages": []})
+        self.assertEqual(s, 502)
+        self.assertIn("injoignable", json.loads(b)["erreur"])
+
+    def test_capacites_declarees(self):
+        s, _, b = self.req("GET", "/api/moteurs/ollama/capacites/petit:1b")
+        self.assertEqual(json.loads(b)["capacites"], ["chat", "outils"])
+
+    def test_telechargement_modele_avec_confirmation(self):
+        self.assertEqual(self.req("POST", "/api/moteurs/ollama/modeles", {"nom": "petit:1b"})[0], 409)
+        s, _, b = self.req("POST", "/api/moteurs/ollama/modeles", {"nom": "petit:1b", "confirme": True})
+        self.assertEqual(s, 202)
+        tid = json.loads(b)["id"]
+        for _ in range(50):
+            t = json.loads(self.req("GET", "/api/taches/" + tid)[2])
+            if t["etat"] != "en_cours":
+                break
+            time.sleep(0.1)
+        self.assertEqual(t["etat"], "termine", t)
+
+    def test_arret_refuse_si_pas_lance_par_le_hub(self):
+        s, _, b = self.req("POST", "/api/moteurs/ollama/arreter", {})
+        self.assertFalse(json.loads(b)["ok"])
+
+    def test_estimation_via_api(self):
+        s, _, b = self.req("POST", "/api/estimer", {"parametres": 1.2e9, "quantification": "Q4_K_M"})
+        self.assertEqual(s, 200)
+        self.assertIn(json.loads(b)["verdict"]["etat"], ("compatible", "restrictions", "lent", "incompatible"))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
