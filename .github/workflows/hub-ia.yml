@@ -1,0 +1,147 @@
+name: Clipia AI Hub (tests réels + exécutables)
+# Phase 1 et 2 du Clipia Universal AI Hub, testées sur de vraies machines GitHub :
+#  1. tests automatisés + diagnostic matériel sur Windows, Linux, macOS ;
+#  2. vrais moteurs installés PAR LE HUB (Ollama, llama.cpp, LocalAI) et vrai modèle (qwen3:0.6b) ;
+#  3. exécutables Windows / Linux / macOS (PyInstaller), testés, puis publiés en pré-version.
+on:
+  push:
+    paths: ['hub/**', '.github/workflows/hub-ia.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+
+jobs:
+  tests:
+    name: Tests ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      CLIPIA_HUB_DIR: ${{ github.workspace }}/donnees-hub
+      PYTHONUTF8: '1'
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Tests automatisés (sans Internet ni moteur)
+        run: python -m unittest discover -s hub/tests -v
+      - name: Diagnostic matériel réel
+        working-directory: hub
+        run: python -m clipia_hub diagnostic
+      - name: Ollama — installation par le hub, modèle, chat, flux
+        run: python hub/tests/e2e_moteurs.py ollama --sortie res-ollama.json
+      - name: llama.cpp — installation par le hub, GGUF repris d'Ollama, chat, flux
+        run: python hub/tests/e2e_moteurs.py llamacpp --sortie res-llamacpp.json
+      - name: LocalAI — installation par le hub et démarrage (Linux, macOS)
+        if: runner.os != 'Windows'
+        continue-on-error: true
+        run: python hub/tests/e2e_moteurs.py localai --sortie res-localai.json
+      - name: Journaux des moteurs
+        if: always()
+        shell: bash
+        run: for f in "$CLIPIA_HUB_DIR"/journaux/*.log; do echo "=== $f"; tail -c 3000 "$f"; done || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultats-${{ matrix.os }}
+          path: res-*.json
+
+  executables:
+    name: Exécutable ${{ matrix.nom }}
+    needs: tests
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, nom: windows-x64, fichier: Clipia-AI-Hub-Windows.exe }
+          - { os: ubuntu-latest, nom: linux-x64, fichier: Clipia-AI-Hub-Linux }
+          - { os: macos-latest, nom: macos-arm64, fichier: Clipia-AI-Hub-macOS }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: hub
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Construction
+        run: |
+          python -m pip install --upgrade pip pyinstaller
+          SEP=":"; [ "$RUNNER_OS" = "Windows" ] && SEP=";"
+          python -m PyInstaller --noconfirm --clean --onefile --name "${{ matrix.fichier }}" \
+            --add-data "clipia_hub/page.html${SEP}clipia_hub" --add-data "clipia_hub/schema.sql${SEP}clipia_hub" \
+            lanceur.py
+          ls -la dist
+      - name: Test de l'exécutable (diagnostic + API)
+        env:
+          CLIPIA_HUB_DIR: ${{ runner.temp }}/hub-exe
+          PYTHONUTF8: '1'
+        run: |
+          EXE="dist/${{ matrix.fichier }}"
+          "$EXE" diagnostic --hors-ligne > diag.json
+          python -c "import json;d=json.load(open('diag.json',encoding='utf-8'));print(d['systeme']['nom'],d['architecture'],d['memoire']['total_go'],'Go',d['profil']['nom']);assert d['profil']['nom']!='inconnu'"
+          "$EXE" serveur --port 8799 &
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:8799/api/etat && break; sleep 1; done
+          curl -sf http://127.0.0.1:8799/api/etat | grep '"ok": true'
+          J=$(cat "$CLIPIA_HUB_DIR/jeton.txt")
+          curl -sf -H "Authorization: Bearer $J" http://127.0.0.1:8799/api/moteurs | python -c "import json,sys;l=json.load(sys.stdin);print([m['id'] for m in l]);assert len(l)==3"
+          curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8799/api/materiel | grep 401
+          curl -sf http://127.0.0.1:8799/ | grep -q '#080a1c'
+          echo "Exécutable OK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.fichier }}
+          path: hub/dist/${{ matrix.fichier }}
+
+  publier:
+    name: Publier la pré-version clipia-hub-v0.1.0
+    needs: executables
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/ai-hub'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: sortie, pattern: 'Clipia-AI-Hub-*', merge-multiple: true }
+      - name: Pré-version GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd sortie && sha256sum Clipia-AI-Hub-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          TAG=clipia-hub-v$(python3 -c "import sys;sys.path.insert(0,'hub');import clipia_hub;print(clipia_hub.VERSION)")
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "Clipia AI Hub ${TAG#clipia-hub-v} (phases 1 et 2)" \
+              --notes-file hub/NOTES-VERSION.md
+          fi
+          gh release upload "$TAG" sortie/* --clobber
+
+  installeurs:
+    name: Script d'installation ${{ matrix.os }}
+    needs: publier
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      CLIPIA_HUB_SANS_LANCEMENT: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installer avec le script (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./hub/installer/installer-windows.ps1
+          & "$env:LOCALAPPDATA\ClipiaHub\programme\Clipia-AI-Hub.exe" diagnostic --hors-ligne | Select-Object -First 12
+          if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Clipia AI Hub.lnk")) { throw 'Raccourci absent' }
+      - name: Installer avec le script (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: |
+          bash hub/installer/installer.sh
+          "$HOME/.local/bin/clipia-hub" diagnostic --hors-ligne | head -12

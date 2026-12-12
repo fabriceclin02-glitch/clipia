@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clipia AI Hub</title>
+<style>
+/* Couleurs identiques à Clipia X10 (app-plus/index.html, :root) */
+:root{--bg:#080a1c;--bg2:#0d1030;--carte:#11153a;--carte2:#1a1f4d;--texte:#eef0ff;--doux:#a9afd6;--bord:#2a3070;--violet:#7c5cff;--bleu:#2f8cff;--cyan:#42d7ff;--ok:#43e6a8;--alerte:#ff7a8a;--grad:linear-gradient(135deg,#7c5cff,#2f8cff)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--texte);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}h1 small{color:#c9a0ff;font-size:13px;margin-left:6px}
+h2{font-size:16px;margin:22px 0 8px}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:16px;padding:14px;margin-bottom:12px}
+.aide{font-size:12.5px;color:#8a91bd;margin:6px 0 12px}
+.ok{color:var(--ok)}.ko{color:var(--alerte)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:13px;border:1px solid var(--bord);background:var(--carte2);color:var(--texte);text-decoration:none;font-weight:650;cursor:pointer;font-size:15px}
+.btn.p{background:var(--grad);border-color:transparent}
+code{background:var(--bg2);border:1px solid var(--bord);border-radius:8px;padding:2px 6px;word-break:break-all}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 4px;border-bottom:1px solid var(--bord);vertical-align:top}td:first-child{color:var(--doux);width:40%}
+</style>
+</head>
+<body>
+<main>
+<h1>Clipia AI Hub <small id="ver"></small></h1>
+<p class="aide">Ce programme tourne sur ton ordinateur. Il lit ton matériel et installe les moteurs d'IA locaux. Clipia s'y connecte, rien ne part sur Internet.</p>
+
+<div class="carte">
+  <b>Connecter Clipia</b>
+  <p class="aide">Un clic ouvre Clipia X10 et lui donne l'adresse et le code de ce hub.</p>
+  <a class="btn p" id="lien" href="#">🔗 Ouvrir Clipia et connecter le hub</a>
+  <p class="aide">Ou colle à la main dans Clipia → Cerveaux → Clipia AI Hub :<br>adresse <code id="adr"></code><br>code <code id="jet"></code></p>
+</div>
+
+<h2>🖥 Ton ordinateur</h2>
+<div class="carte" id="diag">Diagnostic en cours…</div>
+
+<h2>⚙️ Moteurs</h2>
+<div class="carte" id="mot">…</div>
+</main>
+<script>
+const J='__JETON__',A=location.origin;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.getElementById('adr').textContent=A;document.getElementById('jet').textContent=J;
+document.getElementById('lien').href='__CLIPIA__#hub='+encodeURIComponent(A)+'|'+J;
+const api=p=>fetch(p,{headers:{Authorization:'Bearer '+J}}).then(r=>r.json());
+api('/api/etat').then(e=>document.getElementById('ver').textContent='v'+e.version);
+api('/api/materiel').then(d=>{
+  const g=(d.gpu||[]).map(x=>esc(x.nom||x.fabricant)+(x.vram_go?' ('+x.vram_go+' Go)':'')).join('<br>')||'aucune carte détectée';
+  const a=d.accelerations||{},acc=['cuda','rocm','vulkan'].filter(k=>a[k]).map(k=>k.toUpperCase()+' '+esc(a[k])).concat(a.metal?['Metal']:[]).join(', ')||'aucune (processeur seul)';
+  document.getElementById('diag').innerHTML=`<table>
+  <tr><td>Système</td><td>${esc(d.systeme?.nom)} ${esc(d.systeme?.version)} · ${esc(d.architecture)}</td></tr>
+  <tr><td>Processeur</td><td>${esc(d.processeur?.nom)}<br>${esc(d.processeur?.coeurs_physiques??'?')} cœurs / ${esc(d.processeur?.coeurs_logiques)} threads${d.processeur?.frequence_mhz?' · '+d.processeur.frequence_mhz+' MHz':''}</td></tr>
+  <tr><td>Mémoire vive</td><td>${esc(d.memoire?.total_go)} Go (${esc(d.memoire?.disponible_go)} Go libres)</td></tr>
+  <tr><td>Cartes graphiques</td><td>${g}</td></tr>
+  <tr><td>Accélération</td><td>${acc}</td></tr>
+  <tr><td>NPU</td><td>${d.npu?.present?esc(d.npu.noms.join(', '))+' <span class="aide">(détecté, pas encore utilisé)</span>':'aucun'}</td></tr>
+  <tr><td>Disque libre</td><td>${esc(d.disque?.libre_go)} Go</td></tr>
+  <tr><td>Docker</td><td>${d.docker?.en_marche?'<span class="ok">en marche</span>':d.docker?.installe?'installé, arrêté':'absent'}</td></tr>
+  <tr><td>Internet</td><td>${d.internet?.connecte?'<span class="ok">connecté</span>':'<span class="ko">hors ligne</span>'}</td></tr>
+  <tr><td>Profil</td><td><b>${esc({leger:'Léger',standard:'Standard',performance:'Performance',inconnu:'Inconnu'}[d.profil?.nom])}</b><br><span class="aide">${esc(d.profil?.conseil)}</span></td></tr></table>`;
+}).catch(e=>document.getElementById('diag').innerHTML='<span class="ko">'+esc(e)+'</span>');
+api('/api/moteurs').then(l=>{document.getElementById('mot').innerHTML='<table>'+l.map(m=>`<tr><td>${esc(m.nom)}</td><td>${m.en_marche?'<span class="ok">● en marche</span>':m.installe?'installé, arrêté':'non installé'}${m.version?' · '+esc(m.version):''}${m.raison?'<br><span class="aide">'+esc(m.raison)+'</span>':''}</td></tr>`).join('')+'</table><p class="aide">Installation et démarrage : depuis Clipia (Cerveaux → Clipia AI Hub).</p>'});
+</script>
+</body>
+</html>
