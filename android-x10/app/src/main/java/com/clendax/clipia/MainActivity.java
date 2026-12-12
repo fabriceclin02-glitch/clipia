@@ -1054,5 +1054,46 @@ public class MainActivity extends AppCompatActivity {
         public void ouvrirLien(final String url) {
             principal.post(() -> ouvrirDehors(Uri.parse(url)));
         }
+
+        /** Fenetre de commande : shell Android avec les seuls droits de l'application (pas de root).
+         *  Reponse : __clipiaShell(id, ok, sortie, code, dossier). 60 s maximum par commande. */
+        @JavascriptInterface
+        public void shell(final String id, final String commande, final String dossier) {
+            new Thread(() -> {
+                boolean ok = false; int code = -1; String sortie; String dos = dossier;
+                Process pr = null;
+                try {
+                    File d = (dossier == null || dossier.isEmpty()) ? getFilesDir() : new File(dossier);
+                    if (!d.isDirectory()) d = getFilesDir();
+                    final String marque = "__CLIPIA_PWD__";
+                    ProcessBuilder pb = new ProcessBuilder("/system/bin/sh", "-c", commande + "\n__c=$?; echo \"" + marque + "$(pwd)\"; exit $__c");
+                    pb.directory(d);
+                    pb.redirectErrorStream(true);
+                    pr = pb.start();
+                    pr.getOutputStream().close();
+                    final java.io.InputStream in = pr.getInputStream();
+                    final java.io.ByteArrayOutputStream tampon = new java.io.ByteArrayOutputStream();
+                    Thread lecteur = new Thread(() -> {
+                        byte[] b = new byte[8192]; int n;
+                        try { while ((n = in.read(b)) > 0) { synchronized (tampon) { if (tampon.size() < 300000) tampon.write(b, 0, n); } } } catch (Exception ignore) {}
+                    });
+                    lecteur.start();
+                    boolean fini = pr.waitFor(60, java.util.concurrent.TimeUnit.SECONDS);
+                    if (!fini) { pr.destroyForcibly(); }
+                    lecteur.join(2000);
+                    String t; synchronized (tampon) { t = new String(tampon.toByteArray(), StandardCharsets.UTF_8); }
+                    int i = t.lastIndexOf(marque);
+                    if (i >= 0) { dos = t.substring(i + marque.length()).trim(); t = t.substring(0, i); }
+                    if (!fini) t += "\n[arrete apres 60 s]";
+                    code = fini ? pr.exitValue() : -1;
+                    ok = true; sortie = t;
+                } catch (Exception e) {
+                    sortie = String.valueOf(e.getMessage());
+                } finally {
+                    if (pr != null) pr.destroy();
+                }
+                versJs("window.__clipiaShell&&window.__clipiaShell(" + texteJs(id) + "," + ok + "," + texteJs(sortie) + "," + code + "," + texteJs(dos == null ? "" : dos) + ")");
+            }).start();
+        }
     }
 }

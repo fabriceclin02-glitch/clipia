@@ -19,7 +19,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import PORT_DEFAUT, VERSION, chemins, memoire
+from . import PORT_DEFAUT, VERSION, chemins, logiciels, memoire, terminal
 from .gestionnaire import Gestionnaire
 from .moteurs import ErreurMoteur
 
@@ -204,6 +204,83 @@ class Requete(BaseHTTPRequestHandler):
             if action == "importer-ollama" and mid == "llamacpp" and verbe == "POST":
                 dest = m.importer_depuis_ollama(g.moteur("ollama"), self._corps()["nom"])
                 return self._json(200, {"ok": True, "fichier": str(dest), "id": dest.stem})
+        # — logiciels libres de création —
+        if chemin == "/api/logiciels" and verbe == "GET":
+            return self._json(200, logiciels.liste())
+        if chemin == "/api/logiciels/installer" and verbe == "POST":
+            c = self._corps()
+            ids = [str(x) for x in c.get("ids", [])]
+            if c.get("confirme") is not True:
+                return self._json(409, {"erreur": "Confirmation requise.", "plan": logiciels.plan(ids)})
+            return self._json(202, g.taches.lancer(f"Installation de {len(ids)} logiciel(s)",
+                                                   lambda t: logiciels.installer(ids, t)).vers_dict())
+        if len(p) == 5 and p[1:3] == ["api", "logiciels"] and p[4] == "desinstaller" and verbe == "POST":
+            if self._corps().get("confirme") is not True:
+                return self._json(409, {"erreur": "Confirmation requise avant de désinstaller."})
+            return self._json(200, logiciels.desinstaller(p[3]))
+        # — fenêtre de commande (c'est la personne qui tape : pas de confirmation) —
+        if p[1:3] == ["api", "terminal"]:
+            if self.reseau:
+                return self._json(403, {"erreur": "Fenêtre de commande désactivée quand le hub est ouvert au réseau."})
+            tm = g.terminaux
+            if chemin == "/api/terminal" and verbe == "GET":
+                return self._json(200, {"systeme": terminal.SYSTEME, "shells": [{k: s[k] for k in ("id", "nom")} for s in terminal.shells()],
+                                        "sessions": tm.liste()})
+            if chemin == "/api/terminal/fenetre" and verbe == "POST":
+                return self._json(200, terminal.ouvrir_fenetre(str(self._corps().get("shell", ""))))
+            if chemin == "/api/terminal/sessions" and verbe == "POST":
+                c = self._corps()
+                return self._json(200, tm.ouvrir(str(c.get("shell", "")), c.get("dossier")))
+            if len(p) >= 5 and p[3] == "sessions":
+                try:
+                    s = tm.get(p[4])
+                except KeyError as e:
+                    return self._json(404, {"erreur": str(e.args[0])})
+                if len(p) == 5 and verbe == "DELETE":
+                    return self._json(200, tm.fermer(p[4]))
+                if len(p) == 6 and p[5] == "sortie" and verbe == "GET":
+                    return self._json(200, s.lire(int((q.get("depuis") or ["0"])[0])))
+                if len(p) == 6 and p[5] == "entree" and verbe == "POST":
+                    c = self._corps()
+                    return self._json(200, s.ecrire(str(c.get("texte", "")), c.get("ligne", True) is not False))
+                if len(p) == 6 and p[5] == "interrompre" and verbe == "POST":
+                    return self._json(200, s.interrompre())
+        # — contrôle de l'ordinateur par les agents —
+        ct = g.controle
+        if chemin == "/api/controle/action" and verbe == "POST":
+            c = self._corps()
+            return self._json(200, ct.demander(str(c.get("agent") or "clipia"), str(c["action"]), c.get("params") or {}))
+        if chemin == "/api/controle/attente" and verbe == "GET":
+            return self._json(200, {"arret": ct.arret.is_set(), "actions": ct.en_attente()})
+        if chemin == "/api/controle/journal" and verbe == "GET":
+            return self._json(200, ct.journal(int((q.get("n") or ["100"])[0])))
+        if chemin == "/api/controle/arret" and verbe == "POST":
+            return self._json(200, ct.arreter_tout())
+        if chemin == "/api/controle/reprendre" and verbe == "POST":
+            return self._json(200, ct.reprendre())
+        if chemin == "/api/controle/modes" and verbe == "GET":
+            from .controle import MODES
+            return self._json(200, {"modes": ct.modes(), "possibles": list(MODES)})
+        if chemin == "/api/controle/modes" and verbe == "POST":
+            c = self._corps()
+            return self._json(200, ct.regler_mode(str(c.get("agent") or "clipia"), str(c["mode"])))
+        if len(p) == 4 and p[1:3] == ["api", "controle"] and verbe == "GET":
+            e = ct.get(p[3])
+            return self._json(200, e) if e else self._json(404, {"erreur": "Action inconnue."})
+        if len(p) == 5 and p[1:3] == ["api", "controle"] and p[4] == "decision" and verbe == "POST":
+            return self._json(200, ct.decider(p[3], self._corps().get("accepter") is True))
+        if len(p) == 4 and p[1:3] == ["api", "captures"] and verbe == "GET":
+            f = chemins.sous_dossier("captures") / Path(p[3]).name
+            if not f.is_file() or f.suffix != ".png":
+                return self._json(404, {"erreur": "Capture inconnue."})
+            b = f.read_bytes()
+            self.send_response(200)
+            self._cors()
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(b)))
+            self.end_headers()
+            self.wfile.write(b)
+            return
         # — adaptateur commun compatible OpenAI —
         if verbe == "GET" and chemin == "/v1/models":
             return self._json(200, {"object": "list", "data": [{**x, "id": x["id_clipia"], "nom_moteur": x["id"], "object": "model"} for x in g.modeles()]})

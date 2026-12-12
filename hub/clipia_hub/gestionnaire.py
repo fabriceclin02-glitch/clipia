@@ -9,8 +9,10 @@ import time
 
 from . import materiel as mat
 from .base import Base
+from .controle import Controle
 from .moteurs import CLASSES, ErreurMoteur
 from .taches import Taches
+from .terminal import Terminaux
 
 
 class Gestionnaire:
@@ -18,6 +20,8 @@ class Gestionnaire:
         self.base = base or Base()
         self.moteurs = {c.id: c() for c in CLASSES}
         self.taches = Taches()
+        self.controle = Controle(self.base)
+        self.terminaux = Terminaux()
         self._diag: dict | None = None
 
     # — Phase 1 : diagnostic —

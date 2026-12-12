@@ -52,6 +52,50 @@ Tout passe par l'API du hub, comme le fait l'app.
 ROCm jamais exécutées), NPU, LocalAI sous Windows avec Docker, chat LocalAI avec un modèle,
 macOS Intel, Linux ARM64, l'exécutable sur ton propre PC, Safari / Firefox.
 
+## Logiciels de création et contrôle de l'ordinateur (12 déc. 2026, workflow `hub-logiciels.yml`)
+
+| Test | Windows 11 | Ubuntu (écran virtuel) | macOS arm64 |
+|---|---|---|---|
+| 14 identifiants du catalogue | ✅ winget | ✅ Flathub (+ licences) | ✅ Homebrew |
+| 9 applis Android : existence + licence F-Droid | — | ✅ | — |
+| VSCodium installé par le hub, détecté, ouvert par un agent | ✅ | ✅ | ✅ |
+| Terminal ouvert après accord, texte tapé, commande vraiment exécutée | ✅ | ✅ | ✅ |
+| Texte dangereux bloqué même en mode total, refus respecté | ✅ | ✅ | ✅ |
+| Capture d'écran | ✅ | ✅ | ✅ |
+| Arrêt d'urgence, journal | ✅ | ✅ | ✅ |
+
+Non testé : clics souris réels (code présent : Win32, xdotool, cliclick), les 13 autres logiciels
+installés pour de vrai (seul VSCodium l'a été ; les identifiants des autres sont vérifiés),
+l'APK sur un vrai téléphone (ouvrir F-Droid / lancer une appli).
+
+## Fenêtre de commande (12 déc. 2026, job `fenetre-de-commande` de `hub-logiciels.yml`)
+
+C'est la personne qui tape : pas de confirmation. Les commandes des agents passent toujours par le
+Contrôle (accord obligatoire). Refusée quand le hub est ouvert au réseau (`--reseau`).
+
+| Version de Clipia | Ce qui est possible |
+|---|---|
+| App sur ordinateur + Clipia AI Hub | CMD, Windows PowerShell, PowerShell 7, Git Bash, WSL (s'ils sont installés) ; bash, zsh, sh, fish sous Linux/macOS. Dans l'app ou en vraie fenêtre sur le bureau. |
+| Navigateur seul, sans le hub | Rien : une page web ne peut pas lancer de commandes. L'écran l'explique. |
+| APK Android | Shell Android de l'application (ls, cat, cd, ping, getprop…), sans root, 60 s max par commande. |
+
+| Test réel (CI) | Windows | Ubuntu | macOS |
+|---|---|---|---|
+| Fenêtres trouvées | cmd, powershell, pwsh, Git Bash | bash, zsh, sh, pwsh | bash, zsh, sh, pwsh |
+| Calcul 6*7 tapé dans la session | ✅ les 4 | ✅ les 4 | ✅ les 4 |
+| Accents (« été ») | ✅ les 4 | ✅ les 4 | ✅ les 4 |
+| Ctrl+C sur une commande longue puis nouvelle commande | ✅ les 4 | ✅ les 4 | ✅ les 4 |
+| Vraie fenêtre sur le bureau | ✅ CMD | ✅ xterm (écran virtuel) | ✅ Terminal |
+| Code exigé, fenêtre inconnue refusée | ✅ | ✅ | ✅ |
+
+Ctrl+C dans PowerShell (et Git Bash) : la commande est arrêtée en remplaçant la session (le message
+« commande arrêtée — fenêtre rouverte » s'affiche ; on repart du dossier de départ).
+CMD travaille en Windows-1252 (cmd lit les accents octet par octet : en UTF-8 ils étaient perdus) :
+les caractères hors de ce codage (emoji, alphabets non latins) deviennent « ? » dans CMD seulement.
+Testé aussi : écran de l'app dans Chrome (commande, `cd`, Ctrl+C, nouvelle commande), 54 tests unitaires.
+Non testé : WSL (pas de distribution sur les machines de test), le shell Android sur un vrai téléphone
+ou un émulateur (le code Java compile dans la CI de l'APK).
+
 ## Limites connues (dites franchement)
 
 - NPU : détecté et affiché, pas utilisé (aucun des trois moteurs ne s'en sert ici).
