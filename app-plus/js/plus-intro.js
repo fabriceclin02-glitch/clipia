@@ -842,6 +842,26 @@ async function pageMcp(j){
 }
 
 document.addEventListener('playing',e=>{if(e.target&&e.target.tagName==='VIDEO')e.target.classList.add('joue')},true);
+/* bandeau animé posé dans l'écran Connecteurs MCP (emplacement #mcpBandeau, écran du Hub) */
+function bandeauMcp(el){
+  if(!el||el.dataset.fait)return;el.dataset.fait='1';const L=listeMcp();
+  const puces=L.map(m=>`<span class="bp" style="--c:${m.c}"><b>${m.ico}</b>${esc(m.nom)}${m.connecte?' ✓':''}</span>`).join('');
+  el.innerHTML=`<style>#mcpBandeau .bd{position:relative;display:flex;align-items:center;gap:10px;padding:10px;border-radius:18px;background:linear-gradient(120deg,#0b0f2e,#1a1150 60%,#0b2a40);border:1px solid #2b3a7a;overflow:hidden;box-shadow:0 0 30px #42d7ff22}
+   #mcpBandeau .tt{flex:0 0 auto;width:64px;height:64px;border-radius:50%;overflow:hidden;border:2px solid #42d7ff;box-shadow:0 0 18px #42d7ff,0 0 40px #c86bff66;position:relative}
+   #mcpBandeau .tt img{width:100%;height:100%;object-fit:cover}
+   #mcpBandeau .tt::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px dashed #c86bff99;animation:mcpTour 8s linear infinite}
+   #mcpBandeau .dr{flex:1;min-width:0}#mcpBandeau .dt{font-size:13px;color:#dfe6ff;margin-bottom:6px}
+   #mcpBandeau .rail{display:flex;gap:8px;width:max-content;animation:mcpDefile 28s linear infinite}
+   #mcpBandeau .bp{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:14px;background:#151b4a;border:1px solid var(--c);font-size:12px;white-space:nowrap;box-shadow:0 0 8px color-mix(in srgb,var(--c) 40%,transparent)}
+   #mcpBandeau .bp.on{transform:scale(1.15);box-shadow:0 0 18px var(--c)}
+   #mcpBandeau .doigt{flex:0 0 auto;font-size:22px;animation:mcpPointe 1s ease-in-out infinite alternate}
+   @keyframes mcpTour{to{transform:rotate(360deg)}}@keyframes mcpDefile{to{transform:translateX(-50%)}}@keyframes mcpPointe{to{transform:translateX(6px)}}</style>
+   <div class="bd"><div class="tt"><img src="intro/mini.jpg" alt=""></div><span class="doigt">👉</span><div class="dr"><div class="dt">Branche-moi sur tes applis : je les donne aux agents et aux projets que tu choisis.</div><div style="overflow:hidden"><div class="rail">${puces}${puces}</div></div></div></div>`;
+  let k=0;const iv=setInterval(()=>{if(!el.isConnected)return clearInterval(iv);const b=el.querySelectorAll('.bp');b.forEach(x=>x.classList.remove('on'));if(b.length){b[k%L.length].classList.add('on');b[k%L.length+L.length]?.classList.add('on');k++}},900);
+}
+new MutationObserver(()=>{const el=document.getElementById('mcpBandeau');if(el&&!el.dataset.fait)bandeauMcp(el)}).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('clipia-mcp-pret',()=>bandeauMcp(document.getElementById('mcpBandeau')));
+
 /* ═══ DÉROULÉ : les pages s'enchaînent seules, « Passer » à tout moment ════ */
 PAGES.push(pageClipia,pageSociete,j=>jouerScene(SC_ORCHESTRE,j),j=>jouerScene(SC_AGENCE,j),j=>jouerScene(SC_LOGICIELS,j),j=>jouerScene(SC_ENTREPRISES,j),pageLocation,pagePub,pageMcp);
 function overlay(){
@@ -935,7 +955,7 @@ if(window.OUTILS_PLUS&&!OUTILS_PLUS.some(o=>o.id==='intro')){
   OUTILS_PLUS.splice(1,0,{id:'intro',ico:'🎬',nom:'Revoir la présentation de Clipia',ouvrir:()=>{_premierToucher=false;lancerIntro()}});
   if(window.PLUS&&PLUS.majTiroir)try{PLUS.majTiroir()}catch(e){}
 }
-window.PLUS=Object.assign(window.PLUS||{},{lancerIntro,terminerIntro,guiderEtape,allerPage,voixEleven,ouvrirSuperAgent,blocEleven});
+window.PLUS=Object.assign(window.PLUS||{},{lancerIntro,terminerIntro,guiderEtape,allerPage,voixEleven,ouvrirSuperAgent,blocEleven,bandeauMcp});
 {
   const q=new URLSearchParams(location.search);
   if(q.has('intro')||!M.lire('introVue',false))lancerIntro();
