@@ -8,7 +8,7 @@
    4. Page « Ce qui marche ici » : ce qui marche dans un navigateur, ce qui
       demande l'application Android, dit clairement. */
 
-const WEB_VERSION='10.2.0';
+const WEB_VERSION='10.3.0';
 const ENV_WEB=!NATIF;
 const INSTALLEE=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const UA=navigator.userAgent;
