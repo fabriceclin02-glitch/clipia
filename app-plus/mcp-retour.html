@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clipia — connexion</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#080a1c;color:#eef0ff;font:16px system-ui,sans-serif;text-align:center}
+.c{background:#11153a;border:1px solid #2a3070;border-radius:16px;padding:24px 28px;max-width:380px}b{background:linear-gradient(135deg,#7c5cff,#2f8cff);-webkit-background-clip:text;color:transparent}</style></head>
+<body><div class="c" id="m"><b>Clipia</b><p>Connexion reçue…</p></div>
+<script>
+/* Retour de la page de connexion d'un service MCP (OAuth) : transmet le code à Clipia (même site) puis se ferme. */
+(function(){
+  var q=new URLSearchParams(location.search),r={state:q.get('state')||'',code:q.get('code')||'',error:q.get('error')||'',t:Date.now()};
+  try{localStorage.setItem('clipia-mcp-retour',JSON.stringify(r))}catch(e){}
+  try{var bc=new BroadcastChannel('clipia-mcp');bc.postMessage({state:r.state});bc.close()}catch(e){}
+  document.getElementById('m').innerHTML='<b>Clipia</b><p>'+(r.error?'Connexion refusée.':'✓ Connecté. Tu peux revenir à Clipia.')+'</p>';
+  history.replaceState(null,'',location.pathname);
+  setTimeout(function(){try{window.close()}catch(e){}},1200);
+})();
+</script></body></html>

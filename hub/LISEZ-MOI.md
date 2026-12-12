@@ -138,3 +138,21 @@ bouton Ctrl+C) ou **Ouvrir une vraie fenêtre sur l'ordinateur**.
 - API : `GET /api/terminal`, `POST /api/terminal/sessions {shell}`, `POST …/sessions/{id}/entree {texte}`,
   `GET …/sessions/{id}/sortie?depuis=N`, `POST …/sessions/{id}/interrompre`, `DELETE …/sessions/{id}`,
   `POST /api/terminal/fenetre {shell}`.
+
+## Connecteurs MCP
+
+Menu de gauche → 🔌 **Connecteurs MCP**. Déjà dans la liste : **ElevenLabs** (`https://api.elevenlabs.io/v1/mcp`)
+et **AnythingMCP** (`https://cloud.anythingmcp.com/mcp`), tous deux par connexion au compte (OAuth).
+Pour en ajouter un autre : formulaire en bas de l'écran (adresse https, connexion par compte, clé ou aucune),
+ou une ligne de plus dans `MCP_CATALOGUE` (app-plus/js/plus-mcp.js) pour le livrer pré-rempli.
+
+- Il faut Clipia AI Hub sur l'ordinateur : il relaie les appels (`POST /api/mcp/post`), car les serveurs MCP
+  refusent en général les appels venant d'une page web. Chrome/Edge peut demander « accéder aux appareils
+  de ton réseau local » : cliquer **Autoriser**.
+- Connexion par compte : depuis Clipia en ligne (`…github.io/clipia/x10/`), une fenêtre du service s'ouvre,
+  retour par `app-plus/mcp-retour.html`. Client déclaré par `app-plus/mcp-client.json` (CIMD) ou inscription automatique.
+- Clés et jetons : au 🔐 Coffre-fort (chiffré), jamais dans le dépôt ni dans les réglages en clair.
+- Par connecteur : outils activés ou non, « demander avant », agents autorisés. Un outil qui écrit demande toujours.
+- Par projet (📁 Projets) : connecteurs du projet, et choix par défaut des nouveaux projets.
+- Agents : outil `<outil nom="mcp" serveur="…" outil="…">{JSON}</outil>`.
+- Pas encore : l'APK (téléphone) et les serveurs MCP locaux lancés en ligne de commande (stdio).

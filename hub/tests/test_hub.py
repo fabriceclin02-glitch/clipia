@@ -305,6 +305,28 @@ class TestServeur(unittest.TestCase):
         finally:
             self.srv.RequestHandlerClass.reseau = False
 
+    def test_relais_mcp(self):
+        sys.path.insert(0, str(Path(__file__).parent))
+        import faux_mcp
+        f = faux_mcp.demarrer()
+        try:
+            url = f"http://127.0.0.1:{f.server_port}/mcp"
+            ent = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
+            s, _, b = self.req("POST", "/api/mcp/post", {"url": url, "entetes": ent,
+                               "corps": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}})
+            r = json.loads(b)
+            self.assertEqual((s, r["statut"]), (200, 200))
+            self.assertIn("mcp-session-id", r["entetes"])
+            self.assertIn('"protocolVersion"', r["corps"])
+            # le relais n'envoie pas d'en-tête Origin (le faux serveur refuserait)
+            self.assertNotIn("Origin", faux_mcp.Etat.appels[-1]["entetes"])
+            # adresses refusées
+            for u in ("http://exemple.com/mcp", "file:///etc/passwd", "ftp://x"):
+                self.assertEqual(self.req("POST", "/api/mcp/post", {"url": u})[0], 400)
+            self.assertEqual(self.req("POST", "/api/mcp/post", {"url": url}, jeton=False)[0], 401)
+        finally:
+            f.shutdown()
+
     def test_etat_sans_code(self):
         s, _, b = self.req("GET", "/api/etat", jeton=False)
         self.assertEqual(s, 200)

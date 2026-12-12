@@ -1,0 +1,10 @@
+{
+  "client_id": "https://fabriceclin02-glitch.github.io/clipia/app-plus/mcp-client.json",
+  "client_name": "Clipia X10",
+  "client_uri": "https://fabriceclin02-glitch.github.io/clipia/",
+  "logo_uri": "https://fabriceclin02-glitch.github.io/clipia/app-plus/icones/clipia-180.png",
+  "redirect_uris": ["https://fabriceclin02-glitch.github.io/clipia/app-plus/mcp-retour.html"],
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none"
+}

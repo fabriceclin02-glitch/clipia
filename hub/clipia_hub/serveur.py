@@ -19,7 +19,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import PORT_DEFAUT, VERSION, chemins, logiciels, memoire, terminal
+from . import PORT_DEFAUT, VERSION, chemins, logiciels, mcp, memoire, terminal
 from .gestionnaire import Gestionnaire
 from .moteurs import ErreurMoteur
 
@@ -218,6 +218,9 @@ class Requete(BaseHTTPRequestHandler):
             if self._corps().get("confirme") is not True:
                 return self._json(409, {"erreur": "Confirmation requise avant de désinstaller."})
             return self._json(200, logiciels.desinstaller(p[3]))
+        # — relais MCP : l'app parle aux serveurs MCP distants à travers le hub (pas de CORS) —
+        if chemin == "/api/mcp/post" and verbe == "POST":
+            return self._json(200, mcp.relayer(self._corps()))
         # — fenêtre de commande (c'est la personne qui tape : pas de confirmation) —
         if p[1:3] == ["api", "terminal"]:
             if self.reseau:
