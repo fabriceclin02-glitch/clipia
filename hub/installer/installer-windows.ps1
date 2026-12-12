@@ -13,21 +13,21 @@ $Exe = Join-Path $Dossier 'Clipia-AI-Hub.exe'
 Write-Host "Clipia AI Hub : installation de $Version" -ForegroundColor Cyan
 New-Item -ItemType Directory -Force -Path $Dossier | Out-Null
 
-$rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$Depot/releases/tags/$Version" -Headers @{ 'User-Agent' = 'ClipiaHub' }
-$asset = $rel.assets | Where-Object { $_.name -eq $Fichier } | Select-Object -First 1
-if (-not $asset) { throw "Fichier $Fichier absent de la version $Version." }
-
+# Pas d'appel à l'API GitHub (limitée) : fichier et empreintes viennent de la page de version.
+$Base = "https://github.com/$Depot/releases/download/$Version"
 $tmp = "$Exe.part"
-Write-Host "Téléchargement ($([math]::Round($asset.size/1MB,1)) Mo)…"
-Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $tmp -UseBasicParsing
-
-if ($asset.digest) {
-  $attendu = $asset.digest -replace '^sha256:', ''
+Write-Host "Téléchargement…"
+$ProgressPreference = 'SilentlyContinue'
+Invoke-WebRequest -Uri "$Base/$Fichier" -OutFile $tmp -UseBasicParsing
+$sommes = (Invoke-WebRequest -Uri "$Base/SHA256SUMS.txt" -UseBasicParsing).Content
+$ligne = ($sommes -split "`n") | Where-Object { $_ -match ("\s" + [regex]::Escape($Fichier) + "\s*$") } | Select-Object -First 1
+if ($ligne) {
+  $attendu = ($ligne -split '\s+')[0].ToLower()
   $reel = (Get-FileHash -Algorithm SHA256 -LiteralPath $tmp).Hash.ToLower()
-  if ($reel -ne $attendu.ToLower()) { Remove-Item $tmp -Force; throw "Empreinte SHA-256 différente : fichier supprimé." }
+  if ($reel -ne $attendu) { Remove-Item $tmp -Force; throw "Empreinte SHA-256 différente : fichier supprimé." }
   Write-Host "Empreinte SHA-256 vérifiée." -ForegroundColor Green
 } else {
-  Write-Warning "GitHub ne publie pas d'empreinte pour ce fichier : vérification impossible."
+  Remove-Item $tmp -Force; throw "Empreinte introuvable dans SHA256SUMS.txt : installation annulée."
 }
 Move-Item -Force $tmp $Exe
 
