@@ -91,21 +91,23 @@ def _shell(id_: str) -> dict:
     raise ValueError(f"Fenêtre de commande inconnue ou absente de cet ordinateur : {id_}")
 
 
-def _commande(s: dict) -> tuple[list[str], str | None]:
+def _commande(s: dict) -> tuple[list[str] | str, str | None]:
     """Ligne de commande pour une session SANS vraie console (entrée/sortie par tuyaux),
     et texte envoyé au démarrage."""
     i, c = s["id"], s["chemin"]
     if i == "cmd":
-        # /Q : n'écho pas les commandes ; chcp 65001 : sortie en UTF-8
-        return [c, "/Q", "/K", "chcp 65001 >NUL"], None
+        # la page de code UTF-8 est posée AVANT de démarrer le cmd de la session (entrée et sortie en UTF-8) ;
+        # /Q : n'écho pas les commandes
+        return f'"{c}" /D /S /C "chcp 65001 >NUL && "{c}" /Q"', None
     if i in ("powershell", "pwsh"):
         # lit les commandes une par une sur l'entrée standard
         init = "[Console]::OutputEncoding=[Text.Encoding]::UTF8; $OutputEncoding=[Text.Encoding]::UTF8; $ProgressPreference='SilentlyContinue'\n"
         args = [c, "-NoLogo", "-NoProfile", "-NoExit", "-Command", "-"]
         if SYSTEME == "Windows":
-            # page de code UTF-8 AVANT le démarrage : PowerShell lit alors l'entrée en UTF-8 (accents)
+            # page de code UTF-8 AVANT le démarrage : PowerShell lit alors l'entrée en UTF-8 (accents).
+            # Ligne de commande en texte : cmd /S /C retire seulement les guillemets extérieurs.
             cmd = os.environ.get("COMSPEC") or "cmd.exe"
-            args = [cmd, "/D", "/C", "chcp 65001 >NUL && " + subprocess.list2cmdline(args)]
+            args = f'"{cmd}" /D /S /C "chcp 65001 >NUL && "{c}" -NoLogo -NoProfile -NoExit -Command -"'
         return args, init
     if i == "wsl":
         return [c], None
@@ -115,13 +117,13 @@ def _commande(s: dict) -> tuple[list[str], str | None]:
 
 def _tuer_enfants_windows(pid: int) -> bool:
     """Arrête les programmes lancés par la fenêtre de commande (pas la fenêtre elle-même).
-    Sous PowerShell lancé via cmd /C chcp, on descend d'un niveau (cmd → powershell → programmes)."""
+    La session passe par cmd /C chcp : on descend d'un niveau (cmd → cmd ou powershell → programmes)."""
     ps = shutil.which("powershell.exe") or shutil.which("powershell")
     if not ps:
         return False
     script = ("$p=" + str(pid) + ";$all=Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name;"
               "$kids=@($all | Where-Object {$_.ParentProcessId -eq $p -and $_.Name -ne 'conhost.exe'});"
-              "if($kids.Count -eq 1 -and $kids[0].Name -match '^(powershell|pwsh)\\.exe$'){$p=$kids[0].ProcessId;$kids=@($all | Where-Object {$_.ParentProcessId -eq $p -and $_.Name -ne 'conhost.exe'})};"
+              "if($kids.Count -eq 1 -and $kids[0].Name -match '^(powershell|pwsh|cmd)\\.exe$'){$p=$kids[0].ProcessId;$kids=@($all | Where-Object {$_.ParentProcessId -eq $p -and $_.Name -ne 'conhost.exe'})};"
               "$kids | ForEach-Object {$_.ProcessId}")
     r = subprocess.run([ps, "-NoProfile", "-NonInteractive", "-Command", script], capture_output=True, text=True,
                        timeout=30, creationflags=0x08000000)
@@ -223,8 +225,9 @@ class Session:
             return {"ok": False, "erreur": str(e)}
         time.sleep(1.0)
         relance = False
-        if proc.poll() is None and not enfants and self.shell["id"] in ("powershell", "pwsh"):
-            # commande interne de PowerShell (ex. Start-Sleep) : rien à arrêter de l'extérieur, on remplace la session
+        if proc.poll() is None and self.shell["id"] in ("powershell", "pwsh"):
+            # PowerShell lisant l'entrée standard ne réagit pas à Ctrl+C (et Start-Sleep… tournent dans le
+            # processus même) : on remplace la session, dans le même dossier de départ
             proc._relance = True
             self.fermer()
         if proc.poll() is not None:
