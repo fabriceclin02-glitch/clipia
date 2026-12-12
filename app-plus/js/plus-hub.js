@@ -95,8 +95,8 @@ function vueHub(){
   <h3>🖥 Ton ordinateur</h3><div class="hubc" id="hbD"><span class="aide">Connecte le hub pour lancer le diagnostic.</span></div>
   <h3>⚙️ Moteurs</h3><div id="hbM"></div>
   <h3>🧠 Modèles installés</h3><div class="hubc" id="hbL"><span class="aide">—</span></div>
-  <h3>🎨 Création sur l'ordinateur</h3><div class="hubr"><button class="btn" id="hbLg">🎨 Logiciels de création libres</button><button class="btn" id="hbCt">🖥 Contrôle par les agents</button></div>`,r=>{
-    $('#hbLg',r).onclick=()=>vueLogiciels();$('#hbCt',r).onclick=()=>vueControle();
+  <h3>🎨 Création sur l'ordinateur</h3><div class="hubr"><button class="btn" id="hbLg">🎨 Logiciels de création libres</button><button class="btn" id="hbCt">🖥 Contrôle par les agents</button><button class="btn" id="hbTm">⌨️ Fenêtre de commande</button></div>`,r=>{
+    $('#hbLg',r).onclick=()=>vueLogiciels();$('#hbCt',r).onclick=()=>vueControle();$('#hbTm',r).onclick=()=>vueTerminal();
     const out=$('#hbE',r);
     $('#hbC',r).onclick=async()=>{
       const u=$('#hbU',r).value.trim().replace(/\/+$/,''),j=$('#hbJ',r).value.trim();
@@ -195,6 +195,82 @@ window.vueCerveaux=function(){
   return r;
 };
 if(window.PLUS)PLUS.vueCerveaux=window.vueCerveaux;
+
+/* ═══ 7. FENÊTRE DE COMMANDE (CMD, PowerShell, bash…) ══════════════════════
+   Ordinateur : via Clipia AI Hub (session dans l'app ou vraie fenêtre sur le bureau).
+   Téléphone (APK) : shell Android limité aux droits de l'application (NATIF.shell).
+   C'est la personne qui tape : pas de confirmation. Les agents passent par le Contrôle. */
+{
+  const st=document.createElement('style');
+  st.textContent=`.trm{background:var(--bg);border:1px solid var(--bord);border-radius:12px;padding:10px;height:46vh;overflow:auto;font:13px/1.45 ui-monospace,Consolas,Menlo,monospace;color:var(--texte);white-space:pre-wrap;word-break:break-word;text-align:left}
+.trm .trc{color:var(--cyan)}.trm .tre{color:var(--alerte)}
+.trl{display:flex;gap:6px;margin-top:8px}.trl input{flex:1;min-width:0;font:14px ui-monospace,Consolas,Menlo,monospace;background:var(--carte2);color:var(--texte);border:1px solid var(--bord);border-radius:12px;padding:10px 12px}.trl .btn{width:auto;margin:0}`;
+  document.head.appendChild(st);
+}
+const trmHist=()=>M.lire('trmHist',[]);
+function trmLigne(inp,envoyer){
+  let pos=-1;
+  inp.onkeydown=e=>{
+    const h=trmHist();
+    if(e.key==='Enter'){e.preventDefault();const v=inp.value;inp.value='';pos=-1;if(v.trim()){const n=h.filter(x=>x!==v);n.unshift(v);M.ecrire('trmHist',n.slice(0,100))}envoyer(v)}
+    else if(e.key==='ArrowUp'){e.preventDefault();if(pos<h.length-1){pos++;inp.value=h[pos]}}
+    else if(e.key==='ArrowDown'){e.preventDefault();if(pos>0){pos--;inp.value=h[pos]}else{pos=-1;inp.value=''}}
+  };
+}
+function trmAjout(box,t,cls){const sp=document.createElement('span');if(cls)sp.className=cls;sp.textContent=t;box.appendChild(sp);
+  while(box.childNodes.length>4000)box.removeChild(box.firstChild);box.scrollTop=box.scrollHeight}
+
+async function vueTerminal(){
+  if(NATIF&&NATIF.shell)return vueTerminalAndroid();
+  libre(`<h2>⌨️ Fenêtre de commande</h2><p class="aide">Tape tes commandes toi-même (CMD, PowerShell, bash…) sur ton ordinateur, via Clipia AI Hub. C'est toi qui décides : rien n'est demandé quand c'est toi qui tapes. Les commandes des agents, elles, demandent toujours ton accord.</p>
+   <div id="trO"><div class="hubc"><span class="aide">${hubPret()?'Je regarde les fenêtres de commande de ton ordinateur…':'Il faut Clipia AI Hub sur ton ordinateur : dans le navigateur seul, une page web ne peut pas lancer de commandes (le navigateur l\'interdit).'}</span>${hubPret()?'':'<div class="hubr"><button class="btn p" id="trH">💠 Connecter Clipia AI Hub</button></div>'}</div></div>`,async r=>{
+    const h=$('#trH',r);if(h)h.onclick=vueHub;if(!hubPret())return;
+    const O=$('#trO',r);let d;
+    try{({j:d}=await hubApi('/api/terminal'))}catch(e){O.innerHTML='<div class="hubc ko">'+esc(e.message)+'</div>';return}
+    if(!d.shells.length){O.innerHTML='<div class="hubc ko">Aucune fenêtre de commande trouvée sur cet ordinateur.</div>';return}
+    O.innerHTML=`<div class="hubc"><div class="champ"><label>Fenêtre de commande (${esc(d.systeme)})</label><select id="trS">${d.shells.map(s=>`<option value="${esc(s.id)}">${esc(s.nom)}</option>`).join('')}</select></div>
+      <div class="hubr"><button class="btn p" id="trN">▶ Ouvrir dans Clipia</button><button class="btn" id="trF">🪟 Ouvrir une vraie fenêtre sur l'ordinateur</button></div>
+      ${d.sessions.filter(s=>s.ouverte).length?'<p class="aide" style="margin-top:8px">Déjà ouvertes : '+d.sessions.filter(s=>s.ouverte).map(s=>`<a href="#" data-rep="${esc(s.id)}">${esc(s.nom)}</a>`).join(' · ')+'</p>':''}</div>
+      <div id="trZ"></div>`;
+    $('#trF',O).onclick=async()=>{try{await hubApi('/api/terminal/fenetre',{method:'POST',corps:{shell:$('#trS',O).value}});toast('Fenêtre ouverte sur ton ordinateur.',2200)}catch(e){toast('<span class="ko">'+esc(e.message)+'</span>')}};
+    $('#trN',O).onclick=async()=>{try{const {j:s}=await hubApi('/api/terminal/sessions',{method:'POST',corps:{shell:$('#trS',O).value}});brancher(s.id,s.nom)}catch(e){toast('<span class="ko">'+esc(e.message)+'</span>')}};
+    O.querySelectorAll('[data-rep]').forEach(a=>a.onclick=e=>{e.preventDefault();brancher(a.dataset.rep,a.textContent)});
+    function brancher(id,nom){
+      const Z=$('#trZ',O);
+      Z.innerHTML=`<div class="hubm" style="margin:6px 0"><b>${esc(nom)}</b><span style="display:flex;gap:6px"><button class="btn mini" style="width:auto;margin:0" id="trC">Ctrl+C</button><button class="btn mini" style="width:auto;margin:0" id="trX">Fermer</button></span></div>
+        <div class="trm" id="trB"></div><div class="trl"><input id="trI" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tape une commande puis Entrée (↑ ↓ : historique)"><button class="btn p" id="trE">↵</button></div>`;
+      const B=$('#trB',Z),I=$('#trI',Z);let depuis=0,vivant=true;
+      const envoyer=async v=>{trmAjout(B,'> '+v+'\n','trc');try{await hubApi('/api/terminal/sessions/'+id+'/entree',{method:'POST',corps:{texte:v}})}catch(e){trmAjout(B,e.message+'\n','tre')}};
+      trmLigne(I,envoyer);$('#trE',Z).onclick=()=>{const v=I.value;I.value='';envoyer(v);I.focus()};
+      $('#trC',Z).onclick=()=>hubApi('/api/terminal/sessions/'+id+'/interrompre',{method:'POST',corps:{}}).catch(()=>{});
+      $('#trX',Z).onclick=async()=>{vivant=false;await hubApi('/api/terminal/sessions/'+id,{method:'DELETE'}).catch(()=>{});Z.innerHTML=''};
+      (async function lire(){
+        if(!vivant||!document.body.contains(B))return;
+        try{const {j}=await hubApi('/api/terminal/sessions/'+id+'/sortie?depuis='+depuis);if(j.coupe)trmAjout(B,'[…début coupé…]\n','tre');if(j.texte)trmAjout(B,j.texte);depuis=j.fin;if(!j.ouverte){vivant=false;return}}
+        catch(e){trmAjout(B,e.message+'\n','tre');vivant=false;return}
+        setTimeout(lire,400);
+      })();
+      I.focus();
+    }
+  });
+}
+
+/* Téléphone : shell Android de l'application (pas de droits administrateur). */
+function vueTerminalAndroid(){
+  libre(`<h2>⌨️ Fenêtre de commande (Android)</h2><p class="aide">Shell Android de Clipia : commandes de base (ls, cat, cd, ping, getprop…), avec les seuls droits de l'application. Pas d'accès administrateur (root), ni aux fichiers des autres applications. Pour CMD ou PowerShell, utilise Clipia sur ton ordinateur avec Clipia AI Hub.</p>
+   <div class="trm" id="trB"></div><div class="trl"><input id="trI" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Commande puis Entrée"><button class="btn p" id="trE">↵</button></div>`,r=>{
+    const B=$('#trB',r),I=$('#trI',r);let dossier='';
+    const envoyer=v=>{if(!v.trim())return;trmAjout(B,(dossier||'~')+' $ '+v+'\n','trc');
+      const id='sh'+Date.now()+Math.random().toString(36).slice(2,6);
+      window.__clipiaShellAttente=window.__clipiaShellAttente||{};
+      window.__clipiaShellAttente[id]=(ok,sortie,code,dos)=>{if(dos)dossier=dos;trmAjout(B,sortie+(sortie&&!sortie.endsWith('\n')?'\n':''),ok&&code===0?'':'tre');if(!ok||code)trmAjout(B,'[code '+code+']\n','tre')};
+      NATIF.shell(id,v,dossier)};
+    if(!window.__clipiaShell)window.__clipiaShell=(id,ok,sortie,code,dos)=>{const f=(window.__clipiaShellAttente||{})[id];if(f){delete window.__clipiaShellAttente[id];f(ok,sortie,code,dos)}};
+    trmLigne(I,envoyer);$('#trE',r).onclick=()=>{const v=I.value;I.value='';envoyer(v);I.focus()};
+    envoyer('pwd');
+  });
+}
+
 if(window.OUTILS_PLUS){
   const o=OUTILS_PLUS.find(x=>x.id==='cerveaux');if(o)o.ouvrir=window.vueCerveaux;
   if(!OUTILS_PLUS.some(x=>x.id==='hub'))OUTILS_PLUS.splice(2,0,{id:'hub',ico:'💠',nom:'Clipia AI Hub (ton ordinateur)',ouvrir:vueHub});
@@ -316,9 +392,10 @@ async function vueControle(){
 
 if(window.OUTILS_PLUS){
   if(!OUTILS_PLUS.some(x=>x.id==='logiciels'))OUTILS_PLUS.splice(3,0,{id:'logiciels',ico:'🎨',nom:'Logiciels de création (libres)',ouvrir:vueLogiciels});
+  if(!OUTILS_PLUS.some(x=>x.id==='terminal'))OUTILS_PLUS.splice(5,0,{id:'terminal',ico:'⌨️',nom:'Fenêtre de commande (CMD, PowerShell, bash)',ouvrir:vueTerminal});
   if(!NATIF&&!OUTILS_PLUS.some(x=>x.id==='controle'))OUTILS_PLUS.splice(4,0,{id:'controle',ico:'🖥',nom:'Contrôle de l\'ordinateur par les agents',ouvrir:vueControle});
   if(window.PLUS&&PLUS.majTiroir)try{PLUS.majTiroir()}catch(e){}
 }
-window.PLUS=Object.assign(window.PLUS||{},{vueLogiciels,vueControle});
+window.PLUS=Object.assign(window.PLUS||{},{vueLogiciels,vueControle,vueTerminal});
 window.PLUS=Object.assign(window.PLUS||{},{vueHub,hubApi});
 try{if(window.PLUS&&PLUS.remplirMoteurs)PLUS.remplirMoteurs()}catch(e){}

@@ -124,3 +124,17 @@ Bouton ⛔ **Arrêt d'urgence** : refuse immédiatement toute action. Tout est n
 Accessibilité et Enregistrement de l'écran ; clics : `brew install cliclick`. Linux : `xdotool`.
 Sur Android, une application ordinaire ne peut pas prendre le contrôle du téléphone : Clipia ouvre
 les applications, sans les piloter.
+
+## Fenêtre de commande (CMD, PowerShell, bash…)
+
+Menu de gauche → ⌨️ **Fenêtre de commande**, ou écran 💠 Clipia AI Hub → ⌨️.
+Choisis la fenêtre (CMD, PowerShell, PowerShell 7, Git Bash, WSL sous Windows ; ton shell, bash, zsh…
+sous Linux et macOS), puis **Ouvrir dans Clipia** (tu tapes dans l'app, ↑ ↓ pour l'historique,
+bouton Ctrl+C) ou **Ouvrir une vraie fenêtre sur l'ordinateur**.
+
+- C'est toi qui tapes : aucune confirmation. Une commande lancée par un agent demande toujours ton accord.
+- Il faut Clipia AI Hub : dans le navigateur seul, c'est impossible.
+- Sur le téléphone (APK) : shell Android limité aux droits de l'application (pas de root).
+- API : `GET /api/terminal`, `POST /api/terminal/sessions {shell}`, `POST …/sessions/{id}/entree {texte}`,
+  `GET …/sessions/{id}/sortie?depuis=N`, `POST …/sessions/{id}/interrompre`, `DELETE …/sessions/{id}`,
+  `POST /api/terminal/fenetre {shell}`.

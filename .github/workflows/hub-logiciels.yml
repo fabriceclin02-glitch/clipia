@@ -71,3 +71,31 @@ jobs:
           path: |
             res-logiciels.json
             donnees-hub/captures/*.png
+
+  fenetre-de-commande:
+    name: Fenêtre de commande ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Linux (zsh, xterm, écran virtuel)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq zsh xterm xvfb
+          xvfb-run -a python hub/tests/e2e_terminal.py --fenetre --sortie res-terminal.json
+      - name: Windows (CMD, PowerShell, pwsh, Git Bash…) et macOS (zsh, bash…)
+        if: runner.os != 'Linux'
+        run: python hub/tests/e2e_terminal.py --fenetre --sortie res-terminal.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: terminal-${{ matrix.os }}
+          path: res-terminal.json

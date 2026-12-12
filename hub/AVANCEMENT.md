@@ -68,6 +68,21 @@ Non testé : clics souris réels (code présent : Win32, xdotool, cliclick), les
 installés pour de vrai (seul VSCodium l'a été ; les identifiants des autres sont vérifiés),
 l'APK sur un vrai téléphone (ouvrir F-Droid / lancer une appli).
 
+## Fenêtre de commande (12 déc. 2026, job `fenetre-de-commande` de `hub-logiciels.yml`)
+
+C'est la personne qui tape : pas de confirmation. Les commandes des agents passent toujours par le
+Contrôle (accord obligatoire). Refusée quand le hub est ouvert au réseau (`--reseau`).
+
+| Version de Clipia | Ce qui est possible |
+|---|---|
+| App sur ordinateur + Clipia AI Hub | CMD, Windows PowerShell, PowerShell 7, Git Bash, WSL (s'ils sont installés) ; bash, zsh, sh, fish sous Linux/macOS. Dans l'app ou en vraie fenêtre sur le bureau. |
+| Navigateur seul, sans le hub | Rien : une page web ne peut pas lancer de commandes. L'écran l'explique. |
+| APK Android | Shell Android de l'application (ls, cat, cd, ping, getprop…), sans root, 60 s max par commande. |
+
+Testé : sandbox Linux (54 tests unitaires, e2e bash/sh, écran de l'app dans Chrome : commande,
+`cd`, Ctrl+C puis nouvelle commande). Résultats Windows/macOS : voir le job CI (rempli après le passage).
+Non testé : le shell Android sur un vrai téléphone ou un émulateur (le code compile dans la CI de l'APK).
+
 ## Limites connues (dites franchement)
 
 - NPU : détecté et affiché, pas utilisé (aucun des trois moteurs ne s'en sert ici).

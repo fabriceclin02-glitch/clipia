@@ -19,7 +19,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import PORT_DEFAUT, VERSION, chemins, logiciels, memoire
+from . import PORT_DEFAUT, VERSION, chemins, logiciels, memoire, terminal
 from .gestionnaire import Gestionnaire
 from .moteurs import ErreurMoteur
 
@@ -218,6 +218,33 @@ class Requete(BaseHTTPRequestHandler):
             if self._corps().get("confirme") is not True:
                 return self._json(409, {"erreur": "Confirmation requise avant de désinstaller."})
             return self._json(200, logiciels.desinstaller(p[3]))
+        # — fenêtre de commande (c'est la personne qui tape : pas de confirmation) —
+        if p[1:3] == ["api", "terminal"]:
+            if self.reseau:
+                return self._json(403, {"erreur": "Fenêtre de commande désactivée quand le hub est ouvert au réseau."})
+            tm = g.terminaux
+            if chemin == "/api/terminal" and verbe == "GET":
+                return self._json(200, {"systeme": terminal.SYSTEME, "shells": [{k: s[k] for k in ("id", "nom")} for s in terminal.shells()],
+                                        "sessions": tm.liste()})
+            if chemin == "/api/terminal/fenetre" and verbe == "POST":
+                return self._json(200, terminal.ouvrir_fenetre(str(self._corps().get("shell", ""))))
+            if chemin == "/api/terminal/sessions" and verbe == "POST":
+                c = self._corps()
+                return self._json(200, tm.ouvrir(str(c.get("shell", "")), c.get("dossier")))
+            if len(p) >= 5 and p[3] == "sessions":
+                try:
+                    s = tm.get(p[4])
+                except KeyError as e:
+                    return self._json(404, {"erreur": str(e.args[0])})
+                if len(p) == 5 and verbe == "DELETE":
+                    return self._json(200, tm.fermer(p[4]))
+                if len(p) == 6 and p[5] == "sortie" and verbe == "GET":
+                    return self._json(200, s.lire(int((q.get("depuis") or ["0"])[0])))
+                if len(p) == 6 and p[5] == "entree" and verbe == "POST":
+                    c = self._corps()
+                    return self._json(200, s.ecrire(str(c.get("texte", "")), c.get("ligne", True) is not False))
+                if len(p) == 6 and p[5] == "interrompre" and verbe == "POST":
+                    return self._json(200, s.interrompre())
         # — contrôle de l'ordinateur par les agents —
         ct = g.controle
         if chemin == "/api/controle/action" and verbe == "POST":

@@ -280,6 +280,31 @@ class TestServeur(unittest.TestCase):
         b = r.read()
         return r.status, dict(r.getheaders()), b
 
+    def test_terminal_session(self):
+        s, _, b = self.req("GET", "/api/terminal")
+        self.assertEqual(s, 200)
+        sh = json.loads(b)["shells"]
+        self.assertTrue(sh)
+        self.assertEqual(self.req("GET", "/api/terminal", jeton=False)[0], 401)
+        s, _, b = self.req("POST", "/api/terminal/sessions", {"shell": sh[0]["id"]})
+        self.assertEqual(s, 200, b)
+        i = json.loads(b)["id"]
+        self.req("POST", f"/api/terminal/sessions/{i}/entree", {"texte": "echo clipia-terminal"})
+        t, fin = "", time.time() + 20
+        while "clipia-terminal" not in t and time.time() < fin:
+            time.sleep(0.3)
+            t = json.loads(self.req("GET", f"/api/terminal/sessions/{i}/sortie?depuis=0")[2])["texte"]
+        self.assertIn("clipia-terminal", t)
+        self.assertEqual(self.req("DELETE", f"/api/terminal/sessions/{i}")[0], 200)
+        self.assertEqual(self.req("GET", f"/api/terminal/sessions/{i}/sortie")[0], 404)
+
+    def test_terminal_refuse_en_mode_reseau(self):
+        self.srv.RequestHandlerClass.reseau = True
+        try:
+            self.assertEqual(self.req("GET", "/api/terminal")[0], 403)
+        finally:
+            self.srv.RequestHandlerClass.reseau = False
+
     def test_etat_sans_code(self):
         s, _, b = self.req("GET", "/api/etat", jeton=False)
         self.assertEqual(s, 200)
