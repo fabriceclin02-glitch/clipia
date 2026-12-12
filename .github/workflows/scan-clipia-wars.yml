@@ -1,0 +1,97 @@
+name: Scan Clipia Wars (exécutable Windows)
+# Construit Scan-Clipia-Wars.exe sur un vrai Windows, le teste (scan à blanc en lecture seule,
+# rapport PDF, lancement de la fenêtre, API), puis le publie dans la release scan-clipia-wars-v<version>.
+on:
+  push:
+    paths: ['scan-clipia-wars/**', '.github/workflows/scan-clipia-wars.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: scan-clipia-wars
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Dépendances
+        run: python -m pip install --upgrade pip pyinstaller pywebview pillow
+      - name: Tests de la logique
+        run: python tests/test_regles.py
+      - name: Construction de l'exécutable
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --noconsole --uac-admin `
+            --name Scan-Clipia-Wars --icon app/ui/icone.png --version-file version.txt `
+            --add-data "app/ui;ui" --paths app app/scan_clipia_wars.py
+          Get-Item dist/Scan-Clipia-Wars.exe | Format-List Name,Length
+      - name: Test 1 - scan complet à blanc (lecture seule) + rapport PDF
+        run: |
+          $d = Join-Path $PWD 'autotest'
+          $p = Start-Process dist/Scan-Clipia-Wars.exe -ArgumentList '--autotest', "`"$d`"" -PassThru -Wait
+          "Code de sortie : $($p.ExitCode)"
+          Get-ChildItem $d | Format-Table Name,Length
+          $r = Get-Content "$d/autotest.json" -Raw | ConvertFrom-Json
+          $r | ConvertTo-Json -Depth 4
+          if(-not $r.pdf){ throw 'Le rapport PDF n a pas ete cree' }
+          if($r.disque_fichiers -lt 1000){ throw 'Le parcours du disque n a presque rien compte' }
+          $j = Get-Content "$d/resultats.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+          'Services (8 premiers) :'; $j.services | Select-Object -First 8 | % { "  $($_.nom) | $($_.chemin) | sig=$($_.signature) | ed=$($_.editeur)" }
+          'Diagnostic signature :'; powershell.exe -NoProfile -Command "try { (Get-AuthenticodeSignature -LiteralPath C:\Windows\System32\alg.exe -ErrorAction Stop).Status } catch { 'ERREUR ' + `$_.Exception.Message }"
+          python -c "import sys,json;sys.path.insert(0,'app');import winutil;print(winutil.signatures([r'C:\Windows\System32\alg.exe',r'C:\Windows\System32\cmd.exe']));print('stderr:',winutil.DERNIERE_ERREUR)"
+          'Demarrage :'; $j.demarrage | % { "  $($_.nom) | $($_.niveau) | $($_.raisons -join ' / ')" }
+          'Suspects :'; $j.suspects | % { "  $($_.categorie) $($_.nom) | $($_.niveau) | $($_.raisons -join ' / ')" }
+          if(-not $r.ps_multiligne){ throw 'Les scripts PowerShell sur plusieurs lignes ne marchent pas' }
+          if($r.surveillance_mode -notin @('trace','sondage')){ throw "Surveillance des fenetres CMD en echec : $($r.surveillance_diag)" }
+          if($r.signatures_lues -lt 1){ throw 'Aucune signature numerique lue' }
+          if(-not $r.defender_present){ Write-Warning "Etat Defender illisible sur ce runner : $($r.defender_diag)" }
+          if($r.erreurs.PSObject.Properties.Count -gt 0){ throw "Parties du scan en erreur : $($r.erreurs | ConvertTo-Json)" }
+      - name: Test 2 - lancement normal (fenêtre) et API
+        run: |
+          $data = Join-Path $env:LOCALAPPDATA 'ScanClipiaWars'
+          Remove-Item "$data/adresse.txt" -ErrorAction SilentlyContinue
+          $p = Start-Process dist/Scan-Clipia-Wars.exe -PassThru
+          for($i=0; $i -lt 60 -and -not (Test-Path "$data/adresse.txt"); $i++){ Start-Sleep 1 }
+          $url = Get-Content "$data/adresse.txt"; $u = [uri]$url; $jeton = $u.Query.Substring(3); $base = "http://$($u.Authority)"
+          "Adresse : $base"
+          $h = @{ 'X-Jeton' = $jeton }
+          $page = Invoke-WebRequest "$base/" -UseBasicParsing
+          if($page.Content -notmatch 'Scan Clipia Wars'){ throw 'Page d accueil absente' }
+          try { Invoke-RestMethod "$base/api/info"; throw 'API ouverte sans jeton !' } catch { if($_.Exception.Message -like '*sans jeton*'){ throw } ; 'API refusee sans jeton : OK' }
+          Invoke-RestMethod "$base/api/info" -Headers $h | ConvertTo-Json
+          Invoke-RestMethod "$base/api/scan" -Method Post -Headers $h -Body '{"duree_disque":40}' -ContentType 'application/json' | ConvertTo-Json
+          Start-Sleep 12
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $bmp.Save("$PWD/capture-fenetre.png")
+          do { Start-Sleep 3; $e = Invoke-RestMethod "$base/api/etat" -Headers $h; "$($e.pct) % $($e.message)" } while(-not $e.fini)
+          $res = Invoke-RestMethod "$base/api/resultats" -Headers $h
+          "Demarrage: $(@($res.demarrage).Count)  Taches: $(@($res.taches).Count)  Services: $(@($res.services).Count)  Processus: $(@($res.processus).Count)  Programmes: $(@($res.programmes).Count)"
+          "Fenetres de l application : " + ((Get-Process | ? { $_.MainWindowTitle -like '*Clipia*' } | % { "$($_.ProcessName): $($_.MainWindowTitle)" }) -join ' | ')
+          if($p.HasExited){ throw 'L application s est fermee toute seule' }
+          Invoke-RestMethod "$base/api/quitter" -Method Post -Headers $h -Body '{}' -ContentType 'application/json' | Out-Null
+          Start-Sleep 4
+          if(-not $p.HasExited){ Stop-Process -Id $p.Id -Force; Write-Warning 'Ne s est pas ferme apres Quitter' } else { 'Fermeture par Quitter : OK' }
+      - name: Empreinte
+        run: (Get-FileHash dist/Scan-Clipia-Wars.exe -Algorithm SHA256).Hash + '  Scan-Clipia-Wars.exe' | Out-File -Encoding ascii dist/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Scan-Clipia-Wars
+          path: |
+            scan-clipia-wars/dist/Scan-Clipia-Wars.exe
+            scan-clipia-wars/dist/SHA256.txt
+            scan-clipia-wars/autotest/
+            scan-clipia-wars/capture-fenetre.png
+      - name: Publier la release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          $v = (Select-String -Path app/rapport.py -Pattern 'VERSION = "(.+)"').Matches[0].Groups[1].Value
+          $tag = "scan-clipia-wars-v$v"
+          $notes = "Scan Clipia Wars $v : analyse, nettoyage et réparation de Windows aux couleurs de Clipia. Scan en lecture seule, actions seulement sur ce que tu coches, point de restauration avant, journal, rapport PDF. Ce n'est pas un antivirus à signatures : il s'appuie sur Microsoft Defender. Windows peut afficher « Windows a protégé votre ordinateur » (exécutable non signé) : Informations complémentaires puis Exécuter quand même."
+          gh release view $tag 2>$null
+          if($LASTEXITCODE -eq 0){ gh release upload $tag dist/Scan-Clipia-Wars.exe dist/SHA256.txt --clobber }
+          else { gh release create $tag dist/Scan-Clipia-Wars.exe dist/SHA256.txt --title "Scan Clipia Wars $v" --notes $notes --target $env:GITHUB_SHA --latest=false }
