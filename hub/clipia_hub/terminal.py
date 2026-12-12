@@ -96,9 +96,10 @@ def _commande(s: dict) -> tuple[list[str] | str, str | None]:
     et texte envoyé au démarrage."""
     i, c = s["id"], s["chemin"]
     if i == "cmd":
-        # la page de code UTF-8 est posée AVANT de démarrer le cmd de la session (entrée et sortie en UTF-8) ;
-        # /Q : n'écho pas les commandes
-        return f'"{c}" /D /S /C "chcp 65001 >NUL && "{c}" /Q"', None
+        # la page de code est posée AVANT de démarrer le cmd de la session ; /Q : n'écho pas les commandes
+        # cmd lit l'entrée octet par octet : en UTF-8 (65001) les accents tapés sont perdus.
+        # On prend donc la page Windows-1252 (français, accents), entrée et sortie dans ce codage.
+        return f'"{c}" /D /S /C "chcp 1252 >NUL && "{c}" /Q"', None
     if i in ("powershell", "pwsh"):
         # lit les commandes une par une sur l'entrée standard
         init = "[Console]::OutputEncoding=[Text.Encoding]::UTF8; $OutputEncoding=[Text.Encoding]::UTF8; $ProgressPreference='SilentlyContinue'\n"
@@ -143,6 +144,7 @@ class Session:
         self.verrou = threading.Lock()
         self.vu = time.time()
         self.debut = time.time()
+        self.encodage = "cp1252" if (SYSTEME == "Windows" and s["id"] == "cmd") else "utf-8"
         self._demarrer()
 
     def _demarrer(self):
@@ -162,7 +164,7 @@ class Session:
             self.ecrire(init, ajouter_ligne=False)
 
     def _lire(self, proc):
-        dec = __import__("codecs").getincrementaldecoder("utf-8")(errors="replace")
+        dec = __import__("codecs").getincrementaldecoder(self.encodage)(errors="replace")
         while True:
             b = proc.stdout.read1(65536) if hasattr(proc.stdout, "read1") else proc.stdout.read(4096)
             if not b:
@@ -191,7 +193,7 @@ class Session:
             texte += "\n"
         if SYSTEME == "Windows":
             texte = texte.replace("\r\n", "\n").replace("\n", "\r\n")
-        self.proc.stdin.write(texte.encode("utf-8"))
+        self.proc.stdin.write(texte.encode(self.encodage, errors="replace"))
         self.proc.stdin.flush()
         return {"ok": True}
 
@@ -247,6 +249,10 @@ class Session:
                     os.killpg(self.proc.pid, signal.SIGKILL)
             except Exception:  # noqa: BLE001
                 self.proc.kill()
+            try:
+                self.proc.wait(10)
+            except Exception:  # noqa: BLE001
+                pass
         return {"ok": True}
 
     def vers_dict(self) -> dict:
