@@ -1,11 +1,20 @@
-APK testee : telechargements/Clipia-X10-10.1.0.apk (f353eac8fdb2a5a10e64c17c5c116e3fb57573e1b4a93e5eb308c7801db6c40c)
+APK testee : telechargements/Clipia-X10-10.3.0.apk (44764c26c5351418a789cac5f083269bd426ce1f1d327c9868522731cdc68538)
 Emulateur : Android 14, Physical size: 1080x2400
 INSTALLATION : OK
-Version installee : versionName=10.1.0
-LANCEMENT : Status: ok LaunchState: COLD TotalTime: 4856 
-PROCESSUS APRES 25 s : vivant (pid 2785)
-Textes visibles : text="Clipia X10" text="Sphère 3D de Clipia" text="vendredi 11 décembre · 16:07" text="Rechercher" text="☁️" text="5°" text="Couvert · Flize · vent 12 km/h" text="sam. &#127782; 1/4°&#10;dim. &#127783; 3/9°" text="&#127897;" text="Parler" text="✨" text="Créer" text="&#128736;" text="Studio" text="&#129513;" text="Agents" text="&#127980;" text="Store" text="&#128241;" text="Mon PC" text="&#128172;"
+Version installee : versionName=10.3.0
+LANCEMENT : Status: ok LaunchState: COLD TotalTime: 6178 
+PROCESSUS APRES 25 s : vivant (pid 3355)
+Textes visibles : 
+PRESENTATION +3s : processus 3355
+PRESENTATION +6s : processus 3355
+PRESENTATION +9s : processus 3355
+PRESENTATION +12s : processus 3355
+PRESENTATION +15s : processus 3355
+PRESENTATION +18s : processus 3355
+PRESENTATION +21s : processus 3355
+PRESENTATION +24s : processus 3355
+Erreurs pendant la présentation : 15 lignes (voir logcat-presentation-erreurs.txt)
 Onglet Chat : appui (694,2257)
-CHAT : page ouverte (agents ou réglages visibles dans l'arbre d'accessibilité)
-PROCESSUS A LA FIN : 2785
+CHAT : texte non lu dans l'arbre d'accessibilité, voir la capture 3-chat.png
+PROCESSUS A LA FIN : 3355
 PLANTAGE : aucun FATAL EXCEPTION dans le logcat
