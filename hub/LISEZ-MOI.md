@@ -1,0 +1,89 @@
+# Clipia AI Hub
+
+Le programme local du **Clipia Universal AI Hub** (cahier des charges : [CAHIER-DES-CHARGES.md](CAHIER-DES-CHARGES.md),
+avancement : [AVANCEMENT.md](AVANCEMENT.md)).
+
+Une page web ne peut ni lire le matériel ni installer Ollama. Ce petit programme gratuit le fait
+sur l'ordinateur, et Clipia X10 (app web ou APK) s'y connecte par une API locale.
+
+## Installer
+
+| Système | Comment |
+|---|---|
+| Windows 10 / 11 | Télécharger `Clipia-AI-Hub-Windows.exe` dans la [version clipia-hub-v0.1.0](https://github.com/fabriceclin02-glitch/clipia/releases/tag/clipia-hub-v0.1.0) et double-cliquer. Ou PowerShell : `installer/installer-windows.ps1` (raccourci menu Démarrer). |
+| Linux x86-64 | `bash installer/installer.sh` (installe `~/.local/bin/clipia-hub`, sans sudo) |
+| macOS Apple Silicon | `bash installer/installer.sh` |
+| Autre (Linux ARM, macOS Intel…) | Python 3.10+ : `cd hub && python3 -m clipia_hub` |
+
+L'exécutable n'est pas signé : Windows SmartScreen affiche « Windows a protégé votre ordinateur »
+→ « Informations complémentaires » → « Exécuter quand même ».
+
+## Utiliser
+
+1. Lancer Clipia AI Hub : une fenêtre affiche l'adresse (`http://127.0.0.1:8765`) et le **code du hub**,
+   et la page du hub s'ouvre dans le navigateur.
+2. Sur cette page, **« Ouvrir Clipia et connecter le hub »** : Clipia X10 s'ouvre déjà connecté.
+   (À la main : Clipia → menu → 💠 Clipia AI Hub, coller l'adresse et le code.)
+3. Dans Clipia AI Hub : diagnostic de l'ordinateur, profil (léger / standard / performance),
+   moteurs conseillés, **Installer** (le plan s'affiche et demande ta confirmation), **Démarrer**,
+   télécharger un modèle Ollama, puis **Utiliser** : le cerveau « 💠 AI Hub » apparaît dans
+   la liste des cerveaux, par catégorie et par agent.
+
+## Ce que fait le hub (phases 1 et 2)
+
+- **Diagnostic matériel** : système et version, architecture (x86-64 / ARM64), processeur (cœurs,
+  fréquence, AVX/AVX2/NEON), RAM totale et libre, cartes graphiques et VRAM (nvidia-smi, sysfs,
+  registre Windows, system_profiler), CUDA / ROCm / Vulkan / Metal / DirectML, NPU (signalé),
+  disque libre, bibliothèques (VC++ sous Windows, glibc sous Linux), Docker, Internet.
+- **Mémoire réellement nécessaire** à un modèle : poids + cache du contexte + tampons, et verdict
+  compatible / avec restrictions / lent / incompatible.
+- **Moteurs** (installés seulement à la demande, jamais tous) :
+  - Ollama : version officielle GitHub, empreinte vérifiée ; Windows = installateur officiel silencieux
+    (dossier utilisateur), Linux et macOS = archive portable dans le dossier du hub (pas de sudo) ;
+  - llama.cpp : binaires officiels, variante choisie selon le matériel (CUDA, Vulkan, Metal, processeur) ;
+  - LocalAI : binaire officiel sous Linux et macOS ; sous Windows, image Docker officielle si Docker
+    tourne, sinon Ollama ou llama.cpp sont proposés à la place.
+- **API commune compatible OpenAI** : `/v1/models`, `/v1/chat/completions` (avec flux),
+  `/v1/embeddings`. Les modèles s'appellent `moteur/nom`, ex. `ollama/qwen3:0.6b`.
+
+## Sécurité
+
+- Écoute sur `127.0.0.1` seulement ; en-tête Host vérifié ; CORS limité au site de Clipia et à localhost.
+- Code secret obligatoire pour toutes les routes sauf `/api/etat`.
+- Téléchargements HTTPS uniquement, depuis une liste blanche (GitHub, Ollama, Hugging Face),
+  redirections comprises ; empreinte SHA-256 vérifiée quand GitHub la publie ; reprise après coupure.
+- Archives vérifiées (aucun fichier ne peut sortir du dossier) ; aucun script tiers exécuté.
+- Installation et suppression refusées sans confirmation explicite.
+- Le hub n'arrête que les moteurs qu'il a lui-même lancés.
+
+## Dossier des données
+
+Windows `%LOCALAPPDATA%\ClipiaHub` · macOS `~/Library/Application Support/ClipiaHub` ·
+Linux `~/.local/share/clipia-hub` (variable `CLIPIA_HUB_DIR` pour le déplacer, par exemple sur D:).
+Contenu : `hub.sqlite3` (15 tables), `jeton.txt`, `moteurs/`, `modeles/`, `journaux/`.
+
+## API (pour les développeurs)
+
+```
+GET  /api/etat                         (sans code)
+GET  /api/materiel[?forcer=1]
+GET  /api/moteurs
+GET  /api/moteurs/{id}/plan
+POST /api/moteurs/{id}/installer       {"confirme": true}
+POST /api/moteurs/{id}/demarrer        {"modele": "...", "contexte": 4096}
+POST /api/moteurs/{id}/arreter
+GET  /api/moteurs/{id}/modeles
+POST /api/moteurs/ollama/modeles       {"nom": "qwen3:0.6b", "confirme": true}
+DEL  /api/moteurs/ollama/modeles/{nom}?confirme=1
+GET  /api/moteurs/ollama/capacites/{nom}
+POST /api/moteurs/llamacpp/importer-ollama {"nom": "qwen3:0.6b"}
+GET  /api/taches/{id}   POST /api/taches/{id}/annuler
+POST /api/estimer       {"parametres": 1.2e9, "quantification": "Q4_K_M", "contexte": 4096}
+GET  /v1/models   POST /v1/chat/completions   POST /v1/embeddings
+```
+
+## Tests
+
+- `python -m unittest discover -s hub/tests -v` : 26 tests sans Internet (faux moteur).
+- `.github/workflows/hub-ia.yml` : vrais moteurs installés par le hub et vrai modèle sur Windows,
+  Linux et macOS, puis exécutables et scripts d'installation testés.
