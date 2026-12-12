@@ -474,3 +474,14 @@ class TestControleAPI(TestServeur):
         self.assertEqual(s, 200)
         self.assertIn("gestionnaire", d)
         self.assertEqual(self.req("POST", "/api/logiciels/installer", {"ids": ["gimp"]})[0], 409)
+
+
+class TestCopieAndroidDansApp(unittest.TestCase):
+    def test_liste_android_identique(self):
+        import re as _re
+        js = (ICI.parent.parent / "app-plus" / "js" / "plus-hub.js").read_text(encoding="utf-8")
+        m = _re.search(r"const LOGICIELS_ANDROID=(\[.*?\]);\n", js)
+        self.assertIsNotNone(m)
+        app = json.loads(m.group(1))
+        cat = [{k: l[k] for k in ("id", "nom", "categories", "role", "paquet", "licence")} for l in logiciels.catalogue()["android"]]
+        self.assertEqual(app, cat)

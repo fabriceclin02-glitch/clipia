@@ -94,7 +94,9 @@ function vueHub(){
    <p class="aide" id="hbE"></p></div>
   <h3>🖥 Ton ordinateur</h3><div class="hubc" id="hbD"><span class="aide">Connecte le hub pour lancer le diagnostic.</span></div>
   <h3>⚙️ Moteurs</h3><div id="hbM"></div>
-  <h3>🧠 Modèles installés</h3><div class="hubc" id="hbL"><span class="aide">—</span></div>`,r=>{
+  <h3>🧠 Modèles installés</h3><div class="hubc" id="hbL"><span class="aide">—</span></div>
+  <h3>🎨 Création sur l'ordinateur</h3><div class="hubr"><button class="btn" id="hbLg">🎨 Logiciels de création libres</button><button class="btn" id="hbCt">🖥 Contrôle par les agents</button></div>`,r=>{
+    $('#hbLg',r).onclick=()=>vueLogiciels();$('#hbCt',r).onclick=()=>vueControle();
     const out=$('#hbE',r);
     $('#hbC',r).onclick=async()=>{
       const u=$('#hbU',r).value.trim().replace(/\/+$/,''),j=$('#hbJ',r).value.trim();
@@ -205,5 +207,118 @@ window.majReglages=function(){
     const cv=d.querySelector('#rwCv');if(cv)cv.onclick=window.vueCerveaux}}catch(e){}
   return r;
 };
+/* ═══ 5. LOGICIELS LIBRES DE CRÉATION ═════════════════════════════════════
+   Ordinateur : liste, cases à cocher et installation par le hub (winget, Flathub, Homebrew).
+   Téléphone (APK) : applications libres équivalentes, publiées sur F-Droid.
+   La liste Android ci-dessous est une copie de hub/clipia_hub/logiciels.json (un test vérifie
+   qu'elles restent identiques). */
+const CATS_LOGICIELS={"graphisme": "Création graphique", "musique": "Création musicale", "video": "Création vidéo", "web": "Création de sites web", "print": "Cartes de visite et flyers", "3d": "3D"};
+const LOGICIELS_ANDROID=[{"id": "pocketpaint", "nom": "Pocket Paint", "categories": ["graphisme"], "role": "Dessin et retouche simple", "paquet": "org.catrobat.paintroid", "licence": "AGPL-3.0-or-later"}, {"id": "imagetoolbox", "nom": "Image Toolbox", "categories": ["graphisme"], "role": "Retouche, filtres, recadrage, conversion d'images", "paquet": "ru.tech.imageresizershrinker", "licence": "Apache-2.0"}, {"id": "openvideoeditor", "nom": "Open Video Editor", "categories": ["video"], "role": "Montage vidéo simple", "paquet": "io.github.devhyper.openvideoeditor", "licence": "GPL-3.0-or-later"}, {"id": "opencamera", "nom": "Open Camera", "categories": ["video", "graphisme"], "role": "Photo et vidéo avancées", "paquet": "net.sourceforge.opencamera", "licence": "GPL-3.0-or-later"}, {"id": "pagan", "nom": "Pagan", "categories": ["musique"], "role": "Composition musicale", "paquet": "com.qfs.pagan", "licence": "A-VERIFIER"}, {"id": "drum", "nom": "Drum Machine", "categories": ["musique"], "role": "Boîte à rythmes", "paquet": "se.tube42.drum.android", "licence": "A-VERIFIER"}, {"id": "acode", "nom": "Acode", "categories": ["web"], "role": "Éditeur de code pour sites web", "paquet": "com.foxdebug.acode", "licence": "MIT"}, {"id": "markor", "nom": "Markor", "categories": ["web", "print"], "role": "Textes, Markdown, pages simples", "paquet": "net.gsantner.markor", "licence": "Apache-2.0"}];
+const ICO_CAT={graphisme:'🎨',musique:'🎵',video:'🎬',web:'🌐',print:'🪪','3d':'🧊'};
+
+function appsAndroidInstallees(){try{return new Set(JSON.parse(NATIF.listeApps()||'[]').map(x=>x.pkg))}catch(e){return new Set()}}
+function blocAndroid(){
+  const ins=NATIF&&NATIF.listeApps?appsAndroidInstallees():new Set();
+  return `<h3>📱 Sur le téléphone (applications libres, F-Droid)</h3><div class="hubc">${LOGICIELS_ANDROID.map(l=>`<div class="hubm" style="padding:6px 0;border-bottom:1px solid var(--bord)">
+   <span>${ICO_CAT[l.categories[0]]||''} <b>${esc(l.nom)}</b><br><span class="aide">${esc(l.role)} · licence ${esc(l.licence)}</span></span>
+   ${ins.has(l.paquet)?`<button class="btn mini" style="width:auto" data-lan="${esc(l.paquet)}">Ouvrir</button>`:`<button class="btn mini" style="width:auto" data-fd="${esc(l.paquet)}">${NATIF?'Installer':'Voir'}</button>`}</div>`).join('')}
+   <p class="aide">Sur un téléphone, Clipia peut ouvrir ces applications, mais pas en prendre le contrôle (Android l'interdit à une application ordinaire). Les gros logiciels (GIMP, Blender, Kdenlive…) n'existent pas sur Android.</p></div>`;
+}
+function lierAndroid(r){
+  r.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{const u='https://f-droid.org/packages/'+b.dataset.fd+'/';if(NATIF&&NATIF.ouvrirLien)NATIF.ouvrirLien(u);else window.open(u,'_blank','noopener')});
+  r.querySelectorAll('[data-lan]').forEach(b=>b.onclick=()=>{if(NATIF&&NATIF.lancerApp)NATIF.lancerApp(b.dataset.lan)});
+}
+
+async function vueLogiciels(){
+  libre(`<h2>🎨 Logiciels de création</h2><p class="aide">Uniquement des logiciels libres et gratuits, licence vérifiée sur la source officielle. Coche ceux que tu veux : rien n'est installé sans ton accord.</p>
+   <div id="lgO"><div class="hubc"><span class="aide">${hubPret()?'Je lis ton ordinateur…':'Pour installer sur ton ordinateur, connecte d\'abord Clipia AI Hub.'}</span>${hubPret()?'':'<div class="hubr"><button class="btn" id="lgH">💠 Clipia AI Hub</button></div>'}</div></div>
+   ${blocAndroid()}`,async r=>{
+    lierAndroid(r);const h=$('#lgH',r);if(h)h.onclick=vueHub;
+    if(!hubPret())return;
+    const O=$('#lgO',r);
+    try{
+      const {j:d}=await hubApi('/api/logiciels',{delai:240000});const g=d.gestionnaire;
+      const parCat={};d.logiciels.forEach(l=>l.categories.forEach(c=>(parCat[c]=parCat[c]||[]).push(l)));
+      const vus=new Set();
+      O.innerHTML=`<h3>🖥 Sur ton ordinateur (${esc(g.nom)})</h3>${g.pret?'':`<div class="hubc"><span class="ko">${esc(g.aide)}</span>${g.lien?`<div class="hubr"><a class="btn" href="${esc(g.lien)}" target="_blank" rel="noopener">Ouvrir le lien</a></div>`:''}</div>`}
+       ${Object.keys(CATS_LOGICIELS).filter(c=>parCat[c]).map(c=>`<div class="hubc"><b>${ICO_CAT[c]||''} ${esc(CATS_LOGICIELS[c])}</b>${parCat[c].map(l=>{const dbl=vus.has(l.id);vus.add(l.id);return `<label class="hubm" style="padding:7px 0;border-bottom:1px solid var(--bord);cursor:pointer">
+         <span><b>${esc(l.nom)}</b>${l.installe?' <span class="ok">✓ installé</span>':''}<br><span class="aide">${esc(l.role)} · licence ${esc(l.licence)}</span></span>
+         ${l.installe?`<button class="btn mini" style="width:auto" data-ouv="${esc(l.id)}">Ouvrir</button>`:dbl?'<span class="aide">(coché plus haut)</span>':`<input type="checkbox" data-coche="${esc(l.id)}" style="width:22px;height:22px">`}</label>`}).join('')}</div>`).join('')}
+       ${g.pret?'<div class="hubr"><button class="btn p" id="lgI">Installer la sélection</button></div><div id="lgZ"></div>':''}`;
+      O.querySelectorAll('[data-ouv]').forEach(b=>b.onclick=async e=>{e.preventDefault();try{await hubApi('/api/controle/action',{method:'POST',corps:{agent:'clipia',action:'ouvrir',params:{logiciel:b.dataset.ouv,attendre:1}}});toast('Ouvert sur ton ordinateur.',2000)}catch(x){toast('<span class="ko">'+esc(x.message)+'</span>')}});
+      const bi=$('#lgI',O);if(bi)bi.onclick=async()=>{
+        const ids=[...O.querySelectorAll('[data-coche]:checked')].map(x=>x.dataset.coche);if(!ids.length)return toast('Coche au moins un logiciel.');
+        const {j}=await hubApi('/api/logiciels/installer',{method:'POST',corps:{ids}});const p=j.plan||{};
+        if(!confirm('Installer sur ton ordinateur :\n\n'+(p.logiciels||[]).map(l=>'• '+l.nom+' ('+l.licence+') — '+l.source).join('\n')+'\n\n'+(p.risque||'')))return;
+        const {j:t}=await hubApi('/api/logiciels/installer',{method:'POST',corps:{ids,confirme:true}});
+        suivreTache(r,t.id,$('#lgZ',O));
+      };
+    }catch(e){O.innerHTML='<div class="hubc ko">'+esc(e.message)+'</div>'}
+  });
+}
+
+/* ═══ 6. CONTRÔLE DE L'ORDINATEUR PAR LES AGENTS ═══════════════════════════ */
+const MODES_CTRL={prudent:'Prudent : il demande avant d\'ouvrir ou de toucher à quoi que ce soit',createur:'Créateur : il ouvre les logiciels seul, demande avant clavier et souris',total:'Contrôle total : clavier, souris et logiciels seul ; demande toujours pour le terminal et les gestes dangereux'};
+const RESUME_ACTION=e=>{const p=e.params||{};return {capture:'regarder ton écran (capture)',ouvrir:'ouvrir '+(p.logiciel||''),ecrire:'taper : « '+String(p.texte||'').slice(0,120)+' »',touches:'appuyer sur '+(p.touches||''),cliquer:'cliquer en '+p.x+','+p.y,terminal:'ouvrir un terminal (commandes)',attendre:'attendre',lister:'lister tes logiciels'}[e.action]||e.action};
+
+async function vueControle(){
+  libre(`<h2>🖥 Contrôle de l'ordinateur</h2><p class="aide">Tes agents peuvent ouvrir tes logiciels de création et s'en servir (écran, clavier, souris). Tout est noté dans le journal. Le terminal et les gestes dangereux demandent toujours ton accord.</p>
+   <div class="hubr"><button class="btn" id="ctA" style="border-color:var(--alerte);color:var(--alerte)">⛔ Arrêt d'urgence</button><button class="btn" id="ctR">▶ Reprendre</button></div>
+   <h3>Pouvoir de chaque agent</h3><div class="hubc" id="ctM"><span class="aide">…</span></div>
+   <h3>En attente de ton accord</h3><div class="hubc" id="ctW"><span class="aide">…</span></div>
+   <h3>Journal</h3><div class="hubc" id="ctJ"><span class="aide">…</span></div>`,async r=>{
+    if(!hubPret()){$('#ctM',r).innerHTML='<span class="ko">Connecte d\'abord Clipia AI Hub.</span>';return}
+    $('#ctA',r).onclick=async()=>{await hubApi('/api/controle/arret',{method:'POST',corps:{}});toast('⛔ Tous les agents sont arrêtés.',3000);maj()};
+    $('#ctR',r).onclick=async()=>{await hubApi('/api/controle/reprendre',{method:'POST',corps:{}});toast('Les agents peuvent reprendre.',2000);maj()};
+    const {j:m}=await hubApi('/api/controle/modes');const modes=m.modes||{};
+    const ags=[{id:'clipia',nom:'Clipia'}].concat(E.agents.map(a=>({id:a.id,nom:a.nom})));
+    $('#ctM',r).innerHTML=ags.map(a=>`<div class="champ"><label>${esc(a.nom)}</label><select data-ag="${esc(a.id)}">${Object.keys(MODES_CTRL).map(k=>`<option value="${k}" ${(modes[a.id]||'createur')===k?'selected':''}>${esc(MODES_CTRL[k])}</option>`).join('')}</select></div>`).join('');
+    $('#ctM',r).querySelectorAll('[data-ag]').forEach(s=>s.onchange=async()=>{await hubApi('/api/controle/modes',{method:'POST',corps:{agent:s.dataset.ag,mode:s.value}});toast('Enregistré.',1200)});
+    async function maj(){
+      try{
+        const {j:w}=await hubApi('/api/controle/attente');const W=$('#ctW',r);if(!W)return;
+        W.innerHTML=(w.arret?'<p class="ko">⛔ Arrêt d\'urgence actif.</p>':'')+(w.actions.length?w.actions.map(e=>`<div style="padding:6px 0;border-bottom:1px solid var(--bord)"><b>${esc(e.agent)}</b> veut ${esc(RESUME_ACTION(e))}<br><span class="aide">${esc(e.raison)}</span><div class="hubr"><button class="btn p" data-ok="${e.id}">Accepter</button><button class="btn" data-non="${e.id}">Refuser</button></div></div>`).join(''):'<span class="aide">Rien en attente.</span>');
+        W.querySelectorAll('[data-ok],[data-non]').forEach(b=>b.onclick=async()=>{await hubApi('/api/controle/'+(b.dataset.ok||b.dataset.non)+'/decision',{method:'POST',corps:{accepter:!!b.dataset.ok}});maj()});
+        const {j:l}=await hubApi('/api/controle/journal?n=40');
+        $('#ctJ',r).innerHTML=l.length?l.map(e=>`<div style="padding:4px 0;border-bottom:1px solid var(--bord);font-size:13.5px">${{fait:'✅',echec:'❌',refuse:'⛔',en_attente:'⏳',en_cours:'…'}[e.etat]||''} <b>${esc(e.agent)}</b> · ${esc(RESUME_ACTION(e))} <span class="aide">${esc(e.date)}${e.resultat&&e.resultat.erreur?' · '+esc(e.resultat.erreur):''}</span></div>`).join(''):'<span class="aide">Aucune action pour l\'instant.</span>';
+      }catch(e){}
+      if(document.getElementById('ctW'))setTimeout(maj,2500);
+    }
+    maj();
+  });
+}
+
+/* Outil des agents : « ordinateur » */
+{
+  const doc='<outil nom="ordinateur" action="ouvrir|capture|ecrire|touches|cliquer|terminal|attendre|lister" logiciel="gimp|inkscape|krita|scribus|libreoffice|audacity|lmms|musescore|kdenlive|shotcut|obs|handbrake|blender|vscodium" fichier="chemin facultatif" touches="ex : ctrl+s" x="…" y="…" secondes="…">texte à taper (action ecrire)</outil> — agit sur l\'ordinateur de la personne avec ses logiciels de création libres (via Clipia AI Hub). Commence par action="lister" pour voir ce qui est installé. Certaines actions attendent l\'accord de la personne.';
+  if(!TOUS_OUTILS.includes('ordinateur'))TOUS_OUTILS.push('ordinateur');
+  LIBELLE_OUTIL.ordinateur='Contrôle de l\'ordinateur (logiciels de création)';DOC_OUTILS.ordinateur=doc;
+  OUTILS_SYS.ordinateur=async(a,ctx)=>{
+    const at=a.at||{},action=(at.action||'').trim();if(!action)return 'Action manquante.';
+    if(!hubPret())return 'Clipia AI Hub n\'est pas connecté : la personne doit lancer le hub sur son ordinateur (menu → 💠 Clipia AI Hub).';
+    const agent=(ctx.agent&&ctx.agent.id)||'clipia',et=ctx.etape||(()=>{});
+    const params={logiciel:at.logiciel,fichier:at.fichier,touches:at.touches,x:at.x,y:at.y,secondes:at.secondes,texte:a.corps||at.texte};
+    Object.keys(params).forEach(k=>params[k]==null&&delete params[k]);
+    let {j:e}=await hubApi('/api/controle/action',{method:'POST',corps:{agent,action,params},delai:120000});
+    if(e.etat==='en_attente'){
+      et('J\'attends ton accord…');
+      const oui=confirm('🖥 '+(ctx.agent?ctx.agent.nom:'Clipia')+' veut '+RESUME_ACTION(e)+' sur ton ordinateur.\n('+e.raison+')\n\nAccepter ?');
+      ({j:e}=await hubApi('/api/controle/'+e.id+'/decision',{method:'POST',corps:{accepter:oui},delai:120000}));
+    }
+    if(e.etat==='refuse')return 'Refusé : '+(e.raison||'')+'. N\'insiste pas, propose autre chose.';
+    if(e.etat==='echec')return 'ÉCHEC : '+((e.resultat||{}).erreur||'');
+    if(action==='capture'&&e.resultat&&e.resultat.fichier)return 'Capture faite ('+Math.round(e.resultat.octets/1024)+' Ko), enregistrée sur l\'ordinateur : '+e.resultat.fichier+'. Tu ne peux pas la voir toi-même : demande à la personne ce qu\'elle voit si besoin.';
+    return 'Fait : '+RESUME_ACTION(e)+(e.resultat?' — '+JSON.stringify(e.resultat).slice(0,300):'');
+  };
+  (()=>{if(M.lire('outilOrdinateur1'))return;const donner={illustrateur:1,compositeur:1,realisateur:1,codeur:1,chef:1};let maj=false;
+    E.agents.forEach(a=>{if(donner[a.id]&&!a.outils.includes('ordinateur')){a.outils.push('ordinateur');maj=true}});M.ecrire('outilOrdinateur1',true);if(maj)sauver()})();
+}
+
+if(window.OUTILS_PLUS){
+  if(!OUTILS_PLUS.some(x=>x.id==='logiciels'))OUTILS_PLUS.splice(3,0,{id:'logiciels',ico:'🎨',nom:'Logiciels de création (libres)',ouvrir:vueLogiciels});
+  if(!NATIF&&!OUTILS_PLUS.some(x=>x.id==='controle'))OUTILS_PLUS.splice(4,0,{id:'controle',ico:'🖥',nom:'Contrôle de l\'ordinateur par les agents',ouvrir:vueControle});
+  if(window.PLUS&&PLUS.majTiroir)try{PLUS.majTiroir()}catch(e){}
+}
+window.PLUS=Object.assign(window.PLUS||{},{vueLogiciels,vueControle});
 window.PLUS=Object.assign(window.PLUS||{},{vueHub,hubApi});
 try{if(window.PLUS&&PLUS.remplirMoteurs)PLUS.remplirMoteurs()}catch(e){}

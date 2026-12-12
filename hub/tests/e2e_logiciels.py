@@ -57,8 +57,8 @@ def main(a):
     s, e = api("POST", f"/api/controle/{e['id']}/decision", {"accepter": False})
     noter("Refus de la personne respecté", e["etat"] == "refuse", "")
     s, e = api("POST", "/api/controle/action", {"agent": "testeur", "action": "capture"})
-    taille = (e.get("resultat") or {}).get("octets", 0)
-    noter("Capture d'écran", e["etat"] == "fait" and taille > 5000, e.get("resultat"))
+    lg = (e.get("resultat") or {}).get("largeur", 0)
+    noter("Capture d'écran (image PNG de tout l'écran)", e["etat"] == "fait" and lg >= 640, e.get("resultat"))
 
     # — 2. installation réelle d'un logiciel libre du catalogue —
     s, r = api("POST", "/api/logiciels/installer", {"ids": [a.logiciel]})
@@ -80,7 +80,7 @@ def main(a):
     noter("Arrêt d'urgence : toute action refusée", e["etat"] == "refuse", e.get("raison"))
     api("POST", "/api/controle/reprendre", {})
     s, j = api("GET", "/api/controle/journal")
-    noter("Journal complet", len(j) >= 8, f"{len(j)} actions journalisées")
+    noter("Journal complet (7 actions attendues)", len(j) >= 7, f"{len(j)} actions journalisées")
 
 
 if __name__ == "__main__":

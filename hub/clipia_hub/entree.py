@@ -64,7 +64,11 @@ def capture() -> dict:
             raise GesteImpossible("Aucun outil de capture (installe grim, gnome-screenshot, imagemagick ou scrot).")
     if not p.exists() or p.stat().st_size < 100:
         raise GesteImpossible("La capture est vide (sous macOS : autoriser « Enregistrement de l'écran »).")
-    return {"fichier": str(p), "octets": p.stat().st_size}
+    tete = p.read_bytes()[:24]
+    if tete[:8] != b"\x89PNG\r\n\x1a\n":
+        raise GesteImpossible("La capture n'est pas une image PNG valide.")
+    largeur, hauteur = int.from_bytes(tete[16:20], "big"), int.from_bytes(tete[20:24], "big")
+    return {"fichier": str(p), "octets": p.stat().st_size, "largeur": largeur, "hauteur": hauteur}
 
 
 # ─── Windows : clavier et souris par SendInput ──────────────────────────────
