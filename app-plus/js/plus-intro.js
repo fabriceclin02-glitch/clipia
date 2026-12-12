@@ -148,6 +148,8 @@ async function ouvrirSuperAgent(){
   const _mrEl=window.majReglages;
   window.majReglages=function(){const r=_mrEl.apply(this,arguments);try{const z=document.querySelector('#v-reglages .plein')||document.getElementById('v-reglages');if(z){const o=document.getElementById('reglEleven');if(o)o.remove();
     const x10=document.getElementById('reglX10');const tmp=document.createElement('div');reglagesEleven(tmp);const el=tmp.firstChild;if(x10)x10.parentNode.insertBefore(el,x10);else z.appendChild(el);
+    if(!document.getElementById('reglBuste')){const bz=document.createElement('div');bz.id='reglBuste';bz.innerHTML=`<h3>🧍 Clipia à l'écran</h3><div class="carte-m ${busteActif()?'on':''}" style="cursor:pointer"><span class="r"></span><div><b>Clipia en buste avec la sphère au nombril</b><span>La sphère s'ouvre et elle dit « Je t'écoute » quand c'est ton tour, et disparaît pendant qu'elle répond.</span></div></div>`;
+      bz.querySelector('.carte-m').onclick=e=>{const v=!busteActif();M.ecrire('busteClipia',v);e.currentTarget.classList.toggle('on',v)};el.parentNode.insertBefore(bz,el)}
     const seg=document.getElementById('rxVm');if(seg&&!seg.querySelector('[data-v="elevenlabs"]')){const b=document.createElement('button');b.className='btn'+(lireCCi().voixMoteur==='elevenlabs'?' p':'');b.dataset.v='elevenlabs';b.textContent='🎙 Ma voix ElevenLabs';
       b.onclick=e=>{e.stopPropagation();seg.querySelectorAll('button').forEach(x=>x.classList.toggle('p',x===b));const on=el.querySelector('[data-el="on"]');if(lireCCi().voixMoteur!=='elevenlabs'&&on)on.click();el.scrollIntoView({behavior:'smooth',block:'start'})};
       seg.appendChild(b);if(lireCCi().voixMoteur==='elevenlabs')seg.querySelectorAll('button').forEach(x=>x.classList.toggle('p',x===b));seg.querySelectorAll('button:not([data-v="elevenlabs"])').forEach(x=>x.addEventListener('click',()=>{b.classList.remove('p');const on=el.querySelector('[data-el="on"]');if(on)on.classList.remove('on')}))}}}catch(e){}return r};
@@ -333,8 +335,19 @@ body.ciAssistFond #assist{background:rgba(8,10,28,.6)!important}
 
 /* scènes d'agents (comme dans la vidéo) */
 .plateau{position:relative;width:min(96vw,980px);flex:1;min-height:260px;max-height:62vh}
+.cl{position:relative;width:100%;height:100%}
+.cl .vis{position:absolute;inset:14%;border-radius:50%;overflow:hidden;border:2px solid var(--c);box-shadow:0 0 14px var(--c),0 0 30px color-mix(in srgb,var(--c) 45%,transparent);z-index:2}
+.cl .vis img{width:100%;height:100%;object-fit:cover;animation:clRespire 3.2s ease-in-out infinite}
+@keyframes clRespire{50%{transform:scale(1.05)}}
+.cl .sat{position:absolute;inset:-34% -58%;pointer-events:none;perspective:400px}
+.cl .sat.arr{z-index:1;clip-path:inset(0 0 50% 0)}.cl .sat.avt{z-index:3;clip-path:inset(50% 0 0 0)}
+.cl .sat i{position:absolute;inset:0;transform:rotateZ(var(--a)) rotateX(74deg);transform-style:preserve-3d}
+.cl .sat i svg{width:100%;height:100%;animation:clTour var(--d) linear infinite;filter:drop-shadow(0 0 3px currentColor)}
+.cl .sat i.r2{inset:10%}.cl .sat i.r2 svg{animation-direction:reverse}
+@keyframes clTour{to{transform:rotate(360deg)}}
+.cia .tete{border:none!important;background:none!important}
 .cia{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;transition:all .5s}
-.cia .tete{width:clamp(44px,9vw,92px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:1px solid var(--c);box-shadow:0 0 0 0 var(--c);transition:box-shadow .3s,transform .3s;background:radial-gradient(circle,#ffffff08,transparent 70%)}
+.cia .tete{width:clamp(54px,11vw,100px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:1px solid var(--c);box-shadow:0 0 0 0 var(--c);transition:box-shadow .3s,transform .3s;background:radial-gradient(circle,#ffffff08,transparent 70%)}
 .cia.grand .tete{width:clamp(60px,13vw,130px);border-width:2px}
 .cia.actif .tete{box-shadow:0 0 22px 2px var(--c);transform:scale(1.08)}
 .cia .tete svg{width:82%;height:82%}
@@ -392,9 +405,9 @@ body.ciAssistFond #assist{background:rgba(8,10,28,.6)!important}
 .org .n.on{opacity:1}
 .org .n.carte{background:#ffffff0d;border:1px solid #ffffff22;border-radius:14px;padding:8px 10px;width:clamp(86px,22vw,170px)}
 .org .n b{font-size:clamp(12px,3vw,20px)}.org .n small{color:#b8c0e8;font-size:clamp(10px,2.4vw,14px)}
-.org canvas{width:clamp(44px,10vw,84px);height:clamp(44px,10vw,84px)}
-.org .n.chef canvas{width:clamp(70px,15vw,120px);height:clamp(70px,15vw,120px)}
-.org .n.ss canvas{width:clamp(30px,7vw,56px);height:clamp(30px,7vw,56px)}
+.org .av{width:clamp(44px,10vw,84px);height:clamp(44px,10vw,84px)}
+.org .n.chef .av{width:clamp(70px,15vw,120px);height:clamp(70px,15vw,120px)}
+.org .n.ss .av{width:clamp(30px,7vw,56px);height:clamp(30px,7vw,56px)}
 .org svg.traits{position:absolute;inset:0;width:100%;height:100%}
 .org svg.traits path{fill:none;stroke:#9aa6ff88;stroke-width:1.5;stroke-dasharray:600;stroke-dashoffset:600;transition:stroke-dashoffset 1.2s}
 .org svg.traits path.on{stroke-dashoffset:0}
@@ -496,6 +509,30 @@ function animerVisage(cg){
 }
 
 /* ═══ TÊTES D'AGENTS (style « Cyborg Clipia » de la vidéo) ═════════════════ */
+/* ═══ AGENTS = DES CLIPIA DE COULEURS DIFFÉRENTES, ANNEAUX D'ARBORESCENCES FAÇON SATURNE ═══ */
+const hexTeinte=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return 0;const n=parseInt(m[1],16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(!d)return 0;let t=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return (t*60+360)%360};
+const anneauArbo=(c,graine)=>{let r=graine*9301+49297;const al=()=>(r=(r*9301+49297)%233280)/233280;let p='';
+  for(let i=0;i<14;i++){const a=i/14*Math.PI*2+al()*.3,x=50+44*Math.cos(a),y=50+44*Math.sin(a),l=4+al()*7,b=a+(al()-.5)*1.6;
+    const x2=x+l*Math.cos(b),y2=y+l*Math.sin(b);p+=`M${x.toFixed(1)} ${y.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    p+=`M${x2.toFixed(1)} ${y2.toFixed(1)}l${(3*Math.cos(b+.6)).toFixed(1)} ${(3*Math.sin(b+.6)).toFixed(1)}M${x2.toFixed(1)} ${y2.toFixed(1)}l${(3*Math.cos(b-.6)).toFixed(1)} ${(3*Math.sin(b-.6)).toFixed(1)}`}
+  return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="${c}" stroke-width="2.4" stroke-dasharray="7 3"/><circle cx="50" cy="50" r="38" fill="none" stroke="${c}" stroke-width=".7" opacity=".6"/><path d="${p}" stroke="${c}" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`};
+let _graineCl=1;
+function clipiaAgent(c){
+  const h=(hexTeinte(c)-215+360)%360,g=_graineCl++,c2=`hsl(${(hexTeinte(c)+60)%360} 95% 65%)`;
+  const anneaux=`<i class="r1" style="--a:${8+g%5*4}deg;--d:${7+g%4}s">${anneauArbo(c,g)}</i><i class="r2" style="--a:${-14-g%3*5}deg;--d:${11+g%5}s">${anneauArbo(c2,g+7)}</i>`;
+  return `<div class="cl" style="--c:${c}"><div class="sat arr">${anneaux}</div><div class="vis"><img src="intro/mini.jpg" alt="" style="filter:hue-rotate(${h.toFixed(0)}deg) saturate(1.25)"></div><div class="sat avt">${anneaux}</div></div>`;
+}
+const CSS_CL=`.cl{position:relative;width:100%;height:100%}
+.cl .vis{position:absolute;inset:14%;border-radius:50%;overflow:hidden;border:2px solid var(--c);box-shadow:0 0 14px var(--c),0 0 30px color-mix(in srgb,var(--c) 45%,transparent);z-index:2}
+.cl .vis img{width:100%;height:100%;object-fit:cover;animation:clRespire 3.2s ease-in-out infinite}
+@keyframes clRespire{50%{transform:scale(1.05)}}
+.cl .sat{position:absolute;inset:-34% -58%;pointer-events:none;perspective:400px}
+.cl .sat.arr{z-index:1;clip-path:inset(0 0 50% 0)}.cl .sat.avt{z-index:3;clip-path:inset(50% 0 0 0)}
+.cl .sat i{position:absolute;inset:0;transform:rotateZ(var(--a)) rotateX(74deg);transform-style:preserve-3d}
+.cl .sat i svg{width:100%;height:100%;animation:clTour var(--d) linear infinite;filter:drop-shadow(0 0 3px currentColor)}
+.cl .sat i.r2{inset:10%}.cl .sat i.r2 svg{animation-direction:reverse}
+@keyframes clTour{to{transform:rotate(360deg)}}`;
+
 function teteAgent(c){
   const id='h'+Math.random().toString(36).slice(2,7);
   return `<svg viewBox="0 0 100 100"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe0ff"/><stop offset=".35" stop-color="#8aa2f0"/><stop offset="1" stop-color="#2d3384"/></linearGradient></defs>
@@ -540,7 +577,7 @@ function zoneVide(racine){
 /* ═══ MOTEUR DE SCÈNES (comme la vidéo : agents, bulles, légende, points) ═══ */
 const COUL={kiera:'#c08bff',redacteur:'#42d7ff',graphiste:'#43e6a8',comptable:'#ffc04d',orchestrateur:'#ff4fd8',atelier:'#2fe0c8',auditeur:'#ff8a4c',secretaire:'#7aa2ff',vous:'#9aa6ff',client:'#7ae0ff',prospecteur:'#9aa6ff',da:'#ff6ba8',videaste:'#ffd34d',media:'#43e6a8'};
 function plateau(sc){
-  const ags=sc.agents.map(a=>`<div class="cia ${a.grand?'grand':''}" data-id="${a.id}" style="left:${a.x}%;top:${a.y}%;--c:${COUL[a.id]||a.c||'#9aa6ff'}"><div class="tete">${teteAgent(COUL[a.id]||a.c||'#9aa6ff')}</div><em>${esc(a.nom)}</em></div>`).join('');
+  const ags=sc.agents.map(a=>`<div class="cia ${a.grand?'grand':''}" data-id="${a.id}" style="left:${a.x}%;top:${a.y}%;--c:${COUL[a.id]||a.c||'#9aa6ff'}"><div class="tete">${clipiaAgent(COUL[a.id]||a.c||'#9aa6ff')}</div><em>${esc(a.nom)}</em></div>`).join('');
   const liens=(sc.liens||[]).map(([a,b])=>{const A=sc.agents.find(x=>x.id===a),B=sc.agents.find(x=>x.id===b);return `<line data-l="${a}-${b}" x1="${A.x}%" y1="${A.y}%" x2="${B.x}%" y2="${B.y}%"/>`}).join('');
   return `<div class="plateau"><svg class="liens">${liens}</svg>${ags}${sc.decor||''}</div>`;
 }
@@ -626,11 +663,11 @@ let _premierToucher=false;
 async function pageSociete(j){
   const zone=document.querySelector('#introX10 .scene'),leg=document.querySelector('#introX10 .legende');
   const N=[{id:'clipia',nom:'Clipia',r:'Votre bras droit',x:50,y:14,k:'chef'},
-    {id:'leo',nom:'Léo',r:'Direction',x:20,y:50,k:'carte',av:'chef'},{id:'hulotte',nom:'Hulotte',r:'Analyse',x:50,y:50,k:'carte',av:'psychologue'},{id:'caramel',nom:'Caramel',r:'Ventes',x:80,y:50,k:'carte',av:'coach'},
-    {id:'s1',x:10,y:84,k:'ss',av:'realisateur'},{id:'s2',x:30,y:90,k:'ss',av:'conteur'},{id:'s3',x:50,y:84,k:'ss',av:'illustrateur'},{id:'s4',x:66,y:90,k:'ss',av:'professeur'},{id:'s5',x:88,y:84,k:'ss',av:'conseil'}];
+    {id:'leo',c:'#ff6b6b',nom:'Léo',r:'Direction',x:20,y:50,k:'carte',av:'chef'},{id:'hulotte',c:'#ffc94f',nom:'Hulotte',r:'Analyse',x:50,y:50,k:'carte',av:'psychologue'},{id:'caramel',c:'#ff8fd1',nom:'Caramel',r:'Ventes',x:80,y:50,k:'carte',av:'coach'},
+    {id:'s1',c:'#43e6a8',x:10,y:84,k:'ss',av:'realisateur'},{id:'s2',c:'#c08bff',x:30,y:90,k:'ss',av:'conteur'},{id:'s3',c:'#4fe0d0',x:50,y:84,k:'ss',av:'illustrateur'},{id:'s4',c:'#ffd34d',x:66,y:90,k:'ss',av:'professeur'},{id:'s5',c:'#7aa2ff',x:88,y:84,k:'ss',av:'conseil'}];
   const T=[['clipia','leo'],['clipia','hulotte'],['clipia','caramel'],['leo','s1'],['leo','s2'],['hulotte','s3'],['hulotte','s4'],['caramel','s5']];
   zone.innerHTML=`<div class="org"><svg class="traits" viewBox="0 0 100 100" preserveAspectRatio="none">${T.map(([a,b])=>{const A=N.find(n=>n.id===a),B=N.find(n=>n.id===b);const my=(A.y+B.y)/2+4;return `<path data-t="${b}" vector-effect="non-scaling-stroke" d="M${A.x} ${A.y+6} V${my} H${B.x} V${B.y-6}"/>`}).join('')}</svg>
-   ${N.map(n=>`<div class="n ${n.k}" data-n="${n.id}" style="left:${n.x}%;top:${n.y}%"><canvas width="160" height="160" data-av="${n.av||'clipia'}"></canvas>${n.nom?`<b>${esc(n.nom)}</b><small>${esc(n.r)}</small>`:''}</div>`).join('')}</div>
+   ${N.map(n=>`<div class="n ${n.k}" data-n="${n.id}" style="left:${n.x}%;top:${n.y}%"><div class="av">${n.k==='chef'?`<div class="cl" style="--c:#42d7ff"><div class="vis"><img src="intro/mini.jpg" alt=""></div></div>`:clipiaAgent(n.c)}</div>${n.nom?`<b>${esc(n.nom)}</b><small>${esc(n.r)}</small>`:''}</div>`).join('')}</div>
    <div class="sur">1 / 4 · Votre société</div><h1 class="titre">Créez votre équipe comme une entreprise</h1>`;
   leg.style.visibility='visible';
   miniLegende();
@@ -862,6 +899,75 @@ function bandeauMcp(el){
 }
 new MutationObserver(()=>{const el=document.getElementById('mcpBandeau');if(el&&!el.dataset.fait)bandeauMcp(el)}).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener('clipia-mcp-pret',()=>bandeauMcp(document.getElementById('mcpBandeau')));
+
+/* ═══ CLIPIA EN BUSTE + SPHÈRE AU NOMBRIL (écran Parler) ═══════════════════════
+   - c'est ton tour : la sphère est là, fermée, au nombril
+   - elle t'écoute : la sphère s'ouvre, elle dit « Je t'écoute »
+   - elle répond : la sphère disparaît, ses lèvres bougent
+   Image du corps : intro/corps.jpg (+ corps-parle.mp4) si présents, sinon le visage. */
+const BUSTE={nombril:{x:50,y:80},img:'intro/corps.jpg',video:'intro/corps-parle.mp4'};
+const busteActif=()=>M.lire('busteClipia',true);
+const CSS_BUSTE=`#ciBuste{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translateX(-50%);z-index:1;pointer-events:none;display:none;width:min(78vw,380px,calc((100vh - 300px)*.72));transition:opacity .4s}
+#ciBuste.on{display:block}
+#ciBuste .cadre{position:relative;width:100%;aspect-ratio:var(--ratio,1.125);border-radius:26px;overflow:hidden;box-shadow:0 0 40px #42d7ff44,0 0 90px #c86bff33;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+#ciBuste .cadre img,#ciBuste .cadre video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#ciBuste .cadre img{z-index:1}#ciBuste .cadre video{z-index:2;opacity:0;transition:opacity .2s}
+#ciBuste.parle .cadre video.joue{opacity:1}
+#ciBuste .neon{position:absolute;inset:-14px;border-radius:34px;border:2px solid #42d7ff66;animation:bNeon 6s linear infinite;pointer-events:none}
+@keyframes bNeon{0%{filter:hue-rotate(0)}100%{filter:hue-rotate(360deg)}}
+#ciBuste .orbe{position:absolute;z-index:4;left:var(--nx);top:var(--ny);width:24%;aspect-ratio:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto;cursor:pointer;transition:transform .45s cubic-bezier(.2,.9,.3,1.3),opacity .35s}
+#ciBuste .orbe .co{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8fbff,#42d7ff 30%,#7c5cff 62%,#14104a);box-shadow:0 0 22px #42d7ff,0 0 50px #c86bff99;animation:bRespire 2.6s ease-in-out infinite}
+#ciBuste .orbe .iris{position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,#9fe9ff 13% 30%,#0b1a4a 31% 100%);transform:scale(0);transition:transform .45s cubic-bezier(.2,.9,.3,1.4)}
+#ciBuste .orbe .an{position:absolute;inset:-18%;border-radius:50%;border:2px solid #9fe9ff;opacity:0}
+#ciBuste .orbe .an.a2{inset:-36%;border-color:#c86bff}
+@keyframes bRespire{50%{transform:scale(1.06);box-shadow:0 0 32px #42d7ff,0 0 70px #c86bff}}
+@keyframes bOnde{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+#ciBuste.ecoute .orbe{transform:translate(-50%,-50%) scale(1.25)}
+#ciBuste.ecoute .orbe .iris{transform:scale(1)}
+#ciBuste.ecoute .orbe .an{animation:bOnde 1.4s ease-out infinite}#ciBuste.ecoute .orbe .an.a2{animation-delay:.7s}
+#ciBuste.parle .orbe,#ciBuste.pense .orbe{transform:translate(-50%,-50%) scale(0);opacity:0}
+#ciBuste .bulle{position:absolute;z-index:5;left:50%;top:calc(var(--ny) + 16%);transform:translateX(-50%) scale(.6);opacity:0;white-space:nowrap;background:#0b0f2ee6;border:1px solid #42d7ff;border-radius:14px;padding:5px 12px;font-size:14px;color:#eef0ff;transition:all .3s}
+#ciBuste.ecoute .bulle{opacity:1;transform:translateX(-50%) scale(1)}
+body.busteOn #scene{opacity:.28}`;
+function busteEl(){
+  let b=document.getElementById('ciBuste');if(b)return b;
+  b=document.createElement('div');b.id='ciBuste';
+  b.innerHTML=`<style>${CSS_BUSTE}</style><div class="neon"></div><div class="cadre"><img alt="Clipia"><video muted playsinline loop preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video></div>
+   <div class="orbe" role="button" aria-label="Parler à Clipia"><div class="an"></div><div class="an a2"></div><div class="co"></div><div class="iris"></div></div><div class="bulle">Je t'écoute…</div>`;
+  document.body.appendChild(b);
+  const img=b.querySelector('img'),vid=b.querySelector('video');
+  /* corps réaliste s'il existe, sinon le visage de la présentation */
+  const t=new Image();t.onload=()=>{img.src=BUSTE.img;vid.src=BUSTE.video;b.style.setProperty('--ratio',(t.naturalWidth/t.naturalHeight).toFixed(3));b.style.setProperty('--nx',BUSTE.nombril.x+'%');b.style.setProperty('--ny',BUSTE.nombril.y+'%')};
+  t.onerror=()=>{img.src='intro/face.jpg';vid.src='intro/parle.mp4';b.style.setProperty('--ratio','1.125');b.style.setProperty('--nx','50%');b.style.setProperty('--ny','88%')};
+  b.style.setProperty('--nx','50%');b.style.setProperty('--ny','88%');t.src=BUSTE.img;
+  b.querySelector('.orbe').onclick=()=>{try{ac()}catch(e){}if(typeof window.basculeConv==='function')window.basculeConv();else demarrerEcoute()};
+  return b;
+}
+let _etatBuste='';
+setInterval(()=>{
+  const vue=document.getElementById('v-parler'),visible=busteActif()&&vue&&vue.classList.contains('on')&&!document.querySelector('#introX10.on,#assist.on,#presX10.on');
+  const b=visible?busteEl():document.getElementById('ciBuste');if(!b)return;
+  b.classList.toggle('on',!!visible);document.body.classList.toggle('busteOn',!!visible);if(!visible)return;
+  const etat=E.parle?'parle':E.ecoute?'ecoute':E.occupe?'pense':'tour';
+  if(etat!==_etatBuste){_etatBuste=etat;['parle','ecoute','pense','tour'].forEach(c=>b.classList.toggle(c,c===etat));
+    const v=b.querySelector('video');if(etat==='parle')v.play().catch(()=>{});else v.pause()}
+},120);
+/* « Je t'écoute » dit à voix haute à chaque fois que c'est ton tour de parler (pas à chaque relance silencieuse) */
+let _direEcoute=false;
+{
+  const _parlerB=parler;
+  parler=(t,vx)=>{if(E.conversation&&!/^Je t'écoute/.test(String(t||'')))_direEcoute=true;return _parlerB(t,vx)};
+  const _basc=window.basculeConv;
+  if(_basc)window.basculeConv=function(){const avant=E.conversation;_direEcoute=!avant||E.parle;return _basc.apply(this,arguments)};
+  const _demB=demarrerEcoute;
+  demarrerEcoute=(...a)=>{
+    if(E.ecoute)return;
+    if(busteActif()&&E.conversation&&_direEcoute&&E.voixActive){
+      _direEcoute=false;parler('Je t\'écoute.',{force:true});
+      const t0=Date.now();const att=()=>{if(!E.conversation)return;if(E.parle&&Date.now()-t0<6000)return setTimeout(att,120);setTimeout(()=>{if(E.conversation&&!E.parle&&!E.ecoute&&!E.occupe)_demB(...a)},300)};
+      setTimeout(att,250);return}
+    _direEcoute=false;return _demB(...a)};
+}
 
 /* ═══ DÉROULÉ : les pages s'enchaînent seules, « Passer » à tout moment ════ */
 PAGES.push(pageClipia,pageSociete,j=>jouerScene(SC_ORCHESTRE,j),j=>jouerScene(SC_AGENCE,j),j=>jouerScene(SC_LOGICIELS,j),j=>jouerScene(SC_ENTREPRISES,j),pageLocation,pagePub,pageMcp);
