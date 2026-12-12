@@ -760,8 +760,88 @@ async function pagePub(j){
   await jouerScene(sc,j);
 }
 
+/* ═══ PAGE : LES CONNECTEURS MCP (ils tournent autour de Clipia, elle les montre) ═══ */
+const MCP_VITRINE=[
+  {id:'elevenlabs',nom:'ElevenLabs',ico:'🗣',c:'#ffffff',d:'ta voix et ton super agent'},
+  {id:'anythingmcp',nom:'AnythingMCP',ico:'🧩',c:'#42d7ff',d:'des dizaines d\'applis en un seul connecteur'},
+  {id:'gmail',nom:'Gmail',ico:'✉️',c:'#ff5a4f',d:'lire, trier et répondre à tes mails'},
+  {id:'agenda',nom:'Agenda',ico:'📅',c:'#4f8cff',d:'tes rendez-vous'},
+  {id:'drive',nom:'Drive',ico:'📁',c:'#ffc94f',d:'tes documents'},
+  {id:'github',nom:'GitHub',ico:'🐙',c:'#c9d4ff',d:'ton code et tes projets'},
+  {id:'notion',nom:'Notion',ico:'📝',c:'#e8e8e8',d:'tes notes'},
+  {id:'slack',nom:'Slack',ico:'💬',c:'#c86bff',d:'ton équipe'},
+  {id:'telegram',nom:'Telegram',ico:'✈️',c:'#3fb6ff',d:'tes messages'},
+  {id:'shopify',nom:'Shopify',ico:'🛍',c:'#5fd068',d:'ta boutique'},
+  {id:'canva',nom:'Canva',ico:'🎨',c:'#4fe0d0',d:'tes visuels'},
+  {id:'stripe',nom:'Stripe',ico:'💳',c:'#8f7bff',d:'tes paiements'}];
+function listeMcp(){
+  let l=[];try{if(window.PLUS&&typeof PLUS.mcpListe==='function')l=PLUS.mcpListe()||[]}catch(e){}
+  const vus=new Set(),out=[];
+  for(const x of l.concat(MCP_VITRINE)){const k=String(x.id||x.nom).toLowerCase();if(vus.has(k))continue;vus.add(k);const v=MCP_VITRINE.find(m=>m.id===k)||{};out.push({id:k,nom:x.nom||v.nom||k,ico:x.ico||v.ico||'🔌',c:v.c||'#9fe9ff',d:v.d||x.desc||'',connecte:!!x.connecte})}
+  return out.slice(0,14);
+}
+const CSS_MCP=`.mcpU{position:relative;width:min(92vw,560px,62vh);aspect-ratio:1;margin:0 auto}
+.mcpU .orb{position:absolute;inset:0;animation:mcpTour 38s linear infinite}
+.mcpU.vite .orb{animation-duration:9s}
+@keyframes mcpTour{to{transform:rotate(360deg)}}
+.mcpU .ch{position:absolute;width:clamp(48px,13vw,74px);aspect-ratio:1;margin:calc(clamp(48px,13vw,74px)/-2) 0 0 calc(clamp(48px,13vw,74px)/-2);border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#2a3480,#0d1238);border:2px solid var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent);transition:transform .45s cubic-bezier(.2,.9,.3,1.4),box-shadow .45s,opacity .5s;opacity:0}
+.mcpU .ch.vu{opacity:1}
+.mcpU .ch>div{animation:mcpTour 38s linear infinite reverse;display:grid;place-items:center;text-align:center}
+.mcpU.vite .ch>div{animation-duration:9s}
+.mcpU .ch b{font-size:clamp(20px,5.4vw,32px);line-height:1}
+.mcpU .ch small{position:absolute;top:104%;white-space:nowrap;font-size:clamp(9px,2.4vw,12px);color:#dfe6ff;text-shadow:0 0 6px #000}
+.mcpU .ch.on{transform:scale(1.35);box-shadow:0 0 36px var(--c),0 0 70px color-mix(in srgb,var(--c) 50%,transparent);z-index:3}
+.mcpU .ch.ok::after{content:'✓';position:absolute;right:-4px;top:-4px;width:20px;height:20px;border-radius:50%;background:#2fd27a;color:#04210f;font:700 12px/20px sans-serif;text-align:center}
+.mcpU svg.fx{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.mcpU svg.fx line{stroke:#42d7ff;stroke-width:.5;opacity:.25;stroke-dasharray:2 2;animation:mcpFlux 1.2s linear infinite}
+.mcpU svg.fx line.on{stroke:#fff;stroke-width:1.1;opacity:1;filter:drop-shadow(0 0 2px #42d7ff)}
+@keyframes mcpFlux{to{stroke-dashoffset:-8}}
+.mcpU svg.fx path.laser{stroke:#ff6bd8;stroke-width:1.4;fill:none;filter:drop-shadow(0 0 3px #ff6bd8);opacity:0;transition:opacity .25s}
+.mcpU svg.fx path.laser.on{opacity:1}
+.mcpU .coeur{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;border:3px solid #42d7ff;box-shadow:0 0 30px #42d7ff,0 0 80px #c86bff88;z-index:2}
+.mcpU .coeur img,.mcpU .coeur video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mcpU .halo{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed #c86bff88;animation:mcpTour 12s linear infinite reverse}
+.mcpU .halo.h2{width:58%;border:1px solid #42d7ff55;animation-duration:20s;animation-direction:normal}
+.mcpU .doigt{position:absolute;left:50%;top:50%;width:0;height:0;z-index:4;transition:transform .5s cubic-bezier(.45,.1,.25,1.15)}
+.mcpU .doigt span{position:absolute;left:0;top:-14px;font-size:clamp(22px,6vw,34px);transform-origin:0 50%;filter:drop-shadow(0 0 6px #42d7ff);margin-left:calc(min(92vw,560px,62vh)*.19)}
+.mcpU .agt{position:absolute;bottom:-15%;left:50%;transform:translateX(-50%);display:flex;gap:6px;opacity:0;transition:opacity .6s}
+.mcpU .agt.on{opacity:1}.mcpU .agt i{font-style:normal;font-size:12px;padding:3px 8px;border-radius:12px;background:#151b4a;border:1px solid #42d7ff66}`;
+async function pageMcp(j){
+  const zone=document.querySelector('#introX10 .scene'),leg=document.querySelector('#introX10 .legende');
+  const L=listeMcp(),n=L.length;
+  const pos=i=>{const a=-Math.PI/2+i*2*Math.PI/n;return{x:50+41*Math.cos(a),y:50+41*Math.sin(a),a}};
+  zone.innerHTML=`<style>${CSS_MCP}</style><div class="sur">Connecteurs MCP</div><h1 class="titre">Branchez Clipia sur toutes vos applis</h1>
+   <div class="mcpU"><div class="halo"></div><div class="halo h2"></div><div class="orb">
+    <svg class="fx" viewBox="0 0 100 100">${L.map((m,i)=>{const p=pos(i);return `<line data-l="${i}" x1="50" y1="50" x2="${p.x}" y2="${p.y}"/>`}).join('')}</svg>
+    ${L.map((m,i)=>{const p=pos(i);return `<div class="ch ${m.connecte?'ok':''}" data-i="${i}" style="left:${p.x}%;top:${p.y}%;--c:${m.c}"><div><b>${m.ico}</b><small>${esc(m.nom)}</small></div></div>`}).join('')}</div>
+    <div class="coeur"><img src="intro/mini.jpg" alt=""><video src="intro/mini-parle.mp4" muted playsinline loop style="opacity:0"></video></div>
+    <div class="doigt"><span>👉</span></div><div class="agt"><i>🤖 Léo</i><i>🦉 Hulotte</i><i>🍬 Caramel</i></div></div>`;
+  leg.style.visibility='visible';
+  const U=zone.querySelector('.mcpU'),orb=U.querySelector('.orb'),vid=U.querySelector('.coeur video'),doigt=U.querySelector('.doigt');
+  /* lèvres : la vidéo qui parle tourne quand Clipia parle */
+  const lev=()=>{if(j!==_jeton||!U.isConnected)return;const p=!!E.parle;vid.style.opacity=p?1:0;if(p&&vid.paused)vid.play().catch(()=>{});if(!p&&!vid.paused)vid.pause();requestAnimationFrame(lev)};requestAnimationFrame(lev);
+  /* angle réel de la puce (l'orbite tourne) pour que le doigt la suive */
+  const angleDe=i=>{const r=U.getBoundingClientRect(),e=orb.querySelector(`[data-i="${i}"]`).getBoundingClientRect();return Math.atan2(e.top+e.height/2-(r.top+r.height/2),e.left+e.width/2-(r.left+r.width/2))*180/Math.PI};
+  let suivi=-1;const suivre=()=>{if(j!==_jeton||!U.isConnected)return;if(suivi>=0)doigt.style.transform=`rotate(${angleDe(suivi)}deg)`;requestAnimationFrame(suivre)};requestAnimationFrame(suivre);
+  const montrer=i=>{orb.querySelectorAll('.ch.on,line.on').forEach(x=>x.classList.remove('on'));if(i<0){suivi=-1;doigt.style.opacity=0;return}
+    orb.querySelector(`[data-i="${i}"]`).classList.add('on');orb.querySelector(`[data-l="${i}"]`).classList.add('on');suivi=i;doigt.style.opacity=1;sonPop(i%5)};
+  doigt.style.opacity=0;
+  leg.textContent='Les connecteurs MCP relient Clipia et ses agents à tes applis : mails, agenda, documents, boutique, voix…';miniOff();
+  const v=dire('Avec les connecteurs MCP, je me branche sur tes applis. Regarde !');
+  for(let i=0;i<n;i++){if(j!==_jeton)return;orb.querySelector(`[data-i="${i}"]`).classList.add('vu');sonBulle();await attente(140)}
+  await v;if(j!==_jeton)return;
+  const montres=L.slice(0,Math.min(6,n));
+  for(let i=0;i<montres.length;i++){if(j!==_jeton)return;const m=montres[i];montrer(i);
+    leg.textContent=`${m.ico} ${m.nom} : ${m.d}`;await dire(`${m.nom}, pour ${m.d}.`);await attente(250)}
+  if(j!==_jeton)return;montrer(-1);
+  U.classList.add('vite');U.querySelector('.agt').classList.add('on');orb.querySelectorAll('line').forEach(l=>l.classList.add('on'));sonDing();
+  leg.textContent='Tu choisis quels connecteurs donner à chaque agent et à chaque projet. Ajoute les tiens dans Cerveaux → Connecteurs MCP.';
+  await dire('Tu choisis quels connecteurs donner à chaque agent et à chaque projet. Et tu peux en ajouter autant que tu veux.');
+  await attente(700);
+}
+
 /* ═══ DÉROULÉ : les pages s'enchaînent seules, « Passer » à tout moment ════ */
-PAGES.push(pageClipia,pageSociete,j=>jouerScene(SC_ORCHESTRE,j),j=>jouerScene(SC_AGENCE,j),j=>jouerScene(SC_LOGICIELS,j),j=>jouerScene(SC_ENTREPRISES,j),pageLocation,pagePub);
+PAGES.push(pageClipia,pageSociete,j=>jouerScene(SC_ORCHESTRE,j),j=>jouerScene(SC_AGENCE,j),j=>jouerScene(SC_LOGICIELS,j),j=>jouerScene(SC_ENTREPRISES,j),pageLocation,pagePub,pageMcp);
 function overlay(){
   let o=document.getElementById('introX10');
   if(!o){o=document.createElement('div');o.id='introX10';o.setAttribute('role','dialog');o.setAttribute('aria-label','Présentation de Clipia');document.body.appendChild(o)}
