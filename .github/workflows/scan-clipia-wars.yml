@@ -76,8 +76,11 @@ jobs:
           Invoke-RestMethod "$base/api/quitter" -Method Post -Headers $h -Body '{}' -ContentType 'application/json' | Out-Null
           Start-Sleep 4
           if(-not $p.HasExited){ Stop-Process -Id $p.Id -Force; Write-Warning 'Ne s est pas ferme apres Quitter' } else { 'Fermeture par Quitter : OK' }
-      - name: Empreinte
-        run: (Get-FileHash dist/Scan-Clipia-Wars.exe -Algorithm SHA256).Hash + '  Scan-Clipia-Wars.exe' | Out-File -Encoding ascii dist/SHA256.txt
+      - name: Empreinte et zip
+        run: |
+          "SCAN CLIPIA WARS`r`n1. Clic droit sur le zip > Extraire tout.`r`n2. Double-clic sur Scan-Clipia-Wars.exe, puis Oui (autorisation administrateur).`r`n3. Si Windows affiche Windows a protege votre ordinateur : Informations complementaires > Executer quand meme.`r`nRien n'est supprime sans que tu coches et confirmes." | Out-File -Encoding utf8 dist/LISEZ-MOI.txt
+          Compress-Archive -Path dist/Scan-Clipia-Wars.exe, dist/LISEZ-MOI.txt -DestinationPath dist/Scan-Clipia-Wars-Windows.zip -Force
+          (Get-FileHash dist/Scan-Clipia-Wars.exe -Algorithm SHA256).Hash + '  Scan-Clipia-Wars.exe' | Out-File -Encoding ascii dist/SHA256.txt
       - uses: actions/upload-artifact@v4
         with:
           name: Scan-Clipia-Wars
@@ -93,5 +96,5 @@ jobs:
           $tag = "scan-clipia-wars-v$v"
           $notes = "Scan Clipia Wars $v : analyse, nettoyage et réparation de Windows aux couleurs de Clipia. Scan en lecture seule, actions seulement sur ce que tu coches, point de restauration avant, journal, rapport PDF. Ce n'est pas un antivirus à signatures : il s'appuie sur Microsoft Defender. Windows peut afficher « Windows a protégé votre ordinateur » (exécutable non signé) : Informations complémentaires puis Exécuter quand même."
           gh release view $tag 2>$null
-          if($LASTEXITCODE -eq 0){ gh release upload $tag dist/Scan-Clipia-Wars.exe dist/SHA256.txt --clobber }
-          else { gh release create $tag dist/Scan-Clipia-Wars.exe dist/SHA256.txt --title "Scan Clipia Wars $v" --notes $notes --target $env:GITHUB_SHA --latest=false }
+          if($LASTEXITCODE -eq 0){ gh release upload $tag dist/Scan-Clipia-Wars.exe dist/Scan-Clipia-Wars-Windows.zip dist/SHA256.txt --clobber }
+          else { gh release create $tag dist/Scan-Clipia-Wars.exe dist/Scan-Clipia-Wars-Windows.zip dist/SHA256.txt --title "Scan Clipia Wars $v" --notes $notes --target $env:GITHUB_SHA --latest=false }
