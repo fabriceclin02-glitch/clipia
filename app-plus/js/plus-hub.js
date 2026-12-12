@@ -16,7 +16,7 @@ async function hubApi(chemin,{method='GET',corps=null,delai=30000}={}){
   const c=hubCfg();if(!hubPret())throw new Error('Clipia AI Hub : connecte d\'abord le hub (adresse et code).');
   let r;
   try{r=await net(c.url.replace(/\/+$/,'')+chemin,{method,headers:{'content-type':'application/json',authorization:'Bearer '+c.jeton},body:corps?JSON.stringify(corps):null,delai})}
-  catch(e){throw new Error('Clipia AI Hub injoignable. Lance le programme Clipia AI Hub sur ton ordinateur. ('+e.message+')')}
+  catch(e){throw new Error('Clipia AI Hub injoignable. Lance le programme Clipia AI Hub sur ton ordinateur. Si Chrome ou Edge demande d\'« accéder aux appareils de ton réseau local », clique Autoriser. ('+e.message+')')}
   let j=null;try{j=JSON.parse(r.texte)}catch(e){}
   if(!r.ok&&r.status!==409&&r.status!==202)throw new Error((j&&j.erreur)||messageHttp(r,'Clipia AI Hub'));
   return{status:r.status,j};
