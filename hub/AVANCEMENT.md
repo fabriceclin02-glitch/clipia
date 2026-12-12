@@ -96,6 +96,17 @@ Testé aussi : écran de l'app dans Chrome (commande, `cd`, Ctrl+C, nouvelle com
 Non testé : WSL (pas de distribution sur les machines de test), le shell Android sur un vrai téléphone
 ou un émulateur (le code Java compile dans la CI de l'APK).
 
+## Connecteurs MCP (12 déc. 2026)
+
+Testé dans Chrome (`hub/tests/e2e_mcp_navigateur.js`, 17/17), Clipia servi à l'adresse de Clipia en ligne,
+vrai hub en relais, faux serveur MCP (`hub/tests/faux_mcp.py`) :
+serveur « 2025 » (initialize + session + réponses SSE), serveur « 2026-07-28 » (sans session), serveur protégé
+par OAuth (découverte, inscription automatique, PKCE, fenêtre de connexion, retour, jeton rangé au Coffre-fort),
+outils lus, appel par un agent, outil qui écrit refusé puis accepté, outil désactivé, choix par projet,
+agent non autorisé. Test unitaire du relais (adresses refusées, code exigé).
+Non testé : ElevenLabs et AnythingMCP pour de vrai (il faut le compte de Fab ; le bac à sable ne les atteint pas),
+la connexion OAuth avec un document client CIMD réel, l'APK.
+
 ## Limites connues (dites franchement)
 
 - NPU : détecté et affiché, pas utilisé (aucun des trois moteurs ne s'en sert ici).
