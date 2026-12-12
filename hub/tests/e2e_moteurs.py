@@ -163,8 +163,9 @@ def main():
                 f.write(f"\n### {a.moteur} — {RES.get('diagnostic', {}).get('systeme', {}).get('nom', '?')}\n\n")
                 for e in RES["etapes"]:
                     f.write(f"- {'✅' if e['ok'] else '❌'} {e['etape']} {('— ' + e['detail'][:200].replace(chr(10), ' ')) if e['detail'] else ''}\n")
-    sys.exit(0 if RES["etapes"] and all(e["ok"] for e in RES["etapes"]) else 1)
 
 
 if __name__ == "__main__":
     main()
+    # code 1 dès qu'une étape échoue, y compris après un arrêt anticipé
+    sys.exit(0 if RES["etapes"] and all(e["ok"] for e in RES["etapes"]) else 1)

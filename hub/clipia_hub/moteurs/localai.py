@@ -76,9 +76,9 @@ class LocalAI(Moteur):
                         "confirmation_requise": True}
             return {"possible": False, "raison": "LocalAI ne publie pas de version Windows : il faut Docker Desktop (ou WSL).",
                     "alternative": "ollama"}
-        rel = sources.derniere_version(sources.DEPOTS["localai"])
         os_ = "darwin" if SYSTEME == "Darwin" else "linux"
         arch = "arm64" if materiel.get("architecture") == "arm64" else "amd64"
+        rel = sources.derniere_version(sources.DEPOTS["localai"], [rf"^local-ai-v?[\d.]+-{os_}-{arch}$"], [r"\.sha256$", r"launcher"])
         f = sources.choisir(rel["fichiers"], [rf"^local-ai-v?[\d.]+-{os_}-{arch}$"], [r"\.sha256$", r"launcher"])
         if not f:
             return {"possible": False, "version": rel["tag"], "alternative": "ollama",

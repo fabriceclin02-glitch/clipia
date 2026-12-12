@@ -293,7 +293,7 @@ def cartes_graphiques(win: dict | None) -> tuple[list[dict], dict]:
         noms_nv = {g["nom"] for g in gpus}
         for i, v in enumerate(vids):
             nom = (v.get("Name") or "").strip()
-            if not nom or nom in noms_nv or "Microsoft Basic" in nom or "Remote" in nom:
+            if not nom or nom in noms_nv or "Microsoft Basic" in nom or "Remote" in nom or "Hyper-V" in nom:
                 continue
             fab = "NVIDIA" if "NVIDIA" in nom.upper() else "AMD" if re.search(r"AMD|RADEON", nom, re.I) else \
                   "Intel" if "INTEL" in nom.upper() else "Qualcomm" if "QUALCOMM" in nom.upper() or "ADRENO" in nom.upper() else ""

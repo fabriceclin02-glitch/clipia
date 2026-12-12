@@ -66,8 +66,8 @@ class Ollama(Moteur):
         return [rf"^ollama-linux-{arch}\.(tgz|tar\.gz|tar\.zst)$"], [r"rocm", r"jetpack"]
 
     def plan_installation(self, materiel: dict) -> dict:
-        rel = sources.derniere_version(sources.DEPOTS["ollama"])
         motifs, ex = self._motifs(materiel)
+        rel = sources.derniere_version(sources.DEPOTS["ollama"], motifs, ex)
         f = sources.choisir(rel["fichiers"], motifs, ex)
         if not f:
             return {"possible": False, "raison": "Aucun fichier officiel pour ce système dans la dernière version.",

@@ -237,6 +237,18 @@ class TestTelechargement(unittest.TestCase):
         self.assertIsNone(sources.choisir(f, [r"bin-win-cpu-arm64"]))
 
 
+class TestVersions(unittest.TestCase):
+    def test_version_sans_binaire_ignoree(self):
+        # cas réel vu en CI : la « latest » de llama.cpp ne contenait que nightly-tag.txt
+        fausses = [{"tag_name": "v1.1.1", "assets": [{"name": "nightly-tag.txt", "browser_download_url": "https://github.com/x", "size": 1}]},
+                   {"tag_name": "b9000", "draft": True, "assets": [{"name": "llama-b9000-bin-ubuntu-x64.zip", "browser_download_url": "https://github.com/y", "size": 2}]},
+                   {"tag_name": "b8999", "assets": [{"name": "llama-b8999-bin-ubuntu-x64.zip", "browser_download_url": "https://github.com/z", "size": 3, "digest": "sha256:ab"}]}]
+        with mock.patch.object(sources, "_lire", return_value=fausses):
+            v = sources.derniere_version("ggml-org/llama.cpp", [r"bin-ubuntu-x64\.(zip|tar\.gz)$"])
+        self.assertEqual(v["tag"], "b8999")
+        self.assertEqual(v["fichiers"][0]["sha256"], "ab")
+
+
 # ─── Phase 2 : API locale, moteurs, adaptateur commun ────────────────────────
 
 class TestServeur(unittest.TestCase):

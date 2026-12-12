@@ -85,8 +85,8 @@ class LlamaCpp(Moteur):
         return "cpu", [rf"bin-ubuntu-{a}\.(zip|tar\.gz)$"]
 
     def plan_installation(self, materiel: dict) -> dict:
-        rel = sources.derniere_version(sources.DEPOTS["llamacpp"])
         var, motifs = self.variante(materiel)
+        rel = sources.derniere_version(sources.DEPOTS["llamacpp"], motifs, [r"cudart"])
         f = sources.choisir(rel["fichiers"], motifs, [r"cudart"])
         if not f:
             return {"possible": False, "version": rel["tag"], "alternative": "ollama",
@@ -130,7 +130,7 @@ class LlamaCpp(Moteur):
                     shutil.copy2(dll, exe.parent / dll.name)
         # Ne garder qu'une version : retirer les anciennes du dossier du hub (jamais les modèles)
         for ancien in self.dossier.iterdir():
-            if ancien.is_dir() and ancien.name.startswith("b") and ancien != cible:
+            if ancien.is_dir() and ancien.name != "telechargements" and ancien != cible:
                 shutil.rmtree(ancien, ignore_errors=True)
         (self.dossier / "installe.json").write_text(json.dumps({"tag": plan["version"], "variante": plan["variante"],
                                                                  "fichiers": [f["nom"] for f in plan["fichiers"]]}), encoding="utf-8")
