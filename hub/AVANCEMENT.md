@@ -20,8 +20,8 @@ Constat : Clipia n'avait aucun composant capable d'installer un moteur ou de lir
 
 | Phase | État | Preuve |
 |---|---|---|
-| 1. Diagnostic matériel et architecture du gestionnaire | 🟡 code + tests locaux OK | 26 tests unitaires ; diagnostic réel Linux (bac à sable) ; CI 3 systèmes : voir PR |
-| 2. Ollama, llama.cpp, LocalAI | 🟡 code + tests locaux OK (faux moteur) | CI avec vrais moteurs et qwen3:0.6b : voir PR |
+| 1. Diagnostic matériel et architecture du gestionnaire | ✅ | 27 tests unitaires OK sur Windows 11, Ubuntu, macOS arm64 ; diagnostic réel sur les 3 (CI `hub-ia.yml`, 12 déc.) |
+| 2. Ollama, llama.cpp, LocalAI | ✅ Ollama et llama.cpp sur les 3 systèmes ; ✅ LocalAI Linux et macOS | CI `hub-ia.yml` du 12 déc., détail ci-dessous |
 | 3. Clipia AI Store (Bibliothèque IA) | ○ | — |
 | 4. Installation et désinstallation des LLM | ○ (téléchargement / suppression Ollama déjà dans l'API) | — |
 | 5. Programmation et agents | ○ | — |
@@ -30,6 +30,27 @@ Constat : Clipia n'avait aucun composant capable d'installer un moteur ou de lir
 | 8. Documents et productivité | ○ | — |
 | 9. Orchestrateur intelligent + Smart Model Finder | ○ | — |
 | 10. Tests multiplateformes, optimisation, sécurité | ○ | — |
+
+## Détail des tests réels (GitHub Actions, 12 déc. 2026)
+
+Tout passe par l'API du hub, comme le fait l'app.
+
+| Test | Windows 11 x64 | Ubuntu x64 | macOS arm64 |
+|---|---|---|---|
+| Diagnostic matériel + profil | ✅ performance (16 Go) | ✅ standard (15,6 Go) | ✅ léger (7 Go) |
+| Ollama v0.40.22 installé par le hub, SHA-256 vérifié | ✅ installateur officiel | ✅ archive .tar.zst | ✅ archive .tgz |
+| qwen3:0.6b téléchargé, capacités lues (chat, outils, raisonnement) | ✅ | ✅ | ✅ |
+| Chat + flux via l'API commune (Ollama) | ✅ | ✅ | ✅ |
+| llama.cpp b13171 installé par le hub (variante choisie) | ✅ cpu | ✅ cpu | ✅ metal |
+| GGUF repris d'Ollama, llama-server démarré, chat + flux | ✅ | ✅ | ✅ |
+| Arrêt du moteur lancé par le hub | ✅ | ✅ | ✅ |
+| LocalAI v5.2.0 installé, démarré, /v1/models | non prévu (Docker) | ✅ | ✅ |
+| Exécutable PyInstaller : diagnostic + API + code obligatoire | ✅ | ✅ | ✅ |
+| Script d'installation (empreinte vérifiée) | voir PR | ✅ | ✅ |
+
+**Non testé** : GPU NVIDIA / AMD réels (les machines GitHub n'en ont pas : variantes CUDA, Vulkan,
+ROCm jamais exécutées), NPU, LocalAI sous Windows avec Docker, chat LocalAI avec un modèle,
+macOS Intel, Linux ARM64, l'exécutable sur ton propre PC, Safari / Firefox.
 
 ## Limites connues (dites franchement)
 

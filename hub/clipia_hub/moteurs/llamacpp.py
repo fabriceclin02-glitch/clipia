@@ -53,7 +53,8 @@ class LlamaCpp(Moteur):
             r = subprocess.run([str(exe), "--version"], capture_output=True, text=True, timeout=20,
                                cwd=str(exe.parent), **({"creationflags": 0x08000000} if SYSTEME == "Windows" else {}))
             m = re.search(r"version:\s*(\S+)", (r.stdout or "") + (r.stderr or ""))
-            return ("b" + m.group(1)) if m else self._meta().get("tag")
+            # le numéro de version officiel est le nom de la version GitHub installée (ex. b13171)
+            return self._meta().get("tag") or (m.group(1) if m else None)
         except (OSError, subprocess.SubprocessError):
             return self._meta().get("tag")
 

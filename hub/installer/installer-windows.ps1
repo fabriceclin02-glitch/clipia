@@ -19,8 +19,10 @@ $tmp = "$Exe.part"
 Write-Host "Téléchargement…"
 $ProgressPreference = 'SilentlyContinue'
 Invoke-WebRequest -Uri "$Base/$Fichier" -OutFile $tmp -UseBasicParsing
-$sommes = (Invoke-WebRequest -Uri "$Base/SHA256SUMS.txt" -UseBasicParsing).Content
-$ligne = ($sommes -split "`n") | Where-Object { $_ -match ("\s" + [regex]::Escape($Fichier) + "\s*$") } | Select-Object -First 1
+# (fichier téléchargé puis lu : GitHub le sert en binaire, .Content serait un tableau d'octets)
+$fs = "$Exe.sha256sums"
+Invoke-WebRequest -Uri "$Base/SHA256SUMS.txt" -OutFile $fs -UseBasicParsing
+$ligne = Get-Content -LiteralPath $fs | Where-Object { $_ -match ("\s" + [regex]::Escape($Fichier) + "\s*$") } | Select-Object -First 1
 if ($ligne) {
   $attendu = ($ligne -split '\s+')[0].ToLower()
   $reel = (Get-FileHash -Algorithm SHA256 -LiteralPath $tmp).Hash.ToLower()
@@ -29,6 +31,7 @@ if ($ligne) {
 } else {
   Remove-Item $tmp -Force; throw "Empreinte introuvable dans SHA256SUMS.txt : installation annulée."
 }
+Remove-Item $fs -Force
 Move-Item -Force $tmp $Exe
 
 $menu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Clipia AI Hub.lnk'
