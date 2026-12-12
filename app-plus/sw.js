@@ -2,7 +2,7 @@
    Role : rendre l'application disponible hors ligne et accelerer son ouverture.
    Les appels aux modeles IA ne sont JAMAIS mis en cache. */
 
-const VERSION = 'clipia-x10-10.3.0-intro';
+const VERSION = 'clipia-x10-10.3.0-cyborg-el';
 const CACHE = `${VERSION}-coquille`;
 
 const COQUILLE = [
@@ -15,6 +15,12 @@ const COQUILLE = [
   './js/plus-x10.js',
   './js/plus-web.js',
   './js/plus-intro.js',
+  './intro/face.jpg',
+  './intro/profil.jpg',
+  './intro/mini.jpg',
+  './intro/tour.mp4',
+  './intro/parle.mp4',
+  './intro/mini-parle.mp4',
   './chat/index.html',
   './js/media.js',
   './js/agent.js',
@@ -59,6 +65,8 @@ self.addEventListener('message', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  // vidéos lues par morceaux (Safari) : directement au réseau
+  if (req.headers.has('range')) return;
 
   const url = new URL(req.url);
 
