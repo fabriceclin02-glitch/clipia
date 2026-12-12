@@ -79,9 +79,22 @@ Contrôle (accord obligatoire). Refusée quand le hub est ouvert au réseau (`--
 | Navigateur seul, sans le hub | Rien : une page web ne peut pas lancer de commandes. L'écran l'explique. |
 | APK Android | Shell Android de l'application (ls, cat, cd, ping, getprop…), sans root, 60 s max par commande. |
 
-Testé : sandbox Linux (54 tests unitaires, e2e bash/sh, écran de l'app dans Chrome : commande,
-`cd`, Ctrl+C puis nouvelle commande). Résultats Windows/macOS : voir le job CI (rempli après le passage).
-Non testé : le shell Android sur un vrai téléphone ou un émulateur (le code compile dans la CI de l'APK).
+| Test réel (CI) | Windows | Ubuntu | macOS |
+|---|---|---|---|
+| Fenêtres trouvées | cmd, powershell, pwsh, Git Bash | bash, zsh, sh, pwsh | bash, zsh, sh, pwsh |
+| Calcul 6*7 tapé dans la session | ✅ les 4 | ✅ les 4 | ✅ les 4 |
+| Accents (« été ») | ✅ les 4 | ✅ les 4 | ✅ les 4 |
+| Ctrl+C sur une commande longue puis nouvelle commande | ✅ les 4 | ✅ les 4 | ✅ les 4 |
+| Vraie fenêtre sur le bureau | ✅ CMD | ✅ xterm (écran virtuel) | ✅ Terminal |
+| Code exigé, fenêtre inconnue refusée | ✅ | ✅ | ✅ |
+
+Ctrl+C dans PowerShell (et Git Bash) : la commande est arrêtée en remplaçant la session (le message
+« commande arrêtée — fenêtre rouverte » s'affiche ; on repart du dossier de départ).
+CMD travaille en Windows-1252 (cmd lit les accents octet par octet : en UTF-8 ils étaient perdus) :
+les caractères hors de ce codage (emoji, alphabets non latins) deviennent « ? » dans CMD seulement.
+Testé aussi : écran de l'app dans Chrome (commande, `cd`, Ctrl+C, nouvelle commande), 54 tests unitaires.
+Non testé : WSL (pas de distribution sur les machines de test), le shell Android sur un vrai téléphone
+ou un émulateur (le code Java compile dans la CI de l'APK).
 
 ## Limites connues (dites franchement)
 
