@@ -52,6 +52,22 @@ Tout passe par l'API du hub, comme le fait l'app.
 ROCm jamais exécutées), NPU, LocalAI sous Windows avec Docker, chat LocalAI avec un modèle,
 macOS Intel, Linux ARM64, l'exécutable sur ton propre PC, Safari / Firefox.
 
+## Logiciels de création et contrôle de l'ordinateur (12 déc. 2026, workflow `hub-logiciels.yml`)
+
+| Test | Windows 11 | Ubuntu (écran virtuel) | macOS arm64 |
+|---|---|---|---|
+| 14 identifiants du catalogue | ✅ winget | ✅ Flathub (+ licences) | ✅ Homebrew |
+| 9 applis Android : existence + licence F-Droid | — | ✅ | — |
+| VSCodium installé par le hub, détecté, ouvert par un agent | ✅ | ✅ | ✅ |
+| Terminal ouvert après accord, texte tapé, commande vraiment exécutée | ✅ | ✅ | ✅ |
+| Texte dangereux bloqué même en mode total, refus respecté | ✅ | ✅ | ✅ |
+| Capture d'écran | ✅ | ✅ | ✅ |
+| Arrêt d'urgence, journal | ✅ | ✅ | ✅ |
+
+Non testé : clics souris réels (code présent : Win32, xdotool, cliclick), les 13 autres logiciels
+installés pour de vrai (seul VSCodium l'a été ; les identifiants des autres sont vérifiés),
+l'APK sur un vrai téléphone (ouvrir F-Droid / lancer une appli).
+
 ## Limites connues (dites franchement)
 
 - NPU : détecté et affiché, pas utilisé (aucun des trois moteurs ne s'en sert ici).
