@@ -372,3 +372,105 @@ class TestServeur(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+# ─── Logiciels de création et contrôle de l'ordinateur ──────────────────────
+
+from clipia_hub import controle as ctl, logiciels  # noqa: E402
+
+
+class TestCatalogueLogiciels(unittest.TestCase):
+    def test_structure(self):
+        c = logiciels.catalogue()
+        ids = [l["id"] for l in c["ordinateur"]] + [l["id"] for l in c["android"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        for l in c["ordinateur"]:
+            for k in ("nom", "categories", "licence", "winget", "flathub", "brew", "mac_app", "site"):
+                self.assertTrue(l.get(k), (l["id"], k))
+            self.assertTrue(set(l["categories"]) <= set(c["categories"]))
+        for l in c["android"]:
+            self.assertRegex(l["paquet"], r"^[a-z][\w]*(\.[\w]+)+$")
+        couvertes = {k for l in c["ordinateur"] for k in l["categories"]}
+        self.assertTrue({"graphisme", "musique", "video", "web", "print"} <= couvertes)
+
+    def test_plan_sans_gestionnaire(self):
+        with mock.patch.object(logiciels, "gestionnaire", return_value={"nom": "winget", "pret": False, "aide": "x"}):
+            p = logiciels.plan(["gimp"])
+        self.assertFalse(p["possible"])
+        with self.assertRaises(KeyError):
+            logiciels.plan(["inexistant"])
+
+    def test_commandes_officielles(self):
+        l = logiciels.par_id("inkscape")
+        self.assertIn("Inkscape.Inkscape", logiciels.commande_installation(l, {"nom": "winget", "exe": "winget"}))
+        self.assertEqual(logiciels.commande_installation(l, {"nom": "flatpak", "exe": "flatpak"})[-1], "org.inkscape.Inkscape")
+        self.assertIn("--user", logiciels.commande_installation(l, {"nom": "flatpak", "exe": "flatpak"}))
+
+
+class TestControle(unittest.TestCase):
+    def setUp(self):
+        self.c = ctl.Controle(Base(Path(tempfile.mkdtemp()) / "c.sqlite3"))
+
+    def test_modes_et_sensibles(self):
+        self.assertEqual(self.c.mode("codeur"), "createur")
+        self.assertTrue(self.c.evaluer("codeur", "ouvrir", {})[0])
+        self.assertFalse(self.c.evaluer("codeur", "ecrire", {"texte": "bonjour"})[0])
+        self.c.regler_mode("codeur", "total")
+        self.assertTrue(self.c.evaluer("codeur", "ecrire", {"texte": "bonjour"})[0])
+        self.assertFalse(self.c.evaluer("codeur", "ecrire", {"texte": "rm -rf /"})[0])
+        self.assertFalse(self.c.evaluer("codeur", "touches", {"touches": "alt+f4"})[0])
+        self.assertFalse(self.c.evaluer("codeur", "terminal", {})[0])  # jamais libre
+        self.c.regler_mode("codeur", "prudent")
+        self.assertFalse(self.c.evaluer("codeur", "ouvrir", {})[0])
+        with self.assertRaises(ValueError):
+            self.c.regler_mode("codeur", "dieu")
+
+    def test_attente_decision_journal_arret(self):
+        with mock.patch.object(ctl.entree, "ecrire", return_value={"ok": True}) as m:
+            e = self.c.demander("codeur", "ecrire", {"texte": "salut"})
+            self.assertEqual(e["etat"], "en_attente")
+            m.assert_not_called()  # rien n'est tapé avant l'accord
+            self.assertEqual(len(self.c.en_attente()), 1)
+            r = self.c.decider(e["id"], True)
+            self.assertEqual(r["etat"], "fait")
+            m.assert_called_once_with("salut")
+            e2 = self.c.demander("codeur", "ecrire", {"texte": "non"})
+            self.assertEqual(self.c.decider(e2["id"], False)["etat"], "refuse")
+            self.assertEqual(m.call_count, 1)
+            e3 = self.c.demander("codeur", "ecrire", {"texte": "x"})
+            self.c.arreter_tout()
+            self.assertEqual(self.c.get(e3["id"])["etat"], "refuse")
+            self.assertEqual(self.c.demander("codeur", "capture")["etat"], "refuse")
+            self.c.reprendre()
+        etats = [x["etat"] for x in self.c.journal()]
+        self.assertIn("fait", etats)
+        self.assertGreaterEqual(etats.count("refuse"), 3)
+
+    def test_echec_journalise(self):
+        with mock.patch.object(ctl.entree, "capture", side_effect=ctl.entree.GesteImpossible("pas d'écran")):
+            r = self.c.demander("x", "capture")
+        self.assertEqual(r["etat"], "echec")
+        self.assertIn("pas d'écran", r["resultat"]["erreur"])
+
+
+class TestControleAPI(TestServeur):
+    """Mêmes serveur et code que TestServeur, routes du contrôle et des logiciels."""
+    def test_flux_confirmation_par_api(self):
+        with mock.patch.object(ctl.entree, "touches", return_value={"ok": True}):
+            s, _, b = self.req("POST", "/api/controle/action", {"agent": "codeur", "action": "touches", "params": {"touches": "ctrl+s"}})
+            e = json.loads(b)
+            self.assertEqual(e["etat"], "en_attente")
+            s, _, b = self.req("GET", "/api/controle/attente")
+            self.assertIn(e["id"], [x["id"] for x in json.loads(b)["actions"]])
+            s, _, b = self.req("POST", f"/api/controle/{e['id']}/decision", {"accepter": True})
+            self.assertEqual(json.loads(b)["etat"], "fait")
+        s, _, b = self.req("GET", "/api/controle/journal")
+        self.assertTrue(any(x["id"] == e["id"] and x["etat"] == "fait" for x in json.loads(b)))
+        self.assertEqual(self.req("POST", "/api/controle/action", {"action": "touches"}, jeton=False)[0], 401)
+
+    def test_logiciels_api(self):
+        s, _, b = self.req("GET", "/api/logiciels")
+        d = json.loads(b)
+        self.assertEqual(s, 200)
+        self.assertIn("gestionnaire", d)
+        self.assertEqual(self.req("POST", "/api/logiciels/installer", {"ids": ["gimp"]})[0], 409)

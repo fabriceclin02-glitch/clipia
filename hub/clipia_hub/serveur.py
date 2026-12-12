@@ -19,7 +19,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import PORT_DEFAUT, VERSION, chemins, memoire
+from . import PORT_DEFAUT, VERSION, chemins, logiciels, memoire
 from .gestionnaire import Gestionnaire
 from .moteurs import ErreurMoteur
 
@@ -204,6 +204,56 @@ class Requete(BaseHTTPRequestHandler):
             if action == "importer-ollama" and mid == "llamacpp" and verbe == "POST":
                 dest = m.importer_depuis_ollama(g.moteur("ollama"), self._corps()["nom"])
                 return self._json(200, {"ok": True, "fichier": str(dest), "id": dest.stem})
+        # — logiciels libres de création —
+        if chemin == "/api/logiciels" and verbe == "GET":
+            return self._json(200, logiciels.liste())
+        if chemin == "/api/logiciels/installer" and verbe == "POST":
+            c = self._corps()
+            ids = [str(x) for x in c.get("ids", [])]
+            if c.get("confirme") is not True:
+                return self._json(409, {"erreur": "Confirmation requise.", "plan": logiciels.plan(ids)})
+            return self._json(202, g.taches.lancer(f"Installation de {len(ids)} logiciel(s)",
+                                                   lambda t: logiciels.installer(ids, t)).vers_dict())
+        if len(p) == 5 and p[1:3] == ["api", "logiciels"] and p[4] == "desinstaller" and verbe == "POST":
+            if self._corps().get("confirme") is not True:
+                return self._json(409, {"erreur": "Confirmation requise avant de désinstaller."})
+            return self._json(200, logiciels.desinstaller(p[3]))
+        # — contrôle de l'ordinateur par les agents —
+        ct = g.controle
+        if chemin == "/api/controle/action" and verbe == "POST":
+            c = self._corps()
+            return self._json(200, ct.demander(str(c.get("agent") or "clipia"), str(c["action"]), c.get("params") or {}))
+        if chemin == "/api/controle/attente" and verbe == "GET":
+            return self._json(200, {"arret": ct.arret.is_set(), "actions": ct.en_attente()})
+        if chemin == "/api/controle/journal" and verbe == "GET":
+            return self._json(200, ct.journal(int((q.get("n") or ["100"])[0])))
+        if chemin == "/api/controle/arret" and verbe == "POST":
+            return self._json(200, ct.arreter_tout())
+        if chemin == "/api/controle/reprendre" and verbe == "POST":
+            return self._json(200, ct.reprendre())
+        if chemin == "/api/controle/modes" and verbe == "GET":
+            from .controle import MODES
+            return self._json(200, {"modes": ct.modes(), "possibles": list(MODES)})
+        if chemin == "/api/controle/modes" and verbe == "POST":
+            c = self._corps()
+            return self._json(200, ct.regler_mode(str(c.get("agent") or "clipia"), str(c["mode"])))
+        if len(p) == 4 and p[1:3] == ["api", "controle"] and verbe == "GET":
+            e = ct.get(p[3])
+            return self._json(200, e) if e else self._json(404, {"erreur": "Action inconnue."})
+        if len(p) == 5 and p[1:3] == ["api", "controle"] and p[4] == "decision" and verbe == "POST":
+            return self._json(200, ct.decider(p[3], self._corps().get("accepter") is True))
+        if len(p) == 4 and p[1:3] == ["api", "captures"] and verbe == "GET":
+            f = chemins.sous_dossier("captures") / Path(p[3]).name
+            if not f.is_file() or f.suffix != ".png":
+                return self._json(404, {"erreur": "Capture inconnue."})
+            b = f.read_bytes()
+            self.send_response(200)
+            self._cors()
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(b)))
+            self.end_headers()
+            self.wfile.write(b)
+            return
         # — adaptateur commun compatible OpenAI —
         if verbe == "GET" and chemin == "/v1/models":
             return self._json(200, {"object": "list", "data": [{**x, "id": x["id_clipia"], "nom_moteur": x["id"], "object": "model"} for x in g.modeles()]})

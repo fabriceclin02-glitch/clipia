@@ -1,0 +1,50 @@
+{
+  "_note": "Logiciels LIBRES de création. Chaque identifiant (winget, Flathub, Homebrew, F-Droid) et chaque licence est vérifié par le workflow .github/workflows/hub-logiciels.yml (licence lue dans les métadonnées officielles Flathub et F-Droid). Rien n'est installé sans case cochée et confirmation.",
+  "categories": {
+    "graphisme": "Création graphique",
+    "musique": "Création musicale",
+    "video": "Création vidéo",
+    "web": "Création de sites web",
+    "print": "Cartes de visite et flyers",
+    "3d": "3D"
+  },
+  "ordinateur": [
+    {"id": "gimp", "nom": "GIMP", "categories": ["graphisme"], "role": "Retouche photo, montage d'images, visuels", "licence": "GPL-3.0-or-later", "site": "https://www.gimp.org",
+     "winget": "GIMP.GIMP.3", "flathub": "org.gimp.GIMP", "brew": "gimp", "mac_app": "GIMP"},
+    {"id": "inkscape", "nom": "Inkscape", "categories": ["graphisme", "print"], "role": "Dessin vectoriel : logos, cartes de visite, flyers, affiches", "licence": "GPL-2.0-or-later", "site": "https://inkscape.org",
+     "winget": "Inkscape.Inkscape", "flathub": "org.inkscape.Inkscape", "brew": "inkscape", "mac_app": "Inkscape"},
+    {"id": "krita", "nom": "Krita", "categories": ["graphisme"], "role": "Peinture numérique et illustration", "licence": "GPL-3.0-or-later", "site": "https://krita.org",
+     "winget": "KDE.Krita", "flathub": "org.kde.krita", "brew": "krita", "mac_app": "krita"},
+    {"id": "scribus", "nom": "Scribus", "categories": ["print"], "role": "Mise en page : flyers, brochures, cartes de visite prêtes pour l'imprimeur (PDF/X)", "licence": "GPL-2.0-or-later", "site": "https://www.scribus.net",
+     "winget": "Scribus.Scribus", "flathub": "net.scribus.Scribus", "brew": "scribus", "mac_app": "Scribus"},
+    {"id": "libreoffice", "nom": "LibreOffice", "categories": ["print"], "role": "Draw pour flyers simples, Writer, Calc, Impress", "licence": "MPL-2.0", "site": "https://www.libreoffice.org",
+     "winget": "TheDocumentFoundation.LibreOffice", "flathub": "org.libreoffice.LibreOffice", "brew": "libreoffice", "mac_app": "LibreOffice"},
+    {"id": "audacity", "nom": "Audacity", "categories": ["musique"], "role": "Enregistrement et montage audio", "licence": "GPL-3.0-or-later", "site": "https://www.audacityteam.org",
+     "winget": "Audacity.Audacity", "flathub": "org.audacityteam.Audacity", "brew": "audacity", "mac_app": "Audacity"},
+    {"id": "lmms", "nom": "LMMS", "categories": ["musique"], "role": "Studio de composition (boucles, synthés, piano roll)", "licence": "GPL-2.0-or-later", "site": "https://lmms.io",
+     "winget": "LMMS.LMMS", "flathub": "io.lmms.LMMS", "brew": "lmms", "mac_app": "LMMS"},
+    {"id": "musescore", "nom": "MuseScore Studio", "categories": ["musique"], "role": "Écriture de partitions", "licence": "GPL-3.0-only", "site": "https://musescore.org",
+     "winget": "Musescore.Musescore", "flathub": "org.musescore.MuseScore", "brew": "musescore", "mac_app": "MuseScore 4"},
+    {"id": "kdenlive", "nom": "Kdenlive", "categories": ["video"], "role": "Montage vidéo", "licence": "GPL-3.0-or-later", "site": "https://kdenlive.org",
+     "winget": "KDE.Kdenlive", "flathub": "org.kde.kdenlive", "brew": "kdenlive", "mac_app": "kdenlive"},
+    {"id": "shotcut", "nom": "Shotcut", "categories": ["video"], "role": "Montage vidéo simple", "licence": "GPL-3.0-or-later", "site": "https://shotcut.org",
+     "winget": "Meltytech.Shotcut", "flathub": "org.shotcut.Shotcut", "brew": "shotcut", "mac_app": "Shotcut"},
+    {"id": "obs", "nom": "OBS Studio", "categories": ["video"], "role": "Enregistrement d'écran et diffusion en direct", "licence": "GPL-2.0-or-later", "site": "https://obsproject.com",
+     "winget": "OBSProject.OBSStudio", "flathub": "com.obsproject.Studio", "brew": "obs", "mac_app": "OBS"},
+    {"id": "handbrake", "nom": "HandBrake", "categories": ["video"], "role": "Conversion et compression vidéo", "licence": "GPL-2.0-only", "site": "https://handbrake.fr",
+     "winget": "HandBrake.HandBrake", "flathub": "fr.handbrake.ghb", "brew": "handbrake-app", "mac_app": "HandBrake"},
+    {"id": "blender", "nom": "Blender", "categories": ["3d", "video"], "role": "3D, animation, effets visuels, montage", "licence": "GPL-2.0-or-later", "site": "https://www.blender.org",
+     "winget": "BlenderFoundation.Blender", "flathub": "org.blender.Blender", "brew": "blender", "mac_app": "Blender"},
+    {"id": "vscodium", "nom": "VSCodium", "categories": ["web"], "role": "Éditeur de code pour créer des sites web", "licence": "MIT", "site": "https://vscodium.com",
+     "winget": "VSCodium.VSCodium", "flathub": "com.vscodium.codium", "brew": "vscodium", "mac_app": "VSCodium"}
+  ],
+  "android": [
+    {"id": "pocketpaint", "nom": "Pocket Paint", "categories": ["graphisme"], "role": "Dessin et retouche simple", "paquet": "org.catrobat.paintroid", "licence": "AGPL-3.0-or-later"},
+    {"id": "imagetoolbox", "nom": "Image Toolbox", "categories": ["graphisme"], "role": "Retouche, filtres, recadrage, conversion d'images", "paquet": "ru.tech.imageresizershrinker", "licence": "Apache-2.0"},
+    {"id": "openvideoeditor", "nom": "Open Video Editor", "categories": ["video"], "role": "Montage vidéo simple", "paquet": "io.github.devhyper.openvideoeditor", "licence": "GPL-3.0-only"},
+    {"id": "opencamera", "nom": "Open Camera", "categories": ["video", "graphisme"], "role": "Photo et vidéo avancées", "paquet": "net.sourceforge.opencamera", "licence": "GPL-3.0-or-later"},
+    {"id": "audiorecorder", "nom": "Audio Recorder", "categories": ["musique"], "role": "Enregistrement audio", "paquet": "com.github.axet.audiorecorder", "licence": "GPL-3.0-only"},
+    {"id": "acode", "nom": "Acode", "categories": ["web"], "role": "Éditeur de code pour sites web", "paquet": "com.foxdebug.acode", "licence": "MIT"},
+    {"id": "markor", "nom": "Markor", "categories": ["web", "print"], "role": "Textes, Markdown, pages simples", "paquet": "net.gsantner.markor", "licence": "Apache-2.0"}
+  ]
+}
