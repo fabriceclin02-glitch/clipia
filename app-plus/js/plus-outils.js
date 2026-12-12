@@ -86,7 +86,7 @@ async function vueProjets(id){
     return libre(`<h2>📁 Projets</h2><p class="aide">Chaque projet regroupe ses créations (sites, logos…), ses notes, son agent et son dossier MEGA.</p>
     ${l.length?l.map(p=>`<div class="st" data-p="${p.id}" style="cursor:pointer"><div class="e">📁</div><div class="t"><b>${esc(p.nom)}</b><span>${esc((p.note||'').slice(0,70))}</span><i>${(p.creations||[]).length} création(s)</i></div></div>`).join(''):'<p class="aide">Aucun projet : crée le premier.</p>'}
     <h3>Nouveau projet</h3><div class="champ"><input type="text" id="prN" placeholder="Nom (ex. Boutique de t-shirts)"></div><button class="btn p" id="prAdd">Créer</button>`,r=>{
-      $('#prAdd',r).onclick=()=>{const n=$('#prN',r).value.trim();if(!n)return;const p={id:uid(),nom:n,note:'',creations:[],agent:''};l.push(p);M.ecrire('projets',l);vueProjets(p.id)};
+      $('#prAdd',r).onclick=()=>{const n=$('#prN',r).value.trim();if(!n)return;const p={id:uid(),nom:n,note:'',creations:[],agent:'',mcp:(M.lire('mcpDefautProjet',null)||[]).slice()};l.push(p);M.ecrire('projets',l);vueProjets(p.id)};
       r.onclick=e=>{const t=e.target.closest('[data-p]');if(t)vueProjets(t.dataset.p)}})}
   const p=l.find(x=>x.id===id);if(!p)return vueProjets();
   const toutes=await BD.tous();const mienne=toutes.filter(c=>(p.creations||[]).includes(c.id));
@@ -95,16 +95,18 @@ async function vueProjets(id){
   <div class="champ"><label>Agent du projet</label><select id="prAg"><option value="">Clipia (générale)</option>${E.agents.map(a=>`<option value="${a.id}" ${p.agent===a.id?'selected':''}>${esc(a.nom)}</option>`).join('')}</select></div>
   <h3>Créations rangées ici</h3>${mienne.length?mienne.map(c=>`<div class="st"><div class="e">${c.type==='image'?'🖼':c.type==='musique'?'🎵':c.type==='video'?'🎬':'💻'}</div><div class="t"><b>${esc(c.titre)}</b></div><button class="btn mini danger" data-r="${c.id}">retirer</button></div>`).join(''):'<p class="aide">Aucune pour l\'instant.</p>'}
   <div class="champ"><label>Ranger une création existante</label><select id="prAjout"><option value="">— choisir —</option>${toutes.filter(c=>!(p.creations||[]).includes(c.id)).map(c=>`<option value="${c.id}">${esc(c.titre)}</option>`).join('')}</select></div>
+  <div id="prMcp"></div>
   <button class="btn" id="prMega">☁ Envoyer ces créations sur MEGA (${esc(M.lire('mega',{racine:'Clipia'}).racine)}/${esc(p.nom)})</button>
   <button class="btn p" id="prClip">💬 Travailler ce projet avec Clipia</button>
   <button class="btn danger" id="prDel">Supprimer le projet (les créations restent dans le téléphone)</button><button class="btn" id="prRet">← Tous les projets</button>`,r=>{
     const sv=()=>{p.note=$('#prNote',r).value;p.agent=$('#prAg',r).value;M.ecrire('projets',l)};
     $('#prNote',r).onchange=sv;$('#prAg',r).onchange=sv;
+    if(window.PLUS.mcpBlocProjet)try{window.PLUS.mcpBlocProjet(p,$('#prMcp',r),()=>M.ecrire('projets',l))}catch(e){}
     $('#prAjout',r).onchange=()=>{sv();if($('#prAjout',r).value){(p.creations=p.creations||[]).push($('#prAjout',r).value);M.ecrire('projets',l);vueProjets(p.id)}};
     r.onclick=e=>{const x=e.target.closest('[data-r]');if(x){p.creations=p.creations.filter(i=>i!==x.dataset.r);M.ecrire('projets',l);vueProjets(p.id)}};
     $('#prRet',r).onclick=()=>vueProjets();
     $('#prDel',r).onclick=()=>{if(confirm('Supprimer le projet « '+p.nom+' » ?')){M.ecrire('projets',l.filter(x=>x.id!==p.id));vueProjets()}};
-    $('#prClip',r).onclick=()=>{sv();fermerTout();E.agentActif=p.agent||'';sauver();majMoteur();changerVue('parler');demander('Projet « '+p.nom+' ». Objectif et notes : '+(p.note||'(rien d\'écrit)')+'. Fais le point et propose les 3 prochaines étapes.')};
+    $('#prClip',r).onclick=()=>{sv();M.ecrire('projetActif',p.id);fermerTout();E.agentActif=p.agent||'';sauver();majMoteur();changerVue('parler');demander('Projet « '+p.nom+' ». Objectif et notes : '+(p.note||'(rien d\'écrit)')+'. Fais le point et propose les 3 prochaines étapes.')};
     $('#prMega',r).onclick=async()=>{sv();const cfg=M.lire('mega',{racine:'Clipia'});let n=0;try{for(const c of mienne){const x=await BD.lire(c.id);if(x&&x.blob){await megaEnvoyer(x.blob,(c.titre||c.id).replace(/[^\wÀ-ſ .-]/g,'_')+'.'+((x.blob.type.split('/')[1]||'bin').split(';')[0]),cfg.racine+'/'+p.nom);n++}}toast('✓ '+n+' fichier(s) envoyé(s) sur MEGA.')}catch(e){toast('MEGA : '+esc(e.message))}}})
 }
 OUT.push({id:'projets',ico:'📁',nom:'Projets',ouvrir:()=>vueProjets()});
@@ -212,5 +214,10 @@ function configPoste(id){
 window.PLUS.voirPoste=voirPoste;window.PLUS.configPoste=configPoste;
 OUT.push({id:'postes',ico:'🖥',nom:'Postes des agents (réglages)',ouvrir:()=>configPoste('')});
 setInterval(tic,30000);setTimeout(tic,6000);
+/* accès au coffre pour les autres modules (connecteurs MCP) : rien n'est lu si le coffre est verrouillé */
+window.PLUS.coffre={ouvert:()=>!!coffre,existe:()=>!!M.lire('coffre',null),ouvrir:coffreOuvrir,
+  lire:id=>{if(!coffre)return null;const x=coffre.e.find(y=>y.id===id);return x?x.cle:null},
+  ecrire:async(o)=>{if(!coffre)throw new Error('Coffre-fort verrouillé.');let x=o.id&&coffre.e.find(y=>y.id===o.id);if(x){x.cle=o.cle;if(o.nom)x.nom=o.nom}else{x={id:o.id||uid(),type:o.type||'MCP',nom:o.nom||'MCP',cle:o.cle,projet:''};coffre.e.push(x)}await coffreSauver();return x.id},
+  retirer:async id=>{if(!coffre)throw new Error('Coffre-fort verrouillé.');coffre.e=coffre.e.filter(y=>y.id!==id);await coffreSauver()}};
 window.PLUS.vueConseil=vueConseil;window.PLUS.vueAuto=vueAuto;window.PLUS.lancerTache=lancerTache;window.PLUS.ideeLocale=ideeLocale;window.PLUS.coffreOuvrir=coffreOuvrir;
 })();
