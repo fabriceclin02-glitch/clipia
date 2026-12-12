@@ -46,7 +46,7 @@ Tout passe par l'API du hub, comme le fait l'app.
 | Arrêt du moteur lancé par le hub | ✅ | ✅ | ✅ |
 | LocalAI v5.2.0 installé, démarré, /v1/models | non prévu (Docker) | ✅ | ✅ |
 | Exécutable PyInstaller : diagnostic + API + code obligatoire | ✅ | ✅ | ✅ |
-| Script d'installation (empreinte vérifiée) | voir PR | ✅ | ✅ |
+| Script d'installation (empreinte vérifiée) | ✅ (+ raccourci menu Démarrer) | ✅ | ✅ |
 
 **Non testé** : GPU NVIDIA / AMD réels (les machines GitHub n'en ont pas : variantes CUDA, Vulkan,
 ROCm jamais exécutées), NPU, LocalAI sous Windows avec Docker, chat LocalAI avec un modèle,
