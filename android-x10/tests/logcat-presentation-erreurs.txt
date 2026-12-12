@@ -1,0 +1,15 @@
+12-12 11:15:43.112  3071  3349 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-12 11:15:43.116  3071  3349 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-12 11:15:43.116  3071  3349 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-12 11:15:43.186  3071  4925 I MediaCodec: MediaCodec will operate in async mode
+12-12 11:15:43.187  3071  4925 D MediaCodec: flushMediametrics
+12-12 11:15:43.187  3071  4925 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3144705
+12-12 11:15:43.189  3071  3349 D MediaCodec: keep callback message for reclaim
+12-12 11:15:50.587  1842  3161 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-12 11:16:03.865  3071  3349 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-12 11:16:03.882  3071  3349 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-12 11:16:03.897  3071  3349 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-12 11:16:03.992  3071  5066 I MediaCodec: MediaCodec will operate in async mode
+12-12 11:16:03.994  3071  5066 D MediaCodec: flushMediametrics
+12-12 11:16:03.994  3071  5066 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3144706
+12-12 11:16:03.998  3071  3349 D MediaCodec: keep callback message for reclaim
