@@ -33,10 +33,15 @@ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.x
 grep -o 'text="[^"]\+"' "$OUT/1-ouverture.xml" | head -30 > "$OUT/1-textes.txt" || true
 note "Textes visibles : $(tr '\n' ' ' < "$OUT/1-textes.txt" | cut -c1-400)"
 # Présentation Cyborg Clipia : toucher « Rencontrer Clipia », captures, puis fermer (✕ en haut à droite)
-adb shell input tap 540 1616; sleep 12; fermer_anr; adb exec-out screencap -p > "$OUT/1b-presentation.png"
-sleep 14; adb exec-out screencap -p > "$OUT/1c-presentation.png"
+adb logcat -c; adb shell input tap 540 1616
+for t in 3 6 9 12 15 18 21 24; do sleep 3; P=$(timeout 10 adb shell pidof $PKG | tr -d '\r'); note "PRESENTATION +${t}s : processus ${P:-ARRETE}"; done
+timeout 20 adb logcat -d > "$OUT/logcat-presentation.txt" 2>/dev/null
+grep -E "FATAL|Fatal signal|SIGSEGV|AndroidRuntime: Process|has died|crash|MediaCodec|ANR in" "$OUT/logcat-presentation.txt" | head -60 > "$OUT/logcat-presentation-erreurs.txt" || true
+note "Erreurs pendant la présentation : $(wc -l < "$OUT/logcat-presentation-erreurs.txt") lignes (voir logcat-presentation-erreurs.txt)"
+timeout 20 adb exec-out screencap -p > "$OUT/1b-presentation.png"
+sleep 8; timeout 20 adb exec-out screencap -p > "$OUT/1c-presentation.png"
 adb shell input tap 992 196; sleep 4
-adb exec-out screencap -p > "$OUT/1d-apres-presentation.png"
+timeout 20 adb exec-out screencap -p > "$OUT/1d-apres-presentation.png"
 # Ecran 1080x2400 : on passe l'assistant de demarrage (bouton « Suivant » en bas, 7 etapes)
 for i in 1 2 3 4 5 6 7 8 9; do fermer_anr; adb shell input tap 900 2241; sleep 3; done
 fermer_anr
