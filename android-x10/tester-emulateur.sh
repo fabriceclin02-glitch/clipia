@@ -33,9 +33,9 @@ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.x
 grep -o 'text="[^"]\+"' "$OUT/1-ouverture.xml" | head -30 > "$OUT/1-textes.txt" || true
 note "Textes visibles : $(tr '\n' ' ' < "$OUT/1-textes.txt" | cut -c1-400)"
 # Présentation Cyborg Clipia : toucher « Rencontrer Clipia », captures, puis fermer (✕ en haut à droite)
-adb shell input tap 540 1300; sleep 12; fermer_anr; adb exec-out screencap -p > "$OUT/1b-presentation.png"
+adb shell input tap 540 1616; sleep 12; fermer_anr; adb exec-out screencap -p > "$OUT/1b-presentation.png"
 sleep 14; adb exec-out screencap -p > "$OUT/1c-presentation.png"
-adb shell input tap 990 140; sleep 1; adb shell input tap 990 75; sleep 4
+adb shell input tap 992 196; sleep 4
 adb exec-out screencap -p > "$OUT/1d-apres-presentation.png"
 # Ecran 1080x2400 : on passe l'assistant de demarrage (bouton « Suivant » en bas, 7 etapes)
 for i in 1 2 3 4 5 6 7 8 9; do fermer_anr; adb shell input tap 900 2241; sleep 3; done

@@ -266,6 +266,7 @@ function fondStop(){FOND.on=false;if(FOND.cv)FOND.cv.classList.remove('on','sous
 #ciFond{position:fixed;inset:0;width:100vw;height:100vh;z-index:260;pointer-events:none;display:none}
 #ciFond.on{display:block}#ciFond.sousAssist{z-index:49}
 body.ciAssistFond #assist{background:rgba(8,10,28,.6)!important}
+#introX10 video:not(.joue),#ciMini video:not(.joue){visibility:hidden}
 #introX10{position:fixed;inset:0;z-index:261;display:none;flex-direction:column;color:#eef0ff;overflow:hidden;user-select:none;-webkit-user-select:none;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #introX10.on{display:flex}
 #introX10 .ih{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:calc(var(--haut,0px) + 10px) 14px 4px}
@@ -475,8 +476,8 @@ function gestesParole(cg,actif){
 /* Clipia en grand : vidéo de la tête qui tourne, puis visage qui parle */
 function clipiaGrande(){
   return `<div class="cg" data-libre="0"><div class="neons"><i></i><i></i><i></i><i></i><b></b></div>
-   <div class="cadre"><img class="fixe" src="intro/profil.jpg" alt=""><video class="tour" src="intro/tour.mp4" muted playsinline preload="auto"></video>
-    <video class="parle" src="intro/parle.mp4" muted playsinline loop preload="auto" style="opacity:0"></video>
+   <div class="cadre"><img class="fixe" src="intro/profil.jpg" alt=""><video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="tour" src="intro/tour.mp4" muted playsinline preload="auto"></video>
+    <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="parle" src="intro/parle.mp4" muted playsinline loop preload="auto" style="opacity:0"></video>
     <img class="fixe face" src="intro/face.jpg" alt="" style="opacity:0"><div class="paupiere g"></div><div class="paupiere d"></div></div>
    ${brasSVG()}<div class="icones"></div></div>`;
 }
@@ -512,7 +513,7 @@ function teteAgent(c){
 function mini(){
   let m=document.getElementById('ciMini');
   if(!m){m=document.createElement('div');m.id='ciMini';m.title='Clipia — touche pour couper ou remettre sa voix';
-    m.innerHTML=`<div class="neons"><i></i><i></i><i></i></div><div class="rd"><img src="intro/mini.jpg" alt=""><video src="intro/mini-parle.mp4" muted playsinline loop preload="auto" style="position:absolute;inset:0;opacity:0"></video></div><div class="bulle"></div>`;
+    m.innerHTML=`<div class="neons"><i></i><i></i><i></i></div><div class="rd"><img src="intro/mini.jpg" alt=""><video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" src="intro/mini-parle.mp4" muted playsinline loop preload="auto" style="position:absolute;inset:0;opacity:0"></video></div><div class="bulle"></div>`;
     m.onclick=()=>{const v=!guideVocal();M.ecrire('guideVocal',v);if(!v)taire();toast(v?'🔊 Clipia te guide à la voix.':'🔇 Voix de Clipia coupée.',1800)};
     document.body.appendChild(m);
     const v=m.querySelector('video');let p=null;
@@ -814,7 +815,7 @@ async function pageMcp(j){
    <div class="mcpU"><div class="halo"></div><div class="halo h2"></div><div class="orb">
     <svg class="fx" viewBox="0 0 100 100">${L.map((m,i)=>{const p=pos(i);return `<line data-l="${i}" x1="50" y1="50" x2="${p.x}" y2="${p.y}"/>`}).join('')}</svg>
     ${L.map((m,i)=>{const p=pos(i);return `<div class="ch ${m.connecte?'ok':''}" data-i="${i}" style="left:${p.x}%;top:${p.y}%;--c:${m.c}"><div><b>${m.ico}</b><small>${esc(m.nom)}</small></div></div>`}).join('')}</div>
-    <div class="coeur"><img src="intro/mini.jpg" alt=""><video src="intro/mini-parle.mp4" muted playsinline loop style="opacity:0"></video></div>
+    <div class="coeur"><img src="intro/mini.jpg" alt=""><video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" src="intro/mini-parle.mp4" muted playsinline loop style="opacity:0"></video></div>
     <div class="doigt"><span>👉</span></div><div class="agt"><i>🤖 Léo</i><i>🦉 Hulotte</i><i>🍬 Caramel</i></div></div>`;
   leg.style.visibility='visible';
   const U=zone.querySelector('.mcpU'),orb=U.querySelector('.orb'),vid=U.querySelector('.coeur video'),doigt=U.querySelector('.doigt');
@@ -840,6 +841,7 @@ async function pageMcp(j){
   await attente(700);
 }
 
+document.addEventListener('playing',e=>{if(e.target&&e.target.tagName==='VIDEO')e.target.classList.add('joue')},true);
 /* ═══ DÉROULÉ : les pages s'enchaînent seules, « Passer » à tout moment ════ */
 PAGES.push(pageClipia,pageSociete,j=>jouerScene(SC_ORCHESTRE,j),j=>jouerScene(SC_AGENCE,j),j=>jouerScene(SC_LOGICIELS,j),j=>jouerScene(SC_ENTREPRISES,j),pageLocation,pagePub,pageMcp);
 function overlay(){
