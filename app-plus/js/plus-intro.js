@@ -286,6 +286,7 @@ body.ciAssistFond #assist{background:rgba(8,10,28,.6)!important}
 .cg{position:relative;width:min(84vw,52vh,520px);aspect-ratio:540/480;margin:4px auto 0}
 .cg .cadre{position:absolute;inset:0;border-radius:24px;overflow:hidden;-webkit-mask:radial-gradient(120% 100% at 50% 35%,#000 62%,transparent 86%);mask:radial-gradient(120% 100% at 50% 35%,#000 62%,transparent 86%)}
 .cg video,.cg img.fixe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cg .cadre img.fixe{z-index:1}.cg .cadre video{z-index:2}.cg .cadre .paupiere{z-index:3}
 .cg .paupiere{position:absolute;border-radius:50% 50% 45% 45%;background:linear-gradient(#3e4d7e,#28345c 70%,#0b1030);transform-origin:50% 0;transform:scaleY(0);opacity:.97}
 .cg .paupiere.g{left:36.2%;top:39.6%;width:8.6%;height:6%}.cg .paupiere.d{left:55.4%;top:39.6%;width:8.8%;height:6%}
 .cg.cligne .paupiere{animation:ciPaup .22s ease-in-out}
@@ -489,7 +490,7 @@ function animerVisage(cg){
   _visageIv=setInterval(()=>{
     if(!cg.isConnected)return clearInterval(_visageIv);
     const p=!!E.parle;
-    if(p!==parlait){parlait=p;if(p){v.style.opacity=1;f.style.opacity=0;v.play().catch(()=>{})}else{v.pause();f.style.opacity=1;v.style.opacity=0}}
+    if(p!==parlait){parlait=p;if(p){v.style.opacity=1;v.play().catch(()=>{})}else{v.pause();v.style.opacity=0}f.style.opacity=1}
     if(!p&&Date.now()>prochainCligne){cg.classList.remove('cligne');void cg.offsetWidth;cg.classList.add('cligne');prochainCligne=Date.now()+2600+Math.random()*3200}
   },90);
 }
@@ -597,10 +598,10 @@ async function pageClipia(j){
   if(j!==_jeton)return;
   /* transition entre les deux profils, avec effets sonores, jusqu'à la face */
   sonTransition(3.3);
-  try{tour.currentTime=0;await tour.play();prof.style.opacity=0}catch(e){}
+  try{tour.currentTime=0;await tour.play()}catch(e){}
   await new Promise(r=>{const fin=()=>r();tour.onended=fin;setTimeout(fin,3600)});
   if(j!==_jeton)return;
-  cg.querySelector('img.face').style.opacity=1;tour.style.opacity=0;sonDing();
+  cg.querySelector('img.face').style.opacity=1;prof.style.opacity=0;tour.style.opacity=0;sonDing();
   animerVisage(cg);cg.dataset.libre='1';gestesParole(cg,true);
   const T=cg.parentNode.querySelector('#cgT'),S=cg.parentNode.querySelector('#cgS');
   T.textContent='Bonjour, je suis Clipia';S.textContent='ton assistant personnel. Je suis là pour t\'aider à réaliser tes projets.';
