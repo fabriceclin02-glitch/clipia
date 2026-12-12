@@ -101,11 +101,34 @@ def _commande(s: dict) -> tuple[list[str], str | None]:
     if i in ("powershell", "pwsh"):
         # lit les commandes une par une sur l'entrée standard
         init = "[Console]::OutputEncoding=[Text.Encoding]::UTF8; $OutputEncoding=[Text.Encoding]::UTF8; $ProgressPreference='SilentlyContinue'\n"
-        return [c, "-NoLogo", "-NoProfile", "-NoExit", "-Command", "-"], init
+        args = [c, "-NoLogo", "-NoProfile", "-NoExit", "-Command", "-"]
+        if SYSTEME == "Windows":
+            # page de code UTF-8 AVANT le démarrage : PowerShell lit alors l'entrée en UTF-8 (accents)
+            cmd = os.environ.get("COMSPEC") or "cmd.exe"
+            args = [cmd, "/D", "/C", "chcp 65001 >NUL && " + subprocess.list2cmdline(args)]
+        return args, init
     if i == "wsl":
         return [c], None
     # bash, zsh, sh, fish, git bash : lecture de l'entrée standard
     return [c], None
+
+
+def _tuer_enfants_windows(pid: int) -> bool:
+    """Arrête les programmes lancés par la fenêtre de commande (pas la fenêtre elle-même).
+    Sous PowerShell lancé via cmd /C chcp, on descend d'un niveau (cmd → powershell → programmes)."""
+    ps = shutil.which("powershell.exe") or shutil.which("powershell")
+    if not ps:
+        return False
+    script = ("$p=" + str(pid) + ";$all=Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name;"
+              "$kids=@($all | Where-Object {$_.ParentProcessId -eq $p -and $_.Name -ne 'conhost.exe'});"
+              "if($kids.Count -eq 1 -and $kids[0].Name -match '^(powershell|pwsh)\\.exe$'){$p=$kids[0].ProcessId;$kids=@($all | Where-Object {$_.ParentProcessId -eq $p -and $_.Name -ne 'conhost.exe'})};"
+              "$kids | ForEach-Object {$_.ProcessId}")
+    r = subprocess.run([ps, "-NoProfile", "-NonInteractive", "-Command", script], capture_output=True, text=True,
+                       timeout=30, creationflags=0x08000000)
+    ids = [x.strip() for x in r.stdout.split() if x.strip().isdigit()]
+    for x in ids:
+        subprocess.run(["taskkill", "/T", "/F", "/PID", x], capture_output=True, timeout=15, creationflags=0x08000000)
+    return bool(ids)
 
 
 class Session:
@@ -113,7 +136,15 @@ class Session:
         self.id = uuid.uuid4().hex[:12]
         self.shell = s
         self.dossier = dossier if dossier and Path(dossier).is_dir() else str(Path.home())
-        args, init = _commande(s)
+        self.texte = ""
+        self.coupe = 0                # nombre de caractères retirés au début
+        self.verrou = threading.Lock()
+        self.vu = time.time()
+        self.debut = time.time()
+        self._demarrer()
+
+    def _demarrer(self):
+        args, init = _commande(self.shell)
         env = dict(os.environ, TERM="dumb", PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")
         opts = {}
         if SYSTEME == "Windows":
@@ -124,24 +155,21 @@ class Session:
             opts["preexec_fn"] = lambda: signal.signal(signal.SIGINT, signal.SIG_DFL)
         self.proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                      cwd=self.dossier, env=env, bufsize=0, **opts)
-        self.texte = ""
-        self.coupe = 0                # nombre de caractères retirés au début
-        self.verrou = threading.Lock()
-        self.vu = time.time()
-        self.debut = time.time()
-        threading.Thread(target=self._lire, daemon=True).start()
+        threading.Thread(target=self._lire, args=(self.proc,), daemon=True).start()
         if init:
             self.ecrire(init, ajouter_ligne=False)
 
-    def _lire(self):
+    def _lire(self, proc):
         dec = __import__("codecs").getincrementaldecoder("utf-8")(errors="replace")
         while True:
-            b = self.proc.stdout.read1(65536) if hasattr(self.proc.stdout, "read1") else self.proc.stdout.read(4096)
+            b = proc.stdout.read1(65536) if hasattr(proc.stdout, "read1") else proc.stdout.read(4096)
             if not b:
                 break
             self._ajouter(dec.decode(b))
         self._ajouter(dec.decode(b"", final=True))
-        self._ajouter(f"\n[fenêtre fermée, code {self.proc.wait()}]\n")
+        code = proc.wait()
+        if not getattr(proc, "_relance", False):
+            self._ajouter(f"\n[fenêtre fermée, code {code}]\n")
 
     def _ajouter(self, t: str):
         if not t:
@@ -174,22 +202,37 @@ class Session:
                     "coupe": depuis < self.coupe, "ouverte": self.proc.poll() is None}
 
     def interrompre(self) -> dict:
-        """Ctrl+C : arrête la commande en cours. Linux/macOS : signal aux commandes lancées par le shell.
-        Windows : Ctrl+Pause au groupe de la console."""
+        """Ctrl+C : arrête la commande en cours.
+        Linux/macOS : signal aux commandes lancées par le shell ; s'il n'y en a pas (commande interne,
+        ex. Start-Sleep de PowerShell), signal au shell lui-même.
+        Windows : Ctrl+Pause au groupe de la console.
+        Si le shell s'est fermé avec la commande, une nouvelle session est rouverte dans le même dossier."""
         if self.proc.poll() is not None:
             return {"ok": False, "ouverte": False}
+        proc = self.proc
+        enfants = False
         try:
             if SYSTEME == "Windows":
-                self.proc.send_signal(signal.CTRL_BREAK_EVENT)
-            elif shutil.which("pkill"):
-                # Ctrl+C aux commandes lancées par le shell, le shell lui-même reste ouvert
-                subprocess.run(["pkill", "-INT", "-P", str(self.proc.pid)], capture_output=True, timeout=10)
+                enfants = _tuer_enfants_windows(proc.pid)
             else:
-                os.killpg(self.proc.pid, signal.SIGINT)
+                enfants = bool(shutil.which("pkill")) and subprocess.run(["pkill", "-INT", "-P", str(proc.pid)],
+                                                                         capture_output=True, timeout=10).returncode == 0
+                if not enfants:
+                    os.kill(proc.pid, signal.SIGINT)
         except Exception as e:  # noqa: BLE001
             return {"ok": False, "erreur": str(e)}
-        time.sleep(0.5)
-        return {"ok": True, "ouverte": self.proc.poll() is None}
+        time.sleep(1.0)
+        relance = False
+        if proc.poll() is None and not enfants and self.shell["id"] in ("powershell", "pwsh"):
+            # commande interne de PowerShell (ex. Start-Sleep) : rien à arrêter de l'extérieur, on remplace la session
+            proc._relance = True
+            self.fermer()
+        if proc.poll() is not None:
+            proc._relance = True
+            self._ajouter("\n[commande arrêtée — fenêtre rouverte]\n")
+            self._demarrer()
+            relance = True
+        return {"ok": True, "ouverte": True, "rouverte": relance}
 
     def fermer(self) -> dict:
         if self.proc.poll() is None:
@@ -261,12 +304,14 @@ def ouvrir_fenetre(shell: str) -> dict:
         subprocess.Popen(args, creationflags=nouvelle_console, cwd=str(Path.home()))
         return {"ok": True, "shell": i}
     if SYSTEME == "Darwin":
-        # Terminal.app ouvre le shell de la personne ; pour un autre shell on le lance dedans
-        script = f'tell application "Terminal" to do script "exec {c}"' if os.environ.get("SHELL", "").split("/")[-1] != i \
-            else 'tell application "Terminal" to do script ""'
-        subprocess.run(["osascript", "-e", script, "-e", 'tell application "Terminal" to activate'],
-                       capture_output=True, timeout=20, check=True)
-        return {"ok": True, "shell": i}
+        # petit fichier .command ouvert par Terminal (sans AppleScript, donc sans autorisation « Automatisation »)
+        import tempfile
+        f = Path(tempfile.gettempdir()) / f"clipia-{i}.command"
+        f.write_text(f"#!/bin/sh\ncd ~\nexec '{c}' -l\n" if i != "pwsh" else f"#!/bin/sh\ncd ~\nexec '{c}' -NoLogo\n",
+                     encoding="utf-8")
+        f.chmod(0o755)
+        subprocess.run(["open", "-a", "Terminal", str(f)], capture_output=True, timeout=30, check=True)
+        return {"ok": True, "shell": i, "terminal": "Terminal"}
     for t, opt in (("gnome-terminal", "--"), ("konsole", "-e"), ("xfce4-terminal", "-x"), ("xterm", "-e")):
         if shutil.which(t):
             subprocess.Popen([t, opt, c], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,

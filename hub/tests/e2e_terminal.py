@@ -35,7 +35,7 @@ POSIX = ("echo bonjour-été $((6*7))", "sleep 40")
 
 def note(nom, ok, detail=""):
     RES.append({"test": nom, "ok": bool(ok), "detail": str(detail)[:600]})
-    print(("OK   " if ok else "ÉCHEC") + f" {nom} {str(detail)[:300]}", flush=True)
+    print(("OK   " if ok else "ÉCHEC") + f" {nom} {ascii(str(detail)[-300:])}", flush=True)
 
 
 def main(a):
