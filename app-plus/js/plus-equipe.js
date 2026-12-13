@@ -37,6 +37,13 @@ function ecranLive(a){return `<button class="eqm" data-live="${a.id}" style="--c
 
 /* ═══ 2. STYLES ═════════════════════════════════════════════════════════ */
 const CSS=`
+.eqin button.tete,.dicTete{width:46px;height:46px;border-radius:50%;padding:0;overflow:visible;position:relative;flex:0 0 auto;border:2px solid var(--c,#42d7ff);background:#0b0f2e;box-shadow:0 0 10px var(--c,#42d7ff)66;cursor:pointer;display:grid;place-items:center}
+.eqin button.tete>*{transform:scale(.95)}.dicTete img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.eqin button.tete.on,.dicTete.on{animation:dicT 1s infinite alternate;box-shadow:0 0 18px var(--c,#42d7ff),0 0 34px var(--c,#42d7ff)88}
+@keyframes dicT{from{transform:scale(1)}to{transform:scale(1.1)}}
+.dicMic{width:46px;height:46px;border-radius:50%;border:1px solid #2b3a7a;background:#0b0f2ecc;color:#fff;font-size:19px;flex:0 0 auto;cursor:pointer}
+.dicMic.rec,.eqin button.rec{background:#ff5c7a;border-color:#ff5c7a;animation:eqP .6s infinite alternate}
+.dicAide{position:fixed;left:50%;transform:translateX(-50%);top:84px;z-index:60;background:#0b0f2ef0;border:1px solid #ff5c7a;color:#fff;padding:8px 14px;border-radius:14px;font-size:14px;max-width:88vw;pointer-events:none}
 #envCl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .8s}
 #envCl.on{opacity:1}
 body.envCreer #pCreer{background:transparent}
@@ -244,7 +251,7 @@ function pageAgent(id){
    <div class="eqfil" id="eqFil"></div>
    <div class="aide" style="margin-bottom:4px">Exemples de projets : touche pour lancer, ${a.id==='kiera'||a.id==='clipia'?'je répartis le travail entre les agents':'Kiera répartit le travail'}.</div>
    <div class="eqex">${EXEMPLES.map((e,i)=>`<button data-ex="${i}">${esc(e.t)}</button>`).join('')}</div>
-   <div class="eqin"><button id="eqMic" aria-label="Parler">🎙</button><textarea id="eqZone" rows="1" placeholder="Donne une mission à ${esc(a.nom)}…"></textarea><button class="p" id="eqEnv" aria-label="Envoyer">➤</button></div>
+   <div class="eqin"><textarea id="eqZone" rows="1" placeholder="Donne une mission à ${esc(a.nom)}…"></textarea><button id="eqMic" aria-label="Dicter : touche pour commencer, retouche pour finir">🎙</button><button class="tete" id="eqTete" aria-label="Parler en direct à ${esc(a.nom)}" style="--c:${a.c}">${visage(a,40)}</button><button class="p" id="eqEnv" aria-label="Envoyer">➤</button></div>
    <p class="aide" id="eqOu" style="margin:6px 2px 0">${pontPret()&&VERS_WR[a.id]?'<span class="eqok">● Relié à WebRénov Équipe</span> : la mission part dans le logiciel des agents. ':''}${awsPret()?'<span class="eqok">● Relié au serveur des agents sur AWS</span> : la mission part sur sa machine.':'Les agents travaillent ici avec ton cerveau. <a href="#" id="eqCfg" style="color:#42d7ff">Relier les machines AWS</a> pour qu\'ils travaillent seuls sur leur ordinateur.'}</p></div>`;
   const fil=$('#eqFil',C),zone=$('#eqZone',C);
   const bulle=(cl,t)=>{const b=document.createElement('div');b.className='eqb '+cl;b.textContent=t;fil.appendChild(b);fil.scrollTop=fil.scrollHeight;return b};
@@ -282,12 +289,14 @@ function pageAgent(id){
   zone.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();envoyer(zone.value)}};
   $$('[data-ex]',C).forEach(b=>b.onclick=()=>{const ex=EXEMPLES[+b.dataset.ex];if(a.id==='kiera'||a.id==='clipia')envoyer(ex.m);else{zone.value=ex.m;zone.focus()}});
   /* 🎙 dicter dans la fenêtre de discussion */
-  $('#eqMic',C).onclick=async()=>{const b=$('#eqMic',C);b.classList.add('rec');try{const t=await ecouter();if(t){zone.value=(zone.value?zone.value+' ':'')+t;envoyer(zone.value,true)}}finally{b.classList.remove('rec')}};
+  brancherMicro($('#eqMic',C),zone,t=>envoyer(t,true));
+  /* tête de l'agent : conversation en direct (même chose que 📞) */
+  $('#eqTete',C).onclick=()=>$('#eqAppel',C).click();
   /* 📞 appel : on parle à l'agent comme au téléphone, à tour de rôle */
-  $('#eqAppel',C).onclick=()=>{if(_appel){finAppel();return}_appel=true;const b=$('#eqAppel',C);b.classList.add('en');b.textContent='⏹ Raccrocher';
+  $('#eqAppel',C).onclick=()=>{if(_appel){finAppel();return}_appel=true;const b=$('#eqAppel',C);b.classList.add('en');b.textContent='⏹ Raccrocher';{const h=$('#eqTete',C);if(h)h.classList.add('on')}
     try{(window.ac&&ac())}catch(e){}direAgent(a,`Allô, c'est ${a.nom}. Je t'écoute.`).then(()=>{if(_appel)ecouterAppel(a,envoyer)})};
 }
-function finAppel(){_appel=false;try{stopParole()}catch(e){}const b=$('#eqAppel');if(b){b.classList.remove('en');b.textContent='📞 Appeler'}}
+function finAppel(){_appel=false;{const h=document.getElementById('eqTete');if(h)h.classList.remove('on')}try{stopParole()}catch(e){}const b=$('#eqAppel');if(b){b.classList.remove('en');b.textContent='📞 Appeler'}}
 async function ecouterAppel(a,envoyer){if(!_appel)return;const t=await ecouter();if(!_appel)return;if(!t){setTimeout(()=>ecouterAppel(a,envoyer),400);return}if(/^(au revoir|raccroche|fin de l'appel)/i.test(t)){await direAgent(a,'À bientôt !');finAppel();return}envoyer(t,true)}
 /* reconnaissance vocale une fois (téléphone : moteur Android ; navigateur : Web Speech) */
 function ecouter(){
@@ -529,5 +538,67 @@ setInterval(()=>{const p=document.getElementById('pReglages');if(!p||!p.childEle
   const d=document.createElement('div');d.id='eqRegl';d.innerHTML='<h3>📧 Boîte mail des agents</h3><div id="eqRM"></div><h3>🛡 Autorisations des agents</h3><div id="eqRA"></div><h3>☁️ Machines des agents (AWS)</h3><button class="btn" id="eqRAws">Relier le serveur des agents sur AWS</button>';
   p.appendChild(d);blocMail($('#eqRM',d));blocAutos($('#eqRA',d));$('#eqRAws',d).onclick=()=>{vueEquipe();reglagesAws()}},1500);
 
-window.PLUS=Object.assign(window.PLUS||{},{vueWebrenov,composerMail,vueEquipe,pageAgent,pageLive,equipe:AGENTS9,memoire:{ajouter:memAjouter,retrouver:memRetrouver,contexte:memContexte}});
+
+/* ═══ 🎙 DICTÉE DANS TOUTES LES BARRES + TÊTE DE CLIPIA (13 déc.) ═══════════
+   Toucher 🎙 : on dicte (le texte s'écrit dans la barre). Retoucher 🎙 : fin de la
+   phrase, le message part. Tête de Clipia à côté : conversation en direct.      */
+let _dic=null;
+function dictee(surTexte){
+  const ctl={actif:true,acc:'',part:'',fin:null};
+  const tout=()=>(ctl.acc+' '+ctl.part).replace(/\s+/g,' ').trim();
+  const fini=new Promise(r=>ctl.fin=r);
+  try{if(E.conversation&&window.basculeConv)window.basculeConv()}catch(e){}
+  try{stopParole()}catch(e){}
+  const f=window.__clipiaVoix;
+  if(NATIF&&f&&NATIF.ecouter){
+    const sv={final:f.final,erreur:f.erreur,partiel:f.partiel,debut:f.debut};
+    const rendre=()=>{Object.assign(f,sv);E.ecoute=false};
+    f.debut=()=>{E.ecoute=true};
+    f.partiel=t=>{ctl.part=t||'';surTexte(tout())};
+    f.final=t=>{ctl.acc=(ctl.acc+' '+(t||'')).trim();ctl.part='';surTexte(tout());if(ctl.actif){setTimeout(()=>{if(ctl.actif)try{NATIF.ecouter()}catch(e){}},150)}else{rendre();ctl.fin(tout())}};
+    f.erreur=c=>{if(c==='not-allowed'||c==='indisponible'){ctl.actif=false;rendre();toast(c==='not-allowed'?'Micro refusé : autorise-le dans les réglages Android.':'Installe « Services vocaux Google » pour dicter.');ctl.fin(tout());return}
+      if(ctl.actif)setTimeout(()=>{if(ctl.actif)try{NATIF.ecouter()}catch(e){}},250);else{rendre();ctl.fin(tout())}};
+    ctl.stop=()=>{ctl.actif=false;try{NATIF.stopEcoute()}catch(e){}setTimeout(()=>{if(f.final!==sv.final){rendre();ctl.fin(tout())}},1500);return fini};
+    try{E.ecoute=true;NATIF.ecouter()}catch(e){ctl.actif=false;rendre();ctl.fin('')}
+    return ctl;
+  }
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R){toast('La dictée vocale n\'est pas disponible dans ce navigateur : utilise Chrome ou l\'application.');return null}
+  let r=null;
+  const lancer=()=>{r=new R();r.lang='fr-FR';r.continuous=true;r.interimResults=true;
+    r.onresult=ev=>{let p='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;if(ev.results[i].isFinal)ctl.acc=(ctl.acc+' '+t).trim();else p+=t}ctl.part=p;surTexte(tout())};
+    r.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){ctl.actif=false;toast('Le micro est bloqué : autorise-le puis réessaie.')}};
+    r.onend=()=>{if(ctl.actif){try{lancer()}catch(e){}}else{E.ecoute=false;ctl.fin(tout())}};
+    try{r.start();E.ecoute=true}catch(e){}};
+  lancer();
+  ctl.stop=()=>{ctl.actif=false;try{r&&r.stop()}catch(e){ctl.fin(tout())}setTimeout(()=>ctl.fin(tout()),2000);return fini};
+  return ctl;
+}
+/* relie un bouton 🎙 à une zone de texte ; envoyer(texte) à la fin */
+function brancherMicro(btn,zone,envoyer){
+  btn.onclick=async()=>{
+    if(_dic&&_dic.btn===btn){const d=_dic;_dic=null;btn.classList.remove('rec');aideDic(false);const t=(await d.ctl.stop()||zone.value).trim();if(t){zone.value=t;envoyer(t)}return}
+    if(_dic){try{_dic.btn.classList.remove('rec');await _dic.ctl.stop()}catch(e){}_dic=null}
+    const debut=zone.value.trim();
+    const ctl=dictee(t=>{zone.value=(debut?debut+' ':'')+t;zone.dispatchEvent(new Event('input'))});
+    if(!ctl)return;_dic={btn,ctl};btn.classList.add('rec');aideDic(true);
+  };
+}
+function aideDic(on){let d=document.getElementById('dicAide');if(!on){if(d)d.remove();return}
+  if(!d){d=document.createElement('div');d.id='dicAide';d.className='dicAide';document.body.appendChild(d)}d.textContent='🎙 Je t\'écoute… retouche le micro à la fin de ta phrase.'}
+/* barre principale de Clipia : 🎙 + tête de Clipia, à côté de ➤ */
+function equiperBarrePrincipale(){
+  const s=document.getElementById('saisie'),z=document.getElementById('zone'),env=document.getElementById('bEnvoi');
+  if(!s||!z||!env||document.getElementById('bDicte'))return;
+  const mic=document.createElement('button');mic.id='bDicte';mic.className='dicMic';mic.type='button';mic.textContent='🎙';mic.setAttribute('aria-label','Dicter : touche pour commencer, retouche pour finir');
+  const tete=document.createElement('button');tete.id='bTeteClipia';tete.className='dicTete';tete.type='button';tete.setAttribute('aria-label','Parler à Clipia en direct');
+  tete.innerHTML='<img src="intro/face.jpg" alt="Clipia" style="object-position:50% 42%">';
+  s.insertBefore(mic,env);s.insertBefore(tete,env);
+  brancherMicro(mic,z,t=>{window.demander?window.demander(t):demander(t)});
+  tete.onclick=()=>{if(_dic){mic.click();return}try{(window.ac&&ac())}catch(e){}window.basculeConv?window.basculeConv():basculeConv()};
+  setInterval(()=>{tete.classList.toggle('on',!!(E.conversation||(E.ecoute&&!_dic)||E.parle))},300);
+}
+equiperBarrePrincipale();
+
+window.PLUS=Object.assign(window.PLUS||{},{vueWebrenov,composerMail,vueEquipe,pageAgent,pageLive,equipe:AGENTS9,dictee,brancherMicro,memoire:{ajouter:memAjouter,retrouver:memRetrouver,contexte:memContexte}});
 })();
