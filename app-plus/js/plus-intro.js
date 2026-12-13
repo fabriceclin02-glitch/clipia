@@ -22,7 +22,27 @@ const ecrireCCi=v=>{try{localStorage.setItem('cc-set',JSON.stringify(Object.assi
 
 /* ═══ VOIX ELEVENLABS (repli : Qwen3-TTS en ligne, puis voix Google/Android) ═══ */
 const VOIX_FAB='Qnn58yUJetDd3YR2zUnD';   /* voix « clipia » créée par Fab sur ElevenLabs */
-const cfgEleven=()=>{const c=Object.assign({voix:'',modele:'eleven_multilingual_v2'},M.lire('eleven',{}));if(!c.voix){c.voix=VOIX_FAB;c.voixNom=c.voixNom||'clipia ★ (à toi)'}return c};
+/* ID de voix ElevenLabs = 20 lettres/chiffres ; clé API = « sk_… » (ou longue suite hexadécimale) */
+const estVoixId=v=>/^[A-Za-z0-9]{20}$/.test(String(v||'').trim());
+const estCleEl=v=>{const x=String(v||'').replace(/[\s"']/g,'');return /^sk_[A-Za-z0-9]{16,}$/.test(x)||/^[a-f0-9]{32}$/i.test(x)};
+/* répare une clé collée dans le champ « Voice ID » (ou l'inverse) : sans ça, « clé ou voix manquante » */
+function reparerEleven(){try{const c=Object.assign({},M.lire('eleven',{}));let k=nettoyerCle(E.cles.elevenlabs||''),fait=false;
+  if(estCleEl(c.voix)){if(!k)k=nettoyerCle(c.voix);c.voix='';c.voixNom='';fait=true}
+  if(estVoixId(k)&&!estCleEl(k)){if(!estVoixId(c.voix))c.voix=k;k='';fait=true}
+  if(c.voix&&!estVoixId(c.voix)){c.voix='';c.voixNom='';fait=true}
+  if(k!==(E.cles.elevenlabs||'')){E.cles.elevenlabs=k;sauver()}
+  if(fait)M.ecrire('eleven',c);return fait}catch(e){return false}}
+const cfgEleven=()=>{reparerEleven();const c=Object.assign({voix:'',modele:'eleven_multilingual_v2'},M.lire('eleven',{}));if(!estVoixId(c.voix)){c.voix=VOIX_FAB;c.voixNom='clipia ★ (à toi)'}if(!MODELES_ELEVEN_IDS.includes(c.modele))c.modele='eleven_multilingual_v2';return c};
+const MODELES_ELEVEN_IDS=['eleven_multilingual_v2','eleven_v3','eleven_flash_v2_5'];
+/* message clair à partir de la réponse d'ElevenLabs */
+function erreurEleven(r){let d='',st='';try{const j=JSON.parse(r.texte||'{}');const x=j.detail||j;st=(x&&x.status)||'';d=(x&&x.message)||(typeof x==='string'?x:'')}catch(e){}
+  if(r.status===401){if(/permission/i.test(st+d))return 'ElevenLabs : ta clé n\'a pas le droit « Text to Speech ». Sur elevenlabs.io → API Keys, recrée une clé avec ce droit (et « Voices : lecture » pour « Mes voix »).';
+    return 'ElevenLabs : clé refusée. Copie-la en entier (elle commence par sk_) dans le champ « Clé API ElevenLabs ».'}
+  if(r.status===402||/quota|credit/i.test(st+d))return 'ElevenLabs : crédits épuisés ce mois-ci'+(d?' — '+d:'');
+  if(r.status===404||/voice_not_found/i.test(st))return 'ElevenLabs : cette voix n\'existe pas sur ton compte. Appuie sur « ↻ Mes voix » et choisis-en une.';
+  if(r.status===422)return 'ElevenLabs : demande refusée'+(d?' — '+d:'')+'. Essaie le modèle « Multilingual v2 ».';
+  if(r.status===429)return 'ElevenLabs : trop de demandes en même temps, réessaie dans quelques secondes.';
+  return 'ElevenLabs : erreur '+r.status+(d?' — '+d:'')}
 /* dès qu'une clé ElevenLabs est là, sa voix devient la voix par défaut (une seule fois : un autre choix ensuite est respecté) */
 function elevenParDefaut(){try{if((E.cles.elevenlabs||'').trim()&&!M.lire('elevenDefautFait',false)){M.ecrire('elevenDefautFait',true);ecrireCCi({voixMoteur:'elevenlabs'});E.voixActive=true;sauver()}}catch(e){}}
 setTimeout(elevenParDefaut,0);
@@ -49,10 +69,11 @@ function prechargerVoix(textes){
 const nettoyerVoix=t=>(typeof nettoyerParole==='function'?nettoyerParole(t):String(t)).replace(/[*#_`]/g,'');
 async function voixElevenReseau(texte){
   const k=(E.cles.elevenlabs||'').trim(),c=cfgEleven();
-  if(!k||!c.voix)throw new Error('ElevenLabs : clé ou voix manquante');
+  if(!k)throw new Error('ElevenLabs : clé API manquante. Colle ta clé (sk_…) dans le champ « Clé API ElevenLabs », pas dans « Voice ID ».');
+  if(!estCleEl(k))throw new Error('ElevenLabs : ce qui est dans « Clé API » ne ressemble pas à une clé (elle commence par sk_).');
   const r=await net('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(c.voix)+'?output_format=mp3_44100_128',
     {method:'POST',headers:{'content-type':'application/json','xi-api-key':k,accept:'audio/mpeg'},body:JSON.stringify({text:texte.slice(0,2500),model_id:c.modele,voice_settings:{stability:.45,similarity_boost:.8,style:.25}}),binaire:true,delai:60000});
-  if(!r.ok||!r.blob)throw new Error(r.status===401?'ElevenLabs : clé refusée':r.status===402||r.status===429?'ElevenLabs : crédits épuisés':'ElevenLabs : erreur '+r.status);
+  if(!r.ok||!r.blob)throw new Error(erreurEleven(r));
   return r.blob;
 }
 let _audioEleven=null;window._numVoix=0;window._voixPerime=0;
@@ -92,7 +113,7 @@ const MODELES_ELEVEN=[['eleven_multilingual_v2','Multilingual v2 (naturel, conse
 async function elevenGet(chemin){
   const k=(E.cles.elevenlabs||'').trim();if(!k)throw new Error('Mets d\'abord ta clé API ElevenLabs');
   const r=await net('https://api.elevenlabs.io'+chemin,{headers:{'xi-api-key':k,accept:'application/json'},delai:30000});
-  if(!r.ok)throw new Error(r.status===401?'ElevenLabs : clé refusée (ou droit manquant sur la clé)':'ElevenLabs : erreur '+r.status);
+  if(!r.ok){if(r.status===401&&chemin.indexOf('/v1/voices')===0)throw new Error('ElevenLabs : ta clé n\'a pas le droit « Voices : lecture », je ne peux pas lister tes voix. Ta voix « clipia » reste utilisable : appuie sur « ▶ Écouter ma voix ».');throw new Error(erreurEleven(r))}
   return JSON.parse(r.texte||'{}');
 }
 /* bloc commun : Réglages et page « Ma voix » de l'installation */
@@ -107,8 +128,17 @@ function blocEleven(d,compact){
    <div class="champ"><label>Modèle</label><select data-el="m">${MODELES_ELEVEN.map(([k,l])=>`<option value="${k}" ${k===c.modele?'selected':''}>${l}</option>`).join('')}</select></div>
    <button class="btn" data-el="t" type="button">▶ Écouter ma voix</button><p class="aide" data-el="r">Clé : elevenlabs.io → ton profil → API Keys → Create. Ensuite « ↻ Mes voix » pour choisir la voix que tu as créée. La clé reste sur cet appareil et n'est envoyée qu'à ElevenLabs. ElevenLabs est gratuit seulement dans son petit quota mensuel ; au-delà, c'est payant chez eux.</p></div>`;
   const q=n=>d.querySelector(`[data-el="${n}"]`),R=q('r');
-  const save=()=>{E.cles.elevenlabs=nettoyerCle(q('k').value);sauver();elevenParDefaut();const sel=q('v');M.ecrire('eleven',Object.assign(cfgEleven(),{voix:q('vid').value.trim(),voixNom:sel.selectedOptions[0]?.textContent||'',modele:q('m').value}));M.ecrire('elevenPrevenu',false)};
-  q('k').onchange=save;q('m').onchange=save;q('vid').onchange=save;
+  const save=()=>{let k=nettoyerCle(q('k').value),vid=nettoyerCle(q('vid').value),msg='';
+    if(estCleEl(vid)){if(!k||!estCleEl(k))k=vid;vid='';msg='J\'ai déplacé ta clé (sk_…) du champ « Voice ID » vers « Clé API ElevenLabs ».'}
+    if(estVoixId(k)&&!estCleEl(k)){if(!estVoixId(vid))vid=k;k='';msg='Ce que tu avais mis dans « Clé API » est un Voice ID : je l\'ai rangé à la bonne place. Colle ta clé sk_… dans « Clé API ».'}
+    if(!estVoixId(vid))vid=estVoixId(q('v').value)?q('v').value:VOIX_FAB;
+    q('k').value=k;q('vid').value=vid;
+    E.cles.elevenlabs=k;sauver();elevenParDefaut();const sel=q('v');
+    const nom=sel.value===vid?(sel.selectedOptions[0]?.textContent||''):(vid===VOIX_FAB?'clipia ★ (à toi)':vid);
+    M.ecrire('eleven',{voix:vid,voixNom:nom,modele:q('m').value});M.ecrire('elevenPrevenu',false);
+    if(msg)R.innerHTML='<span class="okc">✓ '+esc(msg)+'</span>';return msg};
+  q('k').onchange=save;q('m').onchange=save;q('vid').onchange=save;q('k').oninput=q('vid').oninput=()=>{if(estCleEl(q('vid').value)||(estVoixId(q('k').value)&&!estCleEl(q('k').value)))save()};
+  if(reparerEleven()){q('k').value=E.cles.elevenlabs||'';q('vid').value=cfgEleven().voix;R.innerHTML='<span class="okc">✓ J\'ai remis ta clé ElevenLabs dans le bon champ.</span>'}
   q('v').onchange=()=>{q('vid').value=q('v').value;save()};
   q('lv').onclick=async()=>{save();R.textContent='Je cherche tes voix chez ElevenLabs…';
     try{const j=await elevenGet('/v1/voices');const vs=(j.voices||[]).sort((a,b)=>(a.category==='cloned'||a.category==='generated'||a.category==='professional'?0:1)-(b.category==='cloned'||b.category==='generated'||b.category==='professional'?0:1));
