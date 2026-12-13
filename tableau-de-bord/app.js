@@ -55,7 +55,7 @@ function majCoffre() {
   }
   $("#jetonGithub").placeholder = ouvert() && C.donnees.github ? "enregistré : " + masque(C.donnees.github) : "github_pat_…";
   $("#verrouPaiements").hidden = $("#verrouEmails").hidden = ouvert();
-  dessinerPaiements(); dessinerEmails();
+  dessinerPaiements(); dessinerEmails(); if (!$("#equipe").hidden) dessinerEquipe(); else $("#verrouEquipe").hidden = ouvert();
 }
 async function ouvrirOuCreer(phrase, confirmation) {
   try {
@@ -101,15 +101,20 @@ async function stripe(cle, chemin) {
   if (!r.ok) throw new Error((j.error && j.error.message) || "Stripe " + r.status);
   return j;
 }
-async function resumeStripe(cle) {
+async function resumeStripe(cle, app) {
   const depuis = Math.floor(Date.now() / 1000) - 30 * 86400;
-  const [ch, ab] = await Promise.all([stripe(cle, `charges?limit=100&created[gte]=${depuis}`), stripe(cle, "subscriptions?status=active&limit=100")]);
+  const [ch, tous] = await Promise.all([stripe(cle, `charges?limit=100&created[gte]=${depuis}`), stripe(cle, "subscriptions?status=active&limit=100&expand[]=data.items.data.price.product")]);
+  // une application qui partage le compte Stripe : seuls ses produits comptent (metadata app=<id> ou nom qui commence par stripe_produit)
+  const sienne = i => { const pr = (i.price || {}).product; if (!app || !app.stripe_produit || !pr || typeof pr !== "object") return true; return (pr.metadata || {}).app === app.id || String(pr.name || "").startsWith(app.stripe_produit); };
+  const ab = { data: tous.data.filter(a => a.items.data.some(sienne)), has_more: tous.has_more };
+  const parPlan = {};
+  for (const a of ab.data) for (const i of a.items.data.filter(sienne)) { const pr = (i.price || {}).product, k = (pr && typeof pr === "object" && ((pr.metadata || {}).plan || pr.name)) || "autre"; parPlan[k] = (parPlan[k] || 0) + 1; }
   const reussis = ch.data.filter(c => c.paid && c.status === "succeeded");
   const devise = (reussis[0] && reussis[0].currency) || "eur";
   const total = reussis.reduce((s, c) => s + c.amount - (c.amount_refunded || 0), 0);
   const mois = { day: 30, week: 52 / 12, month: 1, year: 1 / 12 };
   const mrr = ab.data.reduce((s, a) => s + a.items.data.reduce((t, i) => { const p = i.price || {}; const r = p.recurring || {}; return t + (p.unit_amount || 0) * (i.quantity || 1) * (mois[r.interval] || 1) / (r.interval_count || 1); }, 0), 0);
-  return { total, nb: reussis.length, plus: ch.has_more, abonnes: ab.data.length, abPlus: ab.has_more, mrr: Math.round(mrr), devise };
+  return { total, nb: reussis.length, plus: ch.has_more, abonnes: ab.data.length, abPlus: ab.has_more, mrr: Math.round(mrr), devise, parPlan, filtre: !!(app && app.stripe_produit) };
 }
 
 /* ---------- Vue d'ensemble ---------- */
@@ -143,7 +148,7 @@ async function carte(app) {
     if (p.length) ul.append(ligne("att", `${p.length} demande(s) de modification en attente sur le dépôt ${app.depot.split("/")[1]}`));
   }).catch(() => {}));
   const s = ouvert() && plateforme(app.id).stripe;
-  if (s && s.cle) taches.push(resumeStripe(s.cle).then(r => ul.append(ligne("ok", `Stripe : ${euros(r.total, r.devise)} sur 30 jours (${r.nb}${r.plus ? "+" : ""} paiements) · ${r.abonnes}${r.abPlus ? "+" : ""} abonnés · ${euros(r.mrr, r.devise)} / mois`))).catch(e => ul.append(ligne("non", "Stripe : " + e.message))));
+  if (s && s.cle) taches.push(resumeStripe(s.cle, app).then(r => ul.append(ligne("ok", `Stripe : ${euros(r.total, r.devise)} sur 30 jours${r.filtre ? " (tout le compte)" : ""} (${r.nb}${r.plus ? "+" : ""} paiements) · ${r.abonnes}${r.abPlus ? "+" : ""} abonnés${Object.keys(r.parPlan).length ? " (" + Object.entries(r.parPlan).map(([k, n]) => k + " : " + n).join(", ") + ")" : ""} · ${euros(r.mrr, r.devise)} / mois`))).catch(e => ul.append(ligne("non", "Stripe : " + e.message))));
   const dernier = (historique()[app.id] || [])[0];
   if (dernier) ul.append(ligne(dernier.score >= 80 ? "ok" : dernier.score >= 50 ? "att" : "non", `Dernier audit : ${dernier.score} / 100 (${date(dernier.date)})`));
   await Promise.allSettled(taches);
@@ -272,9 +277,9 @@ function dessinerPaiements() {
       const k = (plateforme(id).stripe || {}).cle; if (!k) return (msg.textContent = "Gardez d'abord une clé.", msg.className = "msg non");
       msg.textContent = "Lecture de Stripe…"; msg.className = "msg";
       try {
-        const [bal, r] = await Promise.all([stripe(k, "balance"), resumeStripe(k)]);
+        const [bal, r] = await Promise.all([stripe(k, "balance"), resumeStripe(k, app)]);
         const dispo = (bal.available || []).map(b => euros(b.amount, b.currency)).join(" + ") || "0";
-        chiffres.replaceChildren(...[["Solde disponible", dispo], ["Encaissé sur 30 jours", euros(r.total, r.devise)], ["Paiements (30 j)", r.nb + (r.plus ? "+" : "")], ["Abonnés actifs", r.abonnes + (r.abPlus ? "+" : "")], ["Revenu mensuel récurrent", euros(r.mrr, r.devise)]]
+        chiffres.replaceChildren(...[["Solde disponible", dispo], ["Encaissé sur 30 jours", euros(r.total, r.devise)], ["Paiements (30 j)", r.nb + (r.plus ? "+" : "")], ["Abonnés actifs", r.abonnes + (r.abPlus ? "+" : "")], ["Revenu mensuel récurrent", euros(r.mrr, r.devise)], ...Object.entries(r.parPlan).map(([p, n]) => ["Abonnés « " + p + " »", String(n)])]
           .map(([t, v]) => el("div", { class: "chiffre" }, el("b", { text: v }), el("small", { text: t }))));
         msg.textContent = (k.startsWith("rk_test_") ? "Mode test. " : "") + "Stripe répond : clé valide en lecture."; msg.className = "msg ok";
       } catch (e) { msg.textContent = "Stripe : " + e.message + (e instanceof TypeError ? " (connexion refusée par le navigateur ou pas d'Internet)" : ""); msg.className = "msg non"; }
@@ -341,8 +346,69 @@ $("#importer").onchange = async e => {
 };
 $("#effacerCoffre").onclick = () => { if (!confirm("Effacer définitivement le coffre de cet appareil ? Sans sauvegarde, les clés sont perdues.")) return; localStorage.removeItem(COFFRE); verrouiller(); dire("#msgSauvegarde", "Coffre effacé de cet appareil.", true); };
 
+
+/* ---------- Équipe WebRénov : le pont (logiciel ouvert sur ce même ordinateur) ---------- */
+const PONT_DEFAUT = "http://localhost:8766";
+async function pontApi(chemin, corps) {
+  const p = plateforme("webrenov-equipe").pont || {};
+  if (!p.jeton) throw new Error("collez d'abord le jeton de liaison");
+  let r;
+  try {
+    r = await fetch((p.adresse || PONT_DEFAUT) + "/pont/" + chemin, corps === undefined ? { headers: { Authorization: "Bearer " + p.jeton } }
+      : { method: "POST", headers: { Authorization: "Bearer " + p.jeton, "Content-Type": "application/json" }, body: JSON.stringify(corps) });
+  } catch { throw new Error("WebRénov Équipe ne répond pas : est-il ouvert sur cet ordinateur ? (ou accès au réseau local refusé par le navigateur)"); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.erreur || "erreur " + r.status);
+  return j;
+}
+async function dessinerEquipe() {
+  const z = $("#zoneEquipe"); z.replaceChildren(); $("#verrouEquipe").hidden = ouvert(); if (!ouvert()) return;
+  const p = plateforme("webrenov-equipe").pont || {};
+  const adresse = el("input", { type: "url", value: p.adresse || PONT_DEFAUT }), jeton = el("input", { type: "password", autocomplete: "off", placeholder: p.jeton ? "enregistré : " + masque(p.jeton) : "wr_…" });
+  const msg = el("p", { class: "msg" }), etat = el("div");
+  const garder = async () => {
+    const a = adresse.value.trim().replace(/\/+$/, ""), j = jeton.value.trim();
+    if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(a)) return (msg.textContent = "Adresse attendue : http://localhost:8766 (le logiciel sur cet ordinateur).", msg.className = "msg non");
+    if (j && !/^wr_[A-Za-z0-9_-]{20,}$/.test(j)) return (msg.textContent = "Le jeton commence par wr_ (Réglages → Relier les applications).", msg.className = "msg non");
+    plateforme("webrenov-equipe").pont = { adresse: a, jeton: j || p.jeton || "" }; await sauver(); noter("e", "", "Gardé au coffre.", true); dessinerEquipe();
+  };
+  const oublier = async () => { if (!confirm("Effacer le jeton de liaison ?")) return; delete plateforme("webrenov-equipe").pont; await sauver(); dessinerEquipe(); };
+  z.append(el("div", { class: "boite" }, el("h2", { text: "Liaison" }),
+    el("div", { class: "champs" }, el("label", {}, "Adresse du logiciel", adresse), el("label", {}, "Jeton de liaison", jeton)),
+    el("div", { class: "ligne-b" }, el("button", { class: "b plein", text: "Garder au coffre", onclick: garder }), el("button", { class: "b", text: "Lire l'équipe", onclick: () => lire() }),
+      el("a", { class: "b", href: (p.adresse || PONT_DEFAUT) + "/", target: "_blank", rel: "noopener", text: "Ouvrir le WebRénov Dashboard" }),
+      el("a", { class: "b", href: (p.adresse || PONT_DEFAUT) + "/prospection", target: "_blank", rel: "noopener", text: "Prospection" }),
+      p.jeton ? el("button", { class: "b rouge", text: "Effacer", onclick: oublier }) : null), msg), etat);
+  note("e", "", msg);
+  async function lire() {
+    msg.textContent = "Lecture…"; msg.className = "msg";
+    try {
+      const e = await pontApi("etat"), pr = e.prospection || {}, et = pr.etats || {};
+      msg.textContent = `Relié à WebRénov Équipe ${e.version || ""}${e.arrete ? " · équipe arrêtée" : ""}.`; msg.className = "msg ok";
+      const choix = el("select", {}, ...e.agents.map(a => el("option", { value: a.id, text: `${a.nom} · ${a.role}`, selected: a.id === "margaux" })));
+      const texte = el("textarea", { rows: 3, placeholder: "Ex. : prépare les mails des garages de Flize" }), fil = el("div", { class: "console" }), m2 = el("p", { class: "msg" });
+      const lireFil = async () => { try { const L = await pontApi("messages/" + choix.value); fil.replaceChildren(...L.slice(-12).map(x => el("div", { text: `${x.de === "moi" ? "Vous" : choix.selectedOptions[0].text.split(" · ")[0]} : ${x.texte}` }))); } catch (x) { fil.textContent = x.message; } };
+      choix.onchange = lireFil;
+      const envoyer = async () => { try { await pontApi("ordre", { agent: choix.value, texte: texte.value }); texte.value = ""; m2.textContent = "Message transmis."; m2.className = "msg ok"; setTimeout(lireFil, 1500); } catch (x) { m2.textContent = x.message; m2.className = "msg non"; } };
+      const nomP = el("input", { placeholder: "Nom de l'entreprise ou du projet" }), m3 = el("p", { class: "msg" });
+      const creer = async () => { try { const r = await pontApi("projet", { nom: nomP.value, notes: "Créé depuis le tableau de bord des applications" }); m3.textContent = "Projet n° " + r.id + " créé."; m3.className = "msg ok"; nomP.value = ""; } catch (x) { m3.textContent = x.message; m3.className = "msg non"; } };
+      const importer = async () => { try { const r = await pontApi("prospection/importer", { campagne: "flize" }); m3.textContent = `${r.nouveaux} maquettes importées (${r.total} dans la campagne).`; m3.className = "msg ok"; lire(); } catch (x) { m3.textContent = x.message; m3.className = "msg non"; } };
+      etat.replaceChildren(
+        el("div", { class: "boite" }, el("h2", { text: "L'équipe" }), el("div", { class: "chiffres" },
+          ...[["Agents", e.agents.length], ["Projets", e.projets.length], ["Fiches de prospection", pr.total | 0], ["Audités", (et["audité"] | 0) + (et["mail prêt"] | 0) + (et["envoyé"] | 0)], ["Mails prêts", et["mail prêt"] | 0], ["Envoyés", et["envoyé"] | 0]]
+            .map(([t, v]) => el("div", { class: "chiffre" }, el("b", { text: String(v) }), el("small", { text: t }))))),
+        el("div", { class: "boite" }, el("h2", { text: "Écrire à un agent" }), el("div", { class: "champs" }, el("label", {}, "Agent", choix), el("label", {}, "Message", texte)),
+          el("div", { class: "ligne-b" }, el("button", { class: "b plein", text: "Envoyer", onclick: envoyer })), m2, fil),
+        el("div", { class: "boite" }, el("h2", { text: "Projets et prospection" }), el("div", { class: "champs" }, el("label", {}, "Nouveau projet", nomP)),
+          el("div", { class: "ligne-b" }, el("button", { class: "b", text: "Créer le projet", onclick: creer }), (pr.total | 0) ? null : el("button", { class: "b", text: "Importer les 68 maquettes de Flize", onclick: importer })), m3));
+      lireFil();
+    } catch (x) { msg.textContent = x.message; msg.className = "msg non"; }
+  }
+  if (p.jeton) lire();
+}
+
 /* ---------- Onglets, installation, démarrage ---------- */
-function montrer(nom) { $$("#onglets button").forEach(b => b.classList.toggle("actif", b.dataset.onglet === nom)); $$(".onglet").forEach(s => s.hidden = s.id !== nom); if (nom === "audits") APPS.forEach(afficherAudit); }
+function montrer(nom) { $$("#onglets button").forEach(b => b.classList.toggle("actif", b.dataset.onglet === nom)); $$(".onglet").forEach(s => s.hidden = s.id !== nom); if (nom === "audits") APPS.forEach(afficherAudit); if (nom === "equipe") dessinerEquipe(); }
 $("#onglets").onclick = e => { const b = e.target.closest("button"); if (b) montrer(b.dataset.onglet); };
 $("#rafraichir").onclick = () => chargerTout();
 $("#auditTout").onclick = async () => { $("#auditTout").disabled = true; for (const a of APPS) await auditer(a); $("#auditTout").disabled = false; };

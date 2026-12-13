@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.stripe.com https://fabriceclin02-glitch.github.io; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.stripe.com https://fabriceclin02-glitch.github.io http://localhost:* http://127.0.0.1:*; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
 <title>Tableau de bord · Clipia</title>
 <meta name="description" content="Toutes les applications Clipia et WebRénov : résultats, audits, paiements Stripe et clés d'e-mail.">
@@ -18,6 +18,7 @@
     <button data-onglet="audits">Audits</button>
     <button data-onglet="paiements">Paiements</button>
     <button data-onglet="emails">E-mails</button>
+    <button data-onglet="equipe">Équipe WebRénov</button>
     <button data-onglet="coffre">Coffre-fort</button>
   </nav>
   <button id="installer" class="b petit" hidden>Installer l'app</button>
@@ -48,6 +49,13 @@
     <p class="doux">Un fournisseur et une clé API par plateforme (Brevo, SendGrid, Mailgun, Mailjet, Postmark, Resend, Amazon SES, OVHcloud, IONOS, Zoho, autre SMTP, ou Gmail). Les mails partent depuis l'application elle-même : dans WebRénov Équipe, la clé se saisit dans <b>Réglages → Envoi des e-mails</b>, où le bouton « Tester la clé » vérifie la connexion. Ici, la clé est gardée au coffre pour la retrouver et la copier sur chaque machine.</p>
     <div id="verrouEmails" class="avis" hidden>Ouvrez le coffre-fort pour saisir ou utiliser les clés.</div>
     <div id="listeEmails"></div>
+  </section>
+
+  <section id="equipe" class="onglet" hidden>
+    <h1>Équipe WebRénov : le pont entre les applications</h1>
+    <p class="doux">Reliez ce tableau de bord au logiciel WebRénov Équipe ouvert sur <b>ce même ordinateur</b>. Dans WebRénov Équipe : <b>Réglages → Relier les applications → Créer un jeton de liaison</b>, puis collez le jeton ici (il est gardé au coffre). Vous voyez alors l'équipe, la prospection par maquettes, vous écrivez à Margaux (la cheffe d'équipe qui orchestre les 8 agents) et vous créez des projets. Chrome peut vous demander d'autoriser l'accès au réseau local : acceptez.</p>
+    <div id="verrouEquipe" class="avis" hidden>Ouvrez le coffre-fort pour saisir ou utiliser le jeton.</div>
+    <div id="zoneEquipe"></div>
   </section>
 
   <section id="coffre" class="onglet" hidden>
