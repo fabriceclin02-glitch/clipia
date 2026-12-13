@@ -366,7 +366,7 @@ async function vueControle(){
 
 /* Outil des agents : « ordinateur » */
 {
-  const doc='<outil nom="ordinateur" action="ouvrir|capture|ecrire|touches|cliquer|terminal|attendre|lister" logiciel="gimp|inkscape|krita|scribus|libreoffice|audacity|lmms|musescore|kdenlive|shotcut|obs|handbrake|blender|vscodium" fichier="chemin facultatif" touches="ex : ctrl+s" x="…" y="…" secondes="…">texte à taper (action ecrire)</outil> — agit sur l\'ordinateur de la personne avec ses logiciels de création libres (via Clipia AI Hub). Commence par action="lister" pour voir ce qui est installé. Certaines actions attendent l\'accord de la personne.';
+  const doc='<outil nom="ordinateur" action="ouvrir|capture|ecrire|touches|cliquer|terminal|attendre|lister" logiciel="gimp|inkscape|krita|scribus|libreoffice|audacity|lmms|musescore|kdenlive|shotcut|obs|handbrake|blender|vscodium|artcraft" fichier="chemin facultatif" touches="ex : ctrl+s" x="…" y="…" secondes="…">texte à taper (action ecrire)</outil> — agit sur l\'ordinateur de la personne avec ses logiciels de création libres (via Clipia AI Hub). Commence par action="lister" pour voir ce qui est installé. Certaines actions attendent l\'accord de la personne.';
   if(!TOUS_OUTILS.includes('ordinateur'))TOUS_OUTILS.push('ordinateur');
   LIBELLE_OUTIL.ordinateur='Contrôle de l\'ordinateur (logiciels de création)';DOC_OUTILS.ordinateur=doc;
   OUTILS_SYS.ordinateur=async(a,ctx)=>{

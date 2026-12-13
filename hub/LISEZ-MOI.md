@@ -96,15 +96,19 @@ lues dans les métadonnées officielles Flathub et F-Droid).
 
 | Catégorie | Ordinateur (Windows, Linux, macOS) | Téléphone Android (F-Droid) |
 |---|---|---|
-| Graphisme | GIMP, Inkscape, Krita | Pocket Paint, Image Toolbox, Open Camera |
+| Graphisme | GIMP, Inkscape, Krita, ArtCraft | Pocket Paint, Image Toolbox, Open Camera |
 | Musique | Audacity, LMMS, MuseScore Studio | Pagan, Drum Machine |
-| Vidéo | Kdenlive, Shotcut, OBS Studio, HandBrake, Blender | Open Video Editor, Open Camera |
+| Vidéo | Kdenlive, Shotcut, OBS Studio, HandBrake, Blender, ArtCraft | Open Video Editor, Open Camera |
 | Sites web | VSCodium | Acode, Markor |
 | Cartes de visite, flyers | Scribus, Inkscape, LibreOffice | Markor |
-| 3D | Blender | — |
+| 3D | Blender, ArtCraft | — |
 
 Installation par la source officielle du système, jamais par un script téléchargé : winget (Windows),
-Flatpak + Flathub dans ton compte (Linux), Homebrew (macOS). Sur Android, Clipia ouvre la page F-Droid
+Flatpak + Flathub dans ton compte (Linux), Homebrew (macOS).
+ArtCraft (licence MIT ou Apache-2.0, équipe storytold, sans lien avec Clipia) : winget `ArtCraft.ArtCraft`,
+Homebrew `artcraft` ; sous Linux il n'est pas sur Flathub, Clipia prend son paquet Flatpak officiel sur
+github.com/storytold/artcraft/releases (empreinte SHA-256 vérifiée). Le logiciel est libre, mais les modèles
+d'IA qu'il appelle sont des services en ligne, souvent payants. Sur Android, Clipia ouvre la page F-Droid
 de l'application (installation par toi) puis peut l'ouvrir.
 
 ## Contrôle de l'ordinateur par les agents
