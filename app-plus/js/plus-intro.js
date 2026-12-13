@@ -47,15 +47,15 @@ function erreurEleven(r){let d='',st='';try{const j=JSON.parse(r.texte||'{}');co
 function elevenParDefaut(){try{if((E.cles.elevenlabs||'').trim()&&!M.lire('elevenDefautFait',false)){M.ecrire('elevenDefautFait',true);ecrireCCi({voixMoteur:'elevenlabs'});E.voixActive=true;sauver()}}catch(e){}}
 setTimeout(elevenParDefaut,0);
 /* cache des voix : en mémoire + sur l'appareil (Cache Storage) → instantané et sans crédit la 2e fois */
-const _voixMem=new Map();
+const _voixMem=new Map(),_alignMem=new Map();
 const cleVoix=(t,c)=>{let h=0;const k=c.voix+'|'+c.modele+'|'+t;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))|0;return 'https://voix.clipia.local/'+(h>>>0).toString(36)+'-'+k.length};
 async function voixEleven(texte){
   const c=cfgEleven(),cle=cleVoix(texte,c);
   if(_voixMem.has(cle))return _voixMem.get(cle);
   const pr=(async()=>{
-    try{if(window.caches){const ca=await caches.open('clipia-voix-v1');const r=await ca.match(cle);if(r)return await r.blob()}}catch(e){}
-    const b=await voixElevenReseau(texte);
-    try{if(window.caches){const ca=await caches.open('clipia-voix-v1');await ca.put(cle,new Response(b,{headers:{'content-type':'audio/mpeg'}}))}}catch(e){}
+    try{if(window.caches){const ca=await caches.open('clipia-voix-v1');const r=await ca.match(cle);if(r){try{const a=await ca.match(cle+'.al');if(a)_alignMem.set(cle,await a.json())}catch(e){}return await r.blob()}}}catch(e){}
+    const {blob:b,al}=await voixElevenReseau(texte);if(al)_alignMem.set(cle,al);
+    try{if(window.caches){const ca=await caches.open('clipia-voix-v1');await ca.put(cle,new Response(b,{headers:{'content-type':'audio/mpeg'}}));if(al)await ca.put(cle+'.al',new Response(JSON.stringify(al),{headers:{'content-type':'application/json'}}))}}catch(e){}
     return b})();
   _voixMem.set(cle,pr);pr.catch(()=>_voixMem.delete(cle));return pr;
 }
@@ -71,10 +71,14 @@ async function voixElevenReseau(texte){
   const k=(E.cles.elevenlabs||'').trim(),c=cfgEleven();
   if(!k)throw new Error('ElevenLabs : clé API manquante. Colle ta clé (sk_…) dans le champ « Clé API ElevenLabs », pas dans « Voice ID ».');
   if(!estCleEl(k))throw new Error('ElevenLabs : ce qui est dans « Clé API » ne ressemble pas à une clé (elle commence par sk_).');
-  const r=await net('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(c.voix)+'?output_format=mp3_44100_128',
-    {method:'POST',headers:{'content-type':'application/json','xi-api-key':k,accept:'audio/mpeg'},body:JSON.stringify({text:texte.slice(0,2500),model_id:c.modele,voice_settings:{stability:.45,similarity_boost:.8,style:.25}}),binaire:true,delai:60000});
-  if(!r.ok||!r.blob)throw new Error(erreurEleven(r));
-  return r.blob;
+  /* with-timestamps : le son + l'instant de chaque lettre (pour que les lèvres suivent les mots exactement) */
+  const r=await net('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(c.voix)+'/with-timestamps?output_format=mp3_44100_128',
+    {method:'POST',headers:{'content-type':'application/json','xi-api-key':k,accept:'application/json'},body:JSON.stringify({text:texte.slice(0,2500),model_id:c.modele,voice_settings:{stability:.45,similarity_boost:.8,style:.25}}),delai:60000});
+  if(!r.ok)throw new Error(erreurEleven(r));
+  let j;try{j=JSON.parse(r.texte||'{}')}catch(e){throw new Error('ElevenLabs : réponse illisible')}
+  if(!j.audio_base64)throw new Error('ElevenLabs : pas de son dans la réponse');
+  const bin=atob(j.audio_base64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  return{blob:new Blob([u8],{type:'audio/mpeg'}),al:j.alignment||j.normalized_alignment||null};
 }
 let _audioEleven=null;window._numVoix=0;window._voixPerime=0;
 /* niveau réel de la voix (pour les lèvres et les ondes du décor) */
@@ -86,13 +90,13 @@ function brancherNiveau(audio){
 {
   const _parlerEl=parler;
   parler=(t,vx)=>{
-    vx=vx||{};const cc=lireCCi();
+    vx=vx||{};const cc=lireCCi();window._parole={texte:nettoyerVoix(t),t0:0};window._voixAlign=null;
     if(vx.moteur==='navigateur'||cc.voixMoteur!=='elevenlabs'||(!E.voixActive&&!vx.force))return _parlerEl(t,vx);
     const texte=nettoyerVoix(t),num=++window._numVoix;
     (async()=>{
       try{
         const b=await voixEleven(texte);if(num!==window._numVoix||window._voixPerime>=num)return;try{_audioEleven&&_audioEleven.pause()}catch(e){}
-        const u=URL.createObjectURL(b);_audioEleven=new Audio(u);brancherNiveau(_audioEleven);E.parle=true;try{majEtat('Clipia parle…','att')}catch(e){}
+        const u=URL.createObjectURL(b);_audioEleven=new Audio(u);window._voixAlign={al:_alignMem.get(cleVoix(texte,cfgEleven()))||null,audio:_audioEleven};brancherNiveau(_audioEleven);E.parle=true;try{majEtat('Clipia parle…','att')}catch(e){}
         _audioEleven.onended=_audioEleven.onerror=()=>{URL.revokeObjectURL(u);_audioEleven=null;finParole()};
         await _audioEleven.play();
       }catch(e){
@@ -402,7 +406,7 @@ body.ciAssistFond #assist{background:rgba(8,10,28,.6)!important}
 .cg.parle .aur{animation:ciPouls .5s ease-in-out infinite alternate}
 @keyframes ciPouls{to{opacity:1;transform:scale(1.06)}}
 .cg video,.cg img.fixe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cg .cadre img.fixe{z-index:1}.cg .cadre video{z-index:2}.cg .cadre .paupiere{z-index:3}
+.cg .cadre img.fixe{z-index:1}.cg .cadre video{z-index:2}.cg canvas.levres,#ciBuste canvas.levres{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}.cg .cadre .paupiere{z-index:3}
 .cg .paupiere{position:absolute;border-radius:50% 50% 45% 45%;background:linear-gradient(#3e4d7e,#28345c 70%,#0b1030);transform-origin:50% 0;transform:scaleY(0);opacity:.97}
 .cg .paupiere.g{left:36.2%;top:39.6%;width:8.6%;height:6%}.cg .paupiere.d{left:55.4%;top:39.6%;width:8.8%;height:6%}
 .cg.cligne .paupiere{animation:ciPaup .22s ease-in-out}
@@ -601,24 +605,87 @@ function gestesParole(cg,actif){
   _gestesIv=setInterval(()=>{if(!cg.isConnected)return clearInterval(_gestesIv);if(cg.dataset.libre!=='1')return;poser(cg,E.parle?seq[i++%seq.length]:'repos')},1300);
 }
 
-/* Clipia en grand : vidéo de la tête qui tourne, puis visage qui parle */
+/* ═══ LÈVRES EN DIRECT : la bouche du visage s'ouvre sur chaque son, au caractère près ═══
+   - voix ElevenLabs : horodatage de chaque lettre (with-timestamps) → la bouche suit le texte exactement
+   - autre voix : niveau sonore réel, sinon position estimée dans la phrase (repères de mots du navigateur)
+   - expressions : coins de la bouche relevés (joie), abaissés (tristesse), d'un seul côté (moqueuse)… */
+const GEO_FACE={src:'intro/face.jpg',W:540,H:480,cx:271,ly:297,rx:35,haut:262,bas:380,ouv:14};
+const VISEMES=(()=>{const m={};const s=(l,o,w)=>[...l].forEach(c=>m[c]=[o,w]);
+  s('aàâä',1,1);s('eéèêë',.62,1.08);s('iîïy',.38,1.12);s('oôö',.72,.76);s('uùûü',.42,.7);
+  s('mbp',0,.95);s('fv',.14,1);s('lndtr',.34,1);s('kqgcx',.42,1);s('szçjh',.24,1.06);s('w',.4,.72);return m})();
+const visemeDe=c=>VISEMES[(c||'').toLowerCase()]||[0,1];
+window._parole=null;
+/* repères de mots de la voix du navigateur */
+try{const sy=window.speechSynthesis;if(sy&&!sy._clipiaBord){const sp=sy.speak.bind(sy);sy.speak=u=>{try{u.addEventListener('boundary',e=>{window._bordVoix={texte:u.text,i:e.charIndex,at:performance.now()}})}catch(e){}return sp(u)};sy._clipiaBord=1}}catch(e){}
+function cibleBouche(){
+  const a=window._voixAlign;
+  if(a&&a.al&&a.audio&&a.audio===_audioEleven&&!a.audio.paused){
+    const t=a.audio.currentTime,C=a.al.characters||[],S=a.al.character_start_times_seconds||[],F=a.al.character_end_times_seconds||[];
+    let i=0;while(i<C.length-1&&S[i+1]<=t)i++;
+    if(t>(F[C.length-1]||0)+.05)return[0,1];
+    const p=F[i]>S[i]?Math.min(1,Math.max(0,(t-S[i])/(F[i]-S[i]))):0,v1=visemeDe(C[i]),v2=visemeDe(C[i+1]),k=p*p*(3-2*p)*.55;
+    let o=v1[0]*(1-k)+v2[0]*k;const n=window._nivVoix;if(n!=null&&n<.03)o*=.3;
+    return[o,v1[1]*(1-k)+v2[1]*k];
+  }
+  if(!E.parle)return[0,1];
+  const P=window._parole;
+  if(P&&P.texte){
+    if(!P.t0)P.t0=performance.now();
+    const b=window._bordVoix;let pos=(performance.now()-P.t0)/1000*13.5;
+    if(b&&b.texte&&b.at>=P.t0-50&&P.texte.indexOf(b.texte.slice(0,20))>=0)pos=b.i+(performance.now()-b.at)/1000*13.5;
+    const i=Math.floor(pos);if(i<P.texte.length){const f=pos-i,v1=visemeDe(P.texte[i]),v2=visemeDe(P.texte[i+1]);
+      let o=v1[0]*(1-f*.5)+v2[0]*f*.5;const n=window._nivVoix;if(n!=null)o*=Math.min(1,.25+n*3);return[o,v1[1]]}
+  }
+  const n=window._nivVoix;if(n!=null)return[Math.min(1,Math.max(0,(n-.04)*1.8)),1];
+  const t=performance.now()/1000;return[.25+.35*Math.abs(Math.sin(t*9.1)*Math.sin(t*4.3+1)),1];
+}
+const EMO_COINS={joie:[5.5,5.5],tendre:[3,3],moqueuse:[-.6,6],triste:[-4.5,-4.5],melancolie:[-3,-3],surprise:[0,0],neutre:[0,0]};
+function levres(cadre,hote,geo=GEO_FACE){
+  let cv=cadre.querySelector('canvas.levres');if(!cv){cv=document.createElement('canvas');cv.className='levres';cadre.appendChild(cv)}
+  cv.width=geo.W;cv.height=geo.H;const g=cv.getContext('2d'),img=new Image();img.src=geo.src;
+  let o=0,w=1,cg=0,cd=0,vide=true,dernier=0;
+  const boucle=now=>{
+    if(!cv.isConnected)return;requestAnimationFrame(boucle);
+    if(now-dernier<30)return;dernier=now;
+    if(!img.complete||!img.naturalWidth)return;
+    const [to,tw]=cibleBouche();o+=(to-o)*(to>o?.6:.42);w+=(tw-w)*.35;
+    const em=(EMO_COINS[(hote.className.match(/emo-(\w+)/)||[])[1]]||[0,0]),bonus=/emo-surprise/.test(hote.className)?.28:0;
+    cg+=(em[0]-cg)*.12;cd+=(em[1]-cd)*.12;const oo=Math.max(o,bonus*(E.parle?0:1));
+    if(oo<.02&&Math.abs(cg)<.15&&Math.abs(cd)<.15){if(!vide){g.clearRect(0,0,geo.W,geo.H);vide=true}return}
+    vide=false;const sx=img.naturalWidth/geo.W,sy=img.naturalHeight/geo.H;
+    const x0=Math.round(geo.cx-geo.rx*1.6),x1=Math.round(geo.cx+geo.rx*1.6),S=oo*geo.ouv;
+    g.clearRect(x0,geo.haut,x1-x0,geo.bas-geo.haut);
+    for(let x=x0;x<x1;x++){
+      const d=(x-geo.cx)/(geo.rx*Math.min(1,w)*.98),ouv=Math.abs(d)<1?S*(1-d*d):0;
+      const dc=(x-geo.cx)/geo.rx,ad=Math.abs(dc),fc=ad<1?ad*ad:Math.max(0,1-(ad-1)/.6),coin=-(dc<0?cg:cd)*fc;
+      const ly=geo.ly+coin;
+      /* haut : du front de la zone jusqu'à la lèvre supérieure (étirée/serrée selon le coin) */
+      g.drawImage(img,x*sx,geo.haut*sy,sx,(geo.ly-geo.haut)*sy,x,geo.haut,1.02,ly-geo.haut);
+      if(ouv>.3){const gr=g.createLinearGradient(0,ly,0,ly+ouv);gr.addColorStop(0,'#0c0308');gr.addColorStop(.6,'#24070f');gr.addColorStop(1,'#3d1220');g.fillStyle=gr;g.fillRect(x,ly,1.02,ouv);
+        if(oo>.3&&ouv>3){g.fillStyle='rgba(196,190,214,'+(Math.min(.6,(oo-.3)*1.1)*(1-Math.abs(d)*.8)).toFixed(3)+')';g.fillRect(x,ly,1.02,Math.min(ouv*.22,3))}}
+      /* bas : lèvre inférieure + menton, descendus de l'ouverture, ancrés en bas */
+      g.drawImage(img,x*sx,geo.ly*sy,sx,(geo.bas-geo.ly)*sy,x,ly+ouv,1.02,geo.bas-ly-ouv);
+    }
+  };
+  requestAnimationFrame(boucle);return cv;
+}
+
+/* Clipia en grand : ta vraie vidéo (avec sa voix), puis le même visage qui parle en direct */
 function clipiaGrande(){
   return `<div class="cg" data-libre="0"><div class="aur"><i></i><i></i><i></i></div><div class="neons"><i></i><i></i><i></i><i></i><b></b></div>
-   <div class="cadre"><img class="fixe" src="intro/profil.jpg" alt=""><video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="tour" src="intro/tour.mp4" muted playsinline preload="auto"></video>
-    <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="parle" src="intro/parle.mp4" muted playsinline loop preload="auto" style="opacity:0"></video>
+   <div class="cadre"><img class="fixe" src="intro/accueil.jpg" alt=""><video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="tour" src="intro/accueil.mp4" playsinline preload="auto"></video>
     <img class="fixe face" src="intro/face.jpg" alt="" style="opacity:0"><div class="paupiere g"></div><div class="paupiere d"></div></div>
    <div class="icones"></div></div>`;
 }
 /* le visage parle quand Clipia parle (vraies images de la vidéo), cligne des yeux au repos */
 let _visageIv=null;
 function animerVisage(cg){
-  const v=cg.querySelector('video.parle'),f=cg.querySelector('img.face');let parlait=null,prochainCligne=Date.now()+2500;
-  clearInterval(_visageIv);
+  const f=cg.querySelector('img.face');let parlait=null,prochainCligne=Date.now()+2500;
+  clearInterval(_visageIv);levres(cg.querySelector('.cadre'),cg);
   _visageIv=setInterval(()=>{
     if(!cg.isConnected)return clearInterval(_visageIv);
     const p=!!E.parle;
-    if(p!==parlait){parlait=p;if(p){v.play().catch(()=>{})}else{v.pause();v.style.opacity=0}f.style.opacity=1;cg.classList.toggle('parle',p)}
-    if(p){const n=window._nivVoix;v.style.opacity=(n==null||n>.08)?1:0}
+    if(p!==parlait){parlait=p;f.style.opacity=1;cg.classList.toggle('parle',p)}
     if(!p&&Date.now()>prochainCligne){cg.classList.remove('cligne');void cg.offsetWidth;cg.classList.add('cligne');prochainCligne=Date.now()+2600+Math.random()*3200}
   },90);
 }
@@ -736,6 +803,7 @@ const OS=[
   ['Android','<svg viewBox="0 0 24 24"><path fill="#3DDC84" d="'+ICONES_SI.android+'"/></svg>'],
   ['Linux','<svg viewBox="0 0 24 24"><path fill="#FCC624" d="'+ICONES_SI.linux+'"/></svg>']
 ];
+const SLOGAN='Tu l\'imagines, Clipia le crée !';
 async function pageClipia(j){
   const zone=document.querySelector('#introX10 .scene'),leg=document.querySelector('#introX10 .legende');
   leg.style.visibility='hidden';miniOff();
@@ -748,16 +816,19 @@ async function pageClipia(j){
     await new Promise(r=>b.onclick=()=>{_premierToucher=true;b.remove();r()});
   }
   if(j!==_jeton)return;
-  /* transition entre les deux profils, avec effets sonores, jusqu'à la face */
-  sonTransition(3.3);
-  try{tour.currentTime=0;await tour.play()}catch(e){}
-  await new Promise(r=>{const fin=()=>r();tour.onended=fin;setTimeout(fin,3600)});
-  if(j!==_jeton)return;
-  cg.querySelector('img.face').style.opacity=1;prof.style.opacity=0;tour.style.opacity=0;sonDing();
-  animerVisage(cg);cg.dataset.libre='1';gestesParole(cg,true);
+  /* ta vraie vidéo, avec sa vraie voix : elle se tourne et se présente */
   const T=cg.parentNode.querySelector('#cgT'),S=cg.parentNode.querySelector('#cgS');
-  T.textContent='Bonjour, je suis Clipia';S.textContent='ton assistant personnel. Je suis là pour t\'aider à réaliser tes projets.';
-  await dire('Bonjour, je suis Clipia, ton assistant personnel. Je suis là pour t\'aider à réaliser tes projets.');
+  let lue=false;try{tour.currentTime=0;tour.muted=!guideVocal();await tour.play();lue=true}catch(e){try{tour.muted=true;await tour.play();lue=true}catch(e2){}}
+  if(lue)await new Promise(r=>{let ok=false;const fin=()=>{if(!ok){ok=true;r()}};tour.onended=fin;tour.onerror=fin;setTimeout(fin,(tour.duration>0?tour.duration:6.9)*1000+1500);
+    const sur=()=>{if(j!==_jeton)return fin();if(!tour.paused&&!tour.ended)requestAnimationFrame(sur)};requestAnimationFrame(sur)});
+  else{sonTransition(3.3);await attente(1200)}
+  if(j!==_jeton)return;
+  /* puis exactement la même image, qui parle en direct : lèvres sur chaque son, expressions */
+  cg.querySelector('img.face').style.opacity=1;prof.style.opacity=0;tour.style.opacity=0;
+  animerVisage(cg);cg.dataset.libre='1';gestesParole(cg,true);
+  if(!lue){T.textContent='Bonjour, je suis Clipia';S.textContent='ton assistant personnel.';await dire('Bonjour, je suis Clipia, ton assistant personnel.');if(j!==_jeton)return}
+  sonDing();T.textContent=SLOGAN;S.textContent='Ton studio d\'agents IA, partout avec toi.';
+  await dire(SLOGAN+' Je suis là pour t\'aider à réaliser tes projets.');
   if(j!==_jeton)return;
   /* compatibilité : une icône à chaque geste du bras */
   cg.dataset.libre='0';T.textContent='Je suis compatible avec';S.textContent='Windows, Mac, iOS, Android, Linux';
@@ -1053,7 +1124,7 @@ function busteEl(){
   const img=b.querySelector('img'),vid=b.querySelector('video');
   /* corps réaliste s'il existe, sinon le visage de la présentation */
   const t=new Image();t.onload=()=>{img.src=BUSTE.img;vid.src=BUSTE.video;b.style.setProperty('--ratio',(t.naturalWidth/t.naturalHeight).toFixed(3));b.style.setProperty('--nx',BUSTE.nombril.x+'%');b.style.setProperty('--ny',BUSTE.nombril.y+'%')};
-  t.onerror=()=>{img.src='intro/face.jpg';vid.src='intro/parle.mp4';b.style.setProperty('--ratio','1.125');b.style.setProperty('--nx','50%');b.style.setProperty('--ny','88%')};
+  t.onerror=()=>{img.src='intro/face.jpg';vid.removeAttribute('src');levres(b.querySelector('.cadre'),b);b.style.setProperty('--ratio','1.125');b.style.setProperty('--nx','50%');b.style.setProperty('--ny','88%')};
   b.style.setProperty('--nx','50%');b.style.setProperty('--ny','88%');t.src=BUSTE.img;
   b.querySelector('.orbe').onclick=()=>{try{ac()}catch(e){}if(typeof window.basculeConv==='function')window.basculeConv();else demarrerEcoute()};
   return b;
@@ -1084,7 +1155,7 @@ let _direEcoute=false;
     _direEcoute=false;return _demB(...a)};
 }
 
-const INTRO_TEXTES=["Bonjour, je suis Clipia, ton assistant personnel. Je suis là pour t'aider à réaliser tes projets.", "Je suis compatible avec Windows, Mac, iOS, Android, et Linux.", "C'est parti, on commence !", "Créez votre équipe comme une entreprise. Un chef d'équipe, des experts, des missions : Clipia organise vos agents en services qui travaillent ensemble, comme une vraie société.", "Vous parlez à Kiera. Elle transmet votre objectif à l'orchestrateur.", "L'orchestrateur distribue les partitions, et chaque agent renvoie la main.", "Tout est prêt. Kiera vous présente le résultat.", "Vous écrivez : « Je veux créer mon agence graphique. »", "L'orchestrateur découpe le travail en cinq étapes.", "Le rédacteur écrit le texte, le graphiste dessine les maquettes.", "L'atelier exporte les fichiers prêts à imprimer.", "Le secrétaire prépare le mail pour le client.", "Rien ne part sans votre validation.", "Vous demandez une page de présentation pour votre entreprise.", "L'atelier, une machine virtuelle dédiée au code, ouvre son espace de travail.", "Il écrit le code, puis le lance pour vérifier le résultat.", "Le rendu est prêt. Le graphiste le vérifie.", "L'orchestrateur reçoit le résultat. Vous décidez de la mise en ligne.", "Le prospecteur repère les entreprises à contacter.", "L'auditeur web vérifie chaque site, un par un.", "Le comptable établit les devis à partir des défauts relevés.", "Le secrétaire prépare les relances. Vous validez, puis il envoie.", "Tous les résultats sont réunis dans votre tableau de bord.", "Vous demandez : « Crée-moi une appli de réservation pour mes chambres d'hôtes. »", "L'atelier écrit l'application et la teste sur un téléphone.", "Le graphiste choisit les couleurs et les photos des chambres.", "Vos clients choisissent leurs dates et réservent en trois touches.", "La réservation est confirmée. L'appli est prête à publier.", "Vous confiez une campagne : lancer la boisson Nova d'un client.", "La directrice artistique fixe l'univers : couleurs, logo, ambiance.", "Le rédacteur trouve le slogan.", "Le graphiste compose l'affiche.", "Le vidéaste monte un spot de quinze secondes, image après image.", "Le média planneur prépare la diffusion sur les réseaux.", "Tout est réuni : la campagne est prête, il ne manque que votre validation.", "Avec les connecteurs MCP, je me branche sur tes applis. Regarde !", "Tu choisis quels connecteurs donner à chaque agent et à chaque projet. Et tu peux en ajouter autant que tu veux."];
+const INTRO_TEXTES=["Tu l'imagines, Clipia le crée ! Je suis là pour t'aider à réaliser tes projets.", "Je suis compatible avec Windows, Mac, iOS, Android, et Linux.", "C'est parti, on commence !", "Créez votre équipe comme une entreprise. Un chef d'équipe, des experts, des missions : Clipia organise vos agents en services qui travaillent ensemble, comme une vraie société.", "Vous parlez à Kiera. Elle transmet votre objectif à l'orchestrateur.", "L'orchestrateur distribue les partitions, et chaque agent renvoie la main.", "Tout est prêt. Kiera vous présente le résultat.", "Vous écrivez : « Je veux créer mon agence graphique. »", "L'orchestrateur découpe le travail en cinq étapes.", "Le rédacteur écrit le texte, le graphiste dessine les maquettes.", "L'atelier exporte les fichiers prêts à imprimer.", "Le secrétaire prépare le mail pour le client.", "Rien ne part sans votre validation.", "Vous demandez une page de présentation pour votre entreprise.", "L'atelier, une machine virtuelle dédiée au code, ouvre son espace de travail.", "Il écrit le code, puis le lance pour vérifier le résultat.", "Le rendu est prêt. Le graphiste le vérifie.", "L'orchestrateur reçoit le résultat. Vous décidez de la mise en ligne.", "Le prospecteur repère les entreprises à contacter.", "L'auditeur web vérifie chaque site, un par un.", "Le comptable établit les devis à partir des défauts relevés.", "Le secrétaire prépare les relances. Vous validez, puis il envoie.", "Tous les résultats sont réunis dans votre tableau de bord.", "Vous demandez : « Crée-moi une appli de réservation pour mes chambres d'hôtes. »", "L'atelier écrit l'application et la teste sur un téléphone.", "Le graphiste choisit les couleurs et les photos des chambres.", "Vos clients choisissent leurs dates et réservent en trois touches.", "La réservation est confirmée. L'appli est prête à publier.", "Vous confiez une campagne : lancer la boisson Nova d'un client.", "La directrice artistique fixe l'univers : couleurs, logo, ambiance.", "Le rédacteur trouve le slogan.", "Le graphiste compose l'affiche.", "Le vidéaste monte un spot de quinze secondes, image après image.", "Le média planneur prépare la diffusion sur les réseaux.", "Tout est réuni : la campagne est prête, il ne manque que votre validation.", "Avec les connecteurs MCP, je me branche sur tes applis. Regarde !", "Tu choisis quels connecteurs donner à chaque agent et à chaque projet. Et tu peux en ajouter autant que tu veux."];
 const PETITS_TEXTES=['Parfait !','Très bien !','Parfait, c\'est noté.','Très bon choix !','Parfait.','On continue ?','Je t\'écoute.','Passons à la suite.','Remplis ce champ avec ton prénom, s\'il te plaît.'];
 /* ═══ DÉROULÉ : les pages s'enchaînent seules, « Passer » à tout moment ════ */
 PAGES.push(pageClipia,pageSociete,j=>jouerScene(SC_ORCHESTRE,j),j=>jouerScene(SC_AGENCE,j),j=>jouerScene(SC_LOGICIELS,j),j=>jouerScene(SC_ENTREPRISES,j),pageLocation,pagePub,pageMcp);
