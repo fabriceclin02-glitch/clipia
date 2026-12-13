@@ -99,7 +99,7 @@
    "winget": "Audacity.Audacity",
    "flathub": "org.audacityteam.Audacity",
    "brew": "audacity",
-   "mac_app": "Audacity"
+   "mac_app": "Audacity 4"
   },
   {
    "id": "lmms",
@@ -112,8 +112,8 @@
    "site": "https://lmms.io",
    "winget": "LMMS.LMMS",
    "flathub": "io.lmms.LMMS",
-   "brew": "lmms",
-   "mac_app": "LMMS"
+   "brew": null,
+   "mac_app": null
   },
   {
    "id": "musescore",

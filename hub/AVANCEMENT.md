@@ -72,7 +72,8 @@ l'APK sur un vrai téléphone (ouvrir F-Droid / lancer une appli).
 
 15 logiciels de plus (texte, e-book, photo, animation, schémas, vidéo, musique, 3D) + Librera Reader (Android).
 Identifiants winget et Homebrew sondés en CI avant ajout ; un cask Homebrew « désactivé » n'est pas retenu
-(darktable, Natron, Hydrogen : id null sur macOS → « pas disponible sur ce système »).
+(darktable, Natron, Hydrogen, et LMMS dont le cask a été désactivé depuis : id null sur macOS → « pas disponible
+sur ce système »). Le contrôle plus strict a aussi corrigé Audacity sur macOS (l'application s'appelle maintenant « Audacity 4 »).
 Résultats : voir la PR (CI).
 
 ## ArtCraft (13 déc. 2026, job `artcraft` de `hub-logiciels.yml`)

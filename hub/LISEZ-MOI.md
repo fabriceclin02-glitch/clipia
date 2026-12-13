@@ -102,7 +102,7 @@ lues dans les métadonnées officielles Flathub et F-Droid).
 | Photo | GIMP, darktable*, RawTherapee | Image Toolbox, Open Camera |
 | Animation 2D | Pencil2D, Synfig Studio* | — |
 | Vidéo | Kdenlive, Shotcut, OpenShot, OBS Studio, HandBrake, Natron*, Blender, ArtCraft | Open Video Editor, Open Camera |
-| Musique | Audacity, LMMS, MuseScore Studio, Hydrogen* | Pagan, Drum Machine |
+| Musique | Audacity, LMMS*, MuseScore Studio, Hydrogen* | Pagan, Drum Machine |
 | Sites web | VSCodium | Acode, Markor |
 | Cartes de visite, flyers, mise en page | Scribus, Inkscape, LibreOffice | Markor |
 | Schémas, plans, notes | draw.io, Joplin, Xournal++*, FreeCAD | — |
