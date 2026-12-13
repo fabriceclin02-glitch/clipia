@@ -1,11 +1,16 @@
 {
- "_note": "Logiciels LIBRES de création. Chaque identifiant (ArtCraft sous Linux : paquet Flatpak officiel des versions GitHub de storytold/artcraft, empreinte SHA-256 vérifiée) (winget, Flathub, Homebrew, F-Droid) et chaque licence est vérifié par le workflow .github/workflows/hub-logiciels.yml (licence lue dans les métadonnées officielles Flathub et F-Droid). Rien n'est installé sans case cochée et confirmation.",
+ "_note": "Logiciels LIBRES de création. Chaque identifiant (ArtCraft sous Linux : paquet Flatpak officiel des versions GitHub de storytold/artcraft, empreinte SHA-256 vérifiée) (winget, Flathub, Homebrew, F-Droid) et chaque licence est vérifié par le workflow .github/workflows/hub-logiciels.yml (licence lue dans les métadonnées officielles Flathub et F-Droid). Un logiciel absent d'un système a un identifiant null : il est affiché « pas disponible sur ce système ». Rien n'est installé sans case cochée et confirmation.",
  "categories": {
+  "texte": "Écriture et textes",
+  "ebook": "E-books (livres numériques)",
   "graphisme": "Création graphique",
-  "musique": "Création musicale",
+  "photo": "Photo",
+  "animation": "Animation 2D",
   "video": "Création vidéo",
+  "musique": "Création musicale",
   "web": "Création de sites web",
-  "print": "Cartes de visite et flyers",
+  "print": "Cartes de visite, flyers et mise en page",
+  "schemas": "Schémas, plans et notes",
   "3d": "3D"
  },
  "ordinateur": [
@@ -13,7 +18,8 @@
    "id": "gimp",
    "nom": "GIMP",
    "categories": [
-    "graphisme"
+    "graphisme",
+    "photo"
    ],
    "role": "Retouche photo, montage d'images, visuels",
    "licence": "GPL-3.0-or-later AND LGPL-3.0-or-later",
@@ -70,9 +76,10 @@
    "id": "libreoffice",
    "nom": "LibreOffice",
    "categories": [
+    "texte",
     "print"
    ],
-   "role": "Draw pour flyers simples, Writer, Calc, Impress",
+   "role": "Suite bureautique : traitement de texte (Writer, export PDF et EPUB), tableur, présentations, Draw pour flyers simples",
    "licence": "MPL-2.0",
    "site": "https://www.libreoffice.org",
    "winget": "TheDocumentFoundation.LibreOffice",
@@ -92,7 +99,7 @@
    "winget": "Audacity.Audacity",
    "flathub": "org.audacityteam.Audacity",
    "brew": "audacity",
-   "mac_app": "Audacity"
+   "mac_app": "Audacity 4"
   },
   {
    "id": "lmms",
@@ -105,8 +112,8 @@
    "site": "https://lmms.io",
    "winget": "LMMS.LMMS",
    "flathub": "io.lmms.LMMS",
-   "brew": "lmms",
-   "mac_app": "LMMS"
+   "brew": null,
+   "mac_app": null
   },
   {
    "id": "musescore",
@@ -230,9 +237,233 @@
      "aarch64": "linux-aarch64\\.flatpak$"
     }
    }
+  },
+  {
+   "id": "zettlr",
+   "nom": "Zettlr",
+   "categories": [
+    "texte",
+    "ebook"
+   ],
+   "role": "Écriture de textes longs, articles et livres en Markdown, avec export en PDF, Word ou EPUB",
+   "licence": "GPL-3.0-or-later",
+   "site": "https://www.zettlr.com",
+   "winget": "Zettlr.Zettlr",
+   "flathub": "com.zettlr.Zettlr",
+   "brew": "zettlr",
+   "mac_app": "Zettlr"
+  },
+  {
+   "id": "ghostwriter",
+   "nom": "ghostwriter",
+   "categories": [
+    "texte"
+   ],
+   "role": "Traitement de texte épuré sans distraction (Markdown), aperçu en direct, export HTML/PDF",
+   "licence": "GPL-3.0-or-later",
+   "site": "https://ghostwriter.kde.org",
+   "winget": "KDE.ghostwriter",
+   "flathub": "org.kde.ghostwriter",
+   "brew": null,
+   "mac_app": null
+  },
+  {
+   "id": "joplin",
+   "nom": "Joplin",
+   "categories": [
+    "texte",
+    "schemas"
+   ],
+   "role": "Carnet de notes et d'idées : classeurs, listes de tâches, recherche, synchronisation",
+   "licence": "AGPL-3.0-or-later",
+   "site": "https://joplinapp.org",
+   "winget": "Joplin.Joplin",
+   "flathub": "net.cozic.joplin_desktop",
+   "brew": "joplin",
+   "mac_app": "Joplin"
+  },
+  {
+   "id": "calibre",
+   "nom": "Calibre",
+   "categories": [
+    "ebook"
+   ],
+   "role": "Bibliothèque d'e-books : convertit en EPUB, MOBI, AZW3 ou PDF, modifie les métadonnées et la couverture",
+   "licence": "GPL-3.0-only",
+   "site": "https://calibre-ebook.com",
+   "winget": "calibre.calibre",
+   "flathub": "com.calibre_ebook.calibre",
+   "brew": "calibre",
+   "mac_app": "calibre"
+  },
+  {
+   "id": "sigil",
+   "nom": "Sigil",
+   "categories": [
+    "ebook"
+   ],
+   "role": "Création et édition d'e-books EPUB page par page (chapitres, table des matières, styles)",
+   "licence": "GPL-3.0-or-later",
+   "site": "https://sigil-ebook.com",
+   "winget": "Sigil-Ebook.Sigil",
+   "flathub": "com.sigil_ebook.Sigil",
+   "brew": "sigil",
+   "mac_app": "Sigil"
+  },
+  {
+   "id": "darktable",
+   "nom": "darktable",
+   "categories": [
+    "photo"
+   ],
+   "role": "Développement de photos RAW et retouche non destructive (exposition, couleurs, lots de photos)",
+   "licence": "GPL-3.0-or-later",
+   "site": "https://www.darktable.org",
+   "winget": "darktable.darktable",
+   "flathub": "org.darktable.Darktable",
+   "brew": null,
+   "mac_app": null
+  },
+  {
+   "id": "rawtherapee",
+   "nom": "RawTherapee",
+   "categories": [
+    "photo"
+   ],
+   "role": "Développement de photos RAW : couleurs, netteté, réduction du bruit",
+   "licence": "GPL-3.0-or-later",
+   "site": "https://www.rawtherapee.com",
+   "winget": "RawTherapee.RawTherapee",
+   "flathub": "com.rawtherapee.RawTherapee",
+   "brew": "rawtherapee",
+   "mac_app": "RawTherapee"
+  },
+  {
+   "id": "pencil2d",
+   "nom": "Pencil2D",
+   "categories": [
+    "animation"
+   ],
+   "role": "Dessin animé image par image, à la main (crayon ou vecteur)",
+   "licence": "GPL-2.0-only",
+   "site": "https://www.pencil2d.org",
+   "winget": "Pencil2D.Pencil",
+   "flathub": "org.pencil2d.Pencil2D",
+   "brew": "pencil2d",
+   "mac_app": "Pencil2D"
+  },
+  {
+   "id": "synfig",
+   "nom": "Synfig Studio",
+   "categories": [
+    "animation"
+   ],
+   "role": "Animation 2D vectorielle avec interpolation automatique entre les images clés",
+   "licence": "GPL-3.0-only",
+   "site": "https://www.synfig.org",
+   "winget": "Synfig.SynfigStudio",
+   "flathub": "org.synfig.SynfigStudio",
+   "brew": null,
+   "mac_app": null
+  },
+  {
+   "id": "openshot",
+   "nom": "OpenShot",
+   "categories": [
+    "video"
+   ],
+   "role": "Montage vidéo simple : découpe, titres, transitions, effets",
+   "licence": "GPL-3.0-or-later",
+   "site": "https://www.openshot.org",
+   "winget": "OpenShot.OpenShot",
+   "flathub": "org.openshot.OpenShot",
+   "brew": "openshot-video-editor",
+   "mac_app": "OpenShot Video Editor"
+  },
+  {
+   "id": "natron",
+   "nom": "Natron",
+   "categories": [
+    "video"
+   ],
+   "role": "Effets spéciaux et compositing vidéo (incrustation, fond vert, calques par nœuds)",
+   "licence": "GPL-2.0-or-later",
+   "site": "https://natrongithub.github.io",
+   "winget": "Natron.Natron",
+   "flathub": "fr.natron.Natron",
+   "brew": null,
+   "mac_app": null
+  },
+  {
+   "id": "hydrogen",
+   "nom": "Hydrogen",
+   "categories": [
+    "musique"
+   ],
+   "role": "Boîte à rythmes : créer des batteries et des rythmes motif par motif",
+   "licence": "GPL-2.0-or-later",
+   "site": "http://hydrogen-music.org",
+   "winget": "Hydrogen-Music.Hydrogen",
+   "flathub": "org.hydrogenmusic.Hydrogen",
+   "brew": null,
+   "mac_app": null
+  },
+  {
+   "id": "drawio",
+   "nom": "draw.io",
+   "categories": [
+    "schemas"
+   ],
+   "role": "Schémas, organigrammes, cartes mentales, plans et maquettes de site",
+   "licence": "Apache-2.0",
+   "site": "https://www.drawio.com",
+   "winget": "JGraph.Draw",
+   "flathub": "com.jgraph.drawio.desktop",
+   "brew": "drawio",
+   "mac_app": "draw.io"
+  },
+  {
+   "id": "xournalpp",
+   "nom": "Xournal++",
+   "categories": [
+    "schemas",
+    "texte"
+   ],
+   "role": "Prise de notes à la main ou au stylet et annotation de PDF",
+   "licence": "GPL-2.0-only",
+   "site": "https://xournalpp.github.io",
+   "winget": "Xournal++.Xournal++",
+   "flathub": "com.github.xournalpp.xournalpp",
+   "brew": null,
+   "mac_app": null
+  },
+  {
+   "id": "freecad",
+   "nom": "FreeCAD",
+   "categories": [
+    "3d",
+    "schemas"
+   ],
+   "role": "Modélisation 3D technique et plans (pièces, objets à imprimer en 3D, architecture)",
+   "licence": "LGPL-2.1-only",
+   "site": "https://www.freecad.org",
+   "winget": "FreeCAD.FreeCAD",
+   "flathub": "org.freecad.FreeCAD",
+   "brew": "freecad",
+   "mac_app": "FreeCAD"
   }
  ],
  "android": [
+  {
+   "id": "librera",
+   "nom": "Librera Reader",
+   "categories": [
+    "ebook"
+   ],
+   "role": "Lecture d'e-books (EPUB, PDF, MOBI…) pour relire ses livres",
+   "paquet": "com.foobnix.pro.pdf.reader",
+   "licence": "GPL-3.0-or-later"
+  },
   {
    "id": "pocketpaint",
    "nom": "Pocket Paint",
@@ -247,7 +478,8 @@
    "id": "imagetoolbox",
    "nom": "Image Toolbox",
    "categories": [
-    "graphisme"
+    "graphisme",
+    "photo"
    ],
    "role": "Retouche, filtres, recadrage, conversion d'images",
    "paquet": "ru.tech.imageresizershrinker",
@@ -267,8 +499,8 @@
    "id": "opencamera",
    "nom": "Open Camera",
    "categories": [
-    "video",
-    "graphisme"
+    "photo",
+    "video"
    ],
    "role": "Photo et vidéo avancées",
    "paquet": "net.sourceforge.opencamera",
@@ -308,6 +540,7 @@
    "id": "markor",
    "nom": "Markor",
    "categories": [
+    "texte",
     "web",
     "print"
    ],
