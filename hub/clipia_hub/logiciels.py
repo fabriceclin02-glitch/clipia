@@ -64,8 +64,18 @@ def gestionnaire() -> dict:
     return {"nom": "flatpak", "exe": exe, "pret": True}
 
 
-def _ident(l: dict) -> str:
-    return {"Windows": l["winget"], "Darwin": l["brew"]}.get(SYSTEME, l["flathub"])
+def _ident(l: dict) -> str | None:
+    """Identifiant du logiciel pour ce système, ou None s'il n'y existe pas (ex. darktable n'a plus de cask Homebrew)."""
+    return {"Windows": l.get("winget"), "Darwin": l.get("brew")}.get(SYSTEME, l.get("flathub"))
+
+
+def disponible(l: dict) -> bool:
+    return bool(_ident(l))
+
+
+def _pas_ici(l: dict) -> str:
+    sys_ = {"Windows": "Windows", "Darwin": "macOS"}.get(SYSTEME, "Linux")
+    return f"{l['nom']} n'est pas disponible sur {sys_} (aucune source officielle libre pour ce système)."
 
 
 def _bundle_linux(l: dict) -> bool:
@@ -116,15 +126,15 @@ def installes() -> set[str]:
         if SYSTEME == "Windows" and g["pret"]:
             r = _run([g["exe"], "list", "--accept-source-agreements", "--disable-interactivity"], 180)
             txt = r.stdout.lower()
-            out = {l["id"] for l in cat if l["winget"].lower() in txt}
+            out = {l["id"] for l in cat if l.get("winget") and l["winget"].lower() in txt}
         elif SYSTEME == "Darwin":
             for l in cat:
-                if any(Path(d, l["mac_app"] + ".app").exists() for d in ("/Applications", str(Path.home() / "Applications"))):
+                if l.get("mac_app") and any(Path(d, l["mac_app"] + ".app").exists() for d in ("/Applications", str(Path.home() / "Applications"))):
                     out.add(l["id"])
         elif g.get("exe"):
             r = _run([g["exe"], "list", "--app", "--columns=application"])
             ids = set(r.stdout.split())
-            out = {l["id"] for l in cat if l["flathub"] in ids}
+            out = {l["id"] for l in cat if l.get("flathub") and l["flathub"] in ids}
     except (OSError, subprocess.SubprocessError):
         pass
     return out
@@ -137,6 +147,7 @@ def liste() -> dict:
     for l in cat["ordinateur"]:
         l["installe"] = l["id"] in ins
         l["identifiant"] = _ident(l)
+        l["disponible"] = disponible(l)
     return {"gestionnaire": g, "categories": cat["categories"], "logiciels": cat["ordinateur"], "android": cat["android"]}
 
 
@@ -159,8 +170,10 @@ def commande_desinstallation(l: dict, g: dict) -> list[str]:
 
 def plan(ids: list[str]) -> dict:
     g = gestionnaire()
-    choisis = [par_id(i) for i in ids]
+    tous = [par_id(i) for i in ids]
+    choisis = [l for l in tous if disponible(l)]
     return {"gestionnaire": g, "possible": g["pret"] and bool(choisis),
+            "indisponibles": [{"id": l["id"], "nom": l["nom"], "raison": _pas_ici(l)} for l in tous if not disponible(l)],
             "logiciels": [{"id": l["id"], "nom": l["nom"], "licence": l["licence"], "source": _source(l, g),
                            "commande": None if (not g["pret"] or _bundle_linux(l)) else " ".join(commande_installation(l, g)[1:])}
                           for l in choisis],
@@ -173,6 +186,12 @@ def installer(ids: list[str], tache) -> dict:
     if not g["pret"]:
         raise RuntimeError(g["aide"])
     res = {}
+    absents = [i for i in ids if not disponible(par_id(i))]
+    if absents:  # pas d'échec : ils sont seulement laissés de côté, la personne l'a vu dans le plan
+        tache.etape_suivante("Pas disponibles ici, ignorés : " + ", ".join(par_id(i)["nom"] for i in absents))
+    ids = [i for i in ids if i not in absents]
+    if not ids:
+        raise RuntimeError("Aucun des logiciels cochés n'est disponible sur ce système.")
     for n, i in enumerate(ids, 1):
         if tache.arret.is_set():
             break
@@ -197,6 +216,8 @@ def installer(ids: list[str], tache) -> dict:
 
 def desinstaller(id_: str) -> dict:
     g = gestionnaire()
+    if not disponible(par_id(id_)):
+        return {"ok": False, "detail": _pas_ici(par_id(id_))}
     r = _run(commande_desinstallation(par_id(id_), g), 1800)
     return {"ok": r.returncode == 0, "detail": (r.stdout + r.stderr)[-500:]}
 
@@ -214,6 +235,8 @@ def _raccourci_windows(nom: str) -> Path | None:
 
 def commande_lancement(id_: str, fichier: str | None = None) -> list[str]:
     l = par_id(id_)
+    if not disponible(l):
+        raise RuntimeError(_pas_ici(l))
     f = [fichier] if fichier else []
     if SYSTEME == "Windows":
         lnk = _raccourci_windows(l["nom"].split()[0])

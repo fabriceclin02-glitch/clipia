@@ -532,3 +532,39 @@ class TestCopieAndroidDansApp(unittest.TestCase):
         app = json.loads(m.group(1))
         cat = [{k: l[k] for k in ("id", "nom", "categories", "role", "paquet", "licence")} for l in logiciels.catalogue()["android"]]
         self.assertEqual(app, cat)
+
+    def test_categories_identiques(self):
+        import re as _re
+        js = (ICI.parent.parent / "app-plus" / "js" / "plus-hub.js").read_text(encoding="utf-8")
+        m = _re.search(r"const CATS_LOGICIELS=(\{.*?\});\n", js)
+        self.assertEqual(json.loads(m.group(1)), logiciels.catalogue()["categories"])
+        ico = _re.search(r"const ICO_CAT=\{(.*?)\};", js).group(1)
+        for c in logiciels.catalogue()["categories"]:
+            self.assertRegex(ico, r"(^|,)'?" + _re.escape(c) + r"'?:", c)
+
+
+class TestCatalogueLogiciels(unittest.TestCase):
+    def test_champs_et_categories(self):
+        cat = logiciels.catalogue()
+        for l in cat["ordinateur"]:
+            self.assertTrue(l["role"] and l["licence"] and l["flathub"], l["id"])
+            self.assertTrue(set(l["categories"]) <= set(cat["categories"]), l["id"])
+            self.assertEqual(bool(l.get("brew")), bool(l.get("mac_app")), l["id"])
+        for l in cat["android"]:
+            self.assertTrue(set(l["categories"]) <= set(cat["categories"]), l["id"])
+        for c in cat["categories"]:
+            self.assertTrue(any(c in l["categories"] for l in cat["ordinateur"]), c)
+
+    def test_pas_disponible_sur_ce_systeme(self):
+        ancien = logiciels.SYSTEME
+        try:
+            logiciels.SYSTEME = "Darwin"
+            dt = logiciels.par_id("darktable")
+            self.assertFalse(logiciels.disponible(dt))
+            self.assertTrue(logiciels.disponible(logiciels.par_id("calibre")))
+            with self.assertRaises(RuntimeError):
+                logiciels.commande_lancement("darktable")
+            logiciels.SYSTEME = "Windows"
+            self.assertTrue(logiciels.disponible(dt))
+        finally:
+            logiciels.SYSTEME = ancien
