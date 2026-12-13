@@ -1,4 +1,4 @@
-Paquet Play Store Clipia X10 Ultra 10.5.0 — 2026-12-13 20:58 UTC
+Paquet Play Store Clipia X10 Ultra 10.5.0 — 2026-12-13 21:03 UTC
 package: name='com.clendax.clipiax10' versionCode='105000' versionName='10.5.0' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
 targetSdkVersion:'36'
 Autorisations :
