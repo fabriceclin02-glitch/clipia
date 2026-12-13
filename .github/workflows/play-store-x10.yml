@@ -1,0 +1,95 @@
+name: Construire le paquet Play Store Clipia X10 Ultra
+
+# Fabrique l'Android App Bundle (.aab) que Google Play exige, avec targetSdk 36
+# et sans les autorisations refusées par Google (voir android-x10/app/src/play/).
+# Le .aab sort NON signé dans android-x10/sortie-play/ : on le signe hors GitHub
+# avec la clé de chargement (la clé X10 de Fab), puis on le dépose dans la Play Console.
+# Lancement : à la main (Actions → ce workflow → Run workflow), ou en poussant le fichier
+# android-x10/sortie-play/DEMANDE (n'importe quel contenu).
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android-x10/sortie-play/DEMANDE'
+      - '.github/workflows/play-store-x10.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: play-x10-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: SDK Android
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1 || true
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Compiler le .aab (bundlePlay) et l'APK Play (assemblePlay, pour l'émulateur)
+        working-directory: android-x10
+        run: |
+          set -o pipefail
+          gradle bundlePlay assemblePlay -PplayStore --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/compilation.log"
+
+      - name: Contrôler le paquet (targetSdk, autorisations)
+        run: |
+          set -e
+          AAB=$(find android-x10/app/build/outputs/bundle/play -name '*.aab' | head -1)
+          APK=$(find android-x10/app/build/outputs/apk/play -name '*.apk' | head -1)
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          VERSION=$(grep -oP 'versionName\s+"\K[^"]+' android-x10/app/build.gradle)
+          mkdir -p android-x10/sortie-play
+          "$BT/aapt2" dump badging "$APK" > "$RUNNER_TEMP/badging.txt"
+          {
+            echo "Paquet Play Store Clipia X10 Ultra $VERSION — $(date -u '+%Y-%m-%d %H:%M UTC')"
+            grep -E "^package:|targetSdkVersion|sdkVersion" "$RUNNER_TEMP/badging.txt"
+            echo "Autorisations :"; grep "uses-permission" "$RUNNER_TEMP/badging.txt" || true
+            if grep -qE "SEND_SMS|REQUEST_INSTALL_PACKAGES" "$RUNNER_TEMP/badging.txt"; then echo "ERREUR : autorisation refusée par Google encore présente"; exit 1; fi
+            grep -q "targetSdkVersion:'36'" "$RUNNER_TEMP/badging.txt" || { echo "ERREUR : targetSdk n'est pas 36"; exit 1; }
+            echo "OK : targetSdk 36, ni SEND_SMS ni REQUEST_INSTALL_PACKAGES."
+          } | tee android-x10/sortie-play/controle.txt
+          cp "$AAB" "android-x10/sortie-play/Clipia-X10-Ultra-$VERSION-play-non-signe.aab"
+          cp "$APK" "android-x10/sortie-play/Clipia-X10-Ultra-$VERSION-play-non-signee.apk"
+          (cd android-x10/sortie-play && sha256sum *.aab *.apk > SHA256SUMS.txt)
+          git add -f android-x10/sortie-play
+
+      - name: Ranger le resultat dans la branche
+        run: |
+          git config user.name  "Atelier Clipia"
+          git config user.email "actions@github.com"
+          if git diff --cached --quiet; then echo "Rien a ranger."; exit 0; fi
+          git commit -m "Clipia X10 Ultra : paquet Play Store compile par l'atelier"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Journal en cas d'echec
+        if: failure()
+        run: |
+          mkdir -p android-x10/sortie-play
+          tail -n 250 "$RUNNER_TEMP/compilation.log" > android-x10/sortie-play/echec-compilation.txt 2>/dev/null || echo "aucun journal" > android-x10/sortie-play/echec-compilation.txt
+          git config user.name  "Atelier Clipia"
+          git config user.email "actions@github.com"
+          git add -f android-x10/sortie-play
+          git commit -m "Clipia X10 Ultra : journal Play Store en echec" || exit 0
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"
