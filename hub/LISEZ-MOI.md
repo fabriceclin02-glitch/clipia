@@ -94,14 +94,22 @@ Menu → 🎨 Logiciels de création. Catalogue : `clipia_hub/logiciels.json`, v
 `.github/workflows/hub-logiciels.yml` (identifiants winget, Flathub, Homebrew, F-Droid ; licences
 lues dans les métadonnées officielles Flathub et F-Droid).
 
-| Catégorie | Ordinateur (Windows, Linux, macOS) | Téléphone Android (F-Droid) |
+| Domaine | Ordinateur (Windows, Linux, macOS) | Téléphone Android (F-Droid) |
 |---|---|---|
-| Graphisme | GIMP, Inkscape, Krita, ArtCraft | Pocket Paint, Image Toolbox, Open Camera |
-| Musique | Audacity, LMMS, MuseScore Studio | Pagan, Drum Machine |
-| Vidéo | Kdenlive, Shotcut, OBS Studio, HandBrake, Blender, ArtCraft | Open Video Editor, Open Camera |
+| Écriture et textes | LibreOffice, Zettlr, ghostwriter*, Joplin, Xournal++* | Markor |
+| E-books | Zettlr (export EPUB), Calibre (conversion, couverture), Sigil (EPUB page par page) | Librera Reader |
+| Graphisme | GIMP, Inkscape, Krita, ArtCraft | Pocket Paint, Image Toolbox |
+| Photo | GIMP, darktable*, RawTherapee | Image Toolbox, Open Camera |
+| Animation 2D | Pencil2D, Synfig Studio* | — |
+| Vidéo | Kdenlive, Shotcut, OpenShot, OBS Studio, HandBrake, Natron*, Blender, ArtCraft | Open Video Editor, Open Camera |
+| Musique | Audacity, LMMS*, MuseScore Studio, Hydrogen* | Pagan, Drum Machine |
 | Sites web | VSCodium | Acode, Markor |
-| Cartes de visite, flyers | Scribus, Inkscape, LibreOffice | Markor |
-| 3D | Blender, ArtCraft | — |
+| Cartes de visite, flyers, mise en page | Scribus, Inkscape, LibreOffice | Markor |
+| Schémas, plans, notes | draw.io, Joplin, Xournal++*, FreeCAD | — |
+| 3D | Blender, FreeCAD, ArtCraft | — |
+
+\* Pas sur macOS (pas de version Homebrew en service) : l'écran affiche « pas disponible sur ce système ».
+Chaque logiciel a une explication de ce qu'il fait dans l'écran (champ `role` du catalogue).
 
 Installation par la source officielle du système, jamais par un script téléchargé : winget (Windows),
 Flatpak + Flathub dans ton compte (Linux), Homebrew (macOS).
