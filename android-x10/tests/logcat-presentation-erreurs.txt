@@ -1,25 +1,11 @@
-12-12 23:58:48.832  3353  3441 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
-12-12 23:58:48.833  3353  3441 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
-12-12 23:58:48.833  3353  3441 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
-12-12 23:58:48.859  3353  5204 I MediaCodec: MediaCodec will operate in async mode
-12-12 23:58:48.859  3353  5204 D MediaCodec: flushMediametrics
-12-12 23:58:48.859  3353  5204 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3433477
-12-12 23:58:48.863  3353  3441 D MediaCodec: keep callback message for reclaim
-12-12 23:58:58.617  3415  3938 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-12 23:59:00.067   521   572 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.appsearchindexing.impl.AppSearchIndexUpdateJobService in 1000ms for connection
-12-12 23:59:00.067   521   572 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 11000ms for connection
-12-12 23:59:00.248  3353  3441 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
-12-12 23:59:00.295  3353  3441 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
-12-12 23:59:00.325  3353  3441 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
-12-12 23:59:00.426  3353  5304 I MediaCodec: MediaCodec will operate in async mode
-12-12 23:59:00.427  3353  5304 D MediaCodec: flushMediametrics
-12-12 23:59:00.427  3353  5304 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3433478
-12-12 23:59:00.428  3353  3441 D MediaCodec: keep callback message for reclaim
-12-12 23:59:00.965  3415  3733 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-12 23:59:05.282   473  5397 D MediaCodec: flushMediametrics
-12-12 23:59:05.282   473  5397 I MediaCodec: MediaCodec will operate in async mode
-12-12 23:59:05.282   473  5396 D MediaCodec: keep callback message for reclaim
-12-12 23:59:05.298  3415  3733 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-12 23:59:05.323   473  5396 D MediaCodec: flushMediametrics
-12-12 23:59:06.344  3415  3938 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-12 23:59:06.706  3415  3753 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-13 11:14:50.125  1699  2849 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-13 11:14:52.342   518   572 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 1000ms for connection
+12-13 11:14:52.342   518   572 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 11000ms for connection
+12-13 11:14:55.486  1699  2351 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-13 11:14:55.972  1699  2364 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-13 11:14:56.612   464  5186 D MediaCodec: flushMediametrics
+12-13 11:14:56.613   464  5186 I MediaCodec: MediaCodec will operate in async mode
+12-13 11:14:56.613   464  5185 D MediaCodec: keep callback message for reclaim
+12-13 11:14:58.135   464  5185 D MediaCodec: flushMediametrics
+12-13 11:14:58.231  1699  2364 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-13 11:14:59.804  1699  2366 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
