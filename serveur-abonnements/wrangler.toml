@@ -1,0 +1,9 @@
+name = "clipia-abonnements"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+APP = "https://fabriceclin02-glitch.github.io/clipia/app-plus/"
+# MAIL_DE = "Clipia <abonnement@ton-domaine.fr>"   # seulement avec RESEND_KEY
+
+# Secrets (jamais ici) : wrangler secret put STRIPE_SECRET_KEY / CLIPIA_ABO_CLE_PRIVEE / RESEND_KEY

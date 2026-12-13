@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Test d'installation et de lancement de Clipia X10 dans l'emulateur (appele par test-x10.yml).
 OUT=android-x10/tests; mkdir -p "$OUT"; R="$OUT/rapport.txt"; : > "$R"
-APK=$(ls -t telechargements/Clipia-X10-*.apk | head -1)
+APK=$(ls telechargements/Clipia-X10-*.apk | sort -V | tail -1)
 PKG=com.clendax.clipiax10
 note(){ echo "$*" | tee -a "$R"; }
 note "APK testee : $APK ($(sha256sum "$APK" | cut -c1-64))"
@@ -32,6 +32,16 @@ adb exec-out screencap -p > "$OUT/1-ouverture.png"
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/1-ouverture.xml" >/dev/null 2>&1
 grep -o 'text="[^"]\+"' "$OUT/1-ouverture.xml" | head -30 > "$OUT/1-textes.txt" || true
 note "Textes visibles : $(tr '\n' ' ' < "$OUT/1-textes.txt" | cut -c1-400)"
+# Présentation Cyborg Clipia : toucher « Rencontrer Clipia », captures, puis fermer (✕ en haut à droite)
+adb logcat -c; adb shell input tap 540 1616
+for t in 3 6 9 12 15 18 21 24; do sleep 3; P=$(timeout 10 adb shell pidof $PKG | tr -d '\r'); note "PRESENTATION +${t}s : processus ${P:-ARRETE}"; done
+timeout 20 adb logcat -d > "$OUT/logcat-presentation.txt" 2>/dev/null
+grep -E "FATAL|Fatal signal|SIGSEGV|AndroidRuntime: Process|has died|crash|MediaCodec|ANR in" "$OUT/logcat-presentation.txt" | head -60 > "$OUT/logcat-presentation-erreurs.txt" || true
+note "Erreurs pendant la présentation : $(wc -l < "$OUT/logcat-presentation-erreurs.txt") lignes (voir logcat-presentation-erreurs.txt)"
+timeout 20 adb exec-out screencap -p > "$OUT/1b-presentation.png"
+sleep 8; timeout 20 adb exec-out screencap -p > "$OUT/1c-presentation.png"
+adb shell input tap 992 196; sleep 4
+timeout 20 adb exec-out screencap -p > "$OUT/1d-apres-presentation.png"
 # Ecran 1080x2400 : on passe l'assistant de demarrage (bouton « Suivant » en bas, 7 etapes)
 for i in 1 2 3 4 5 6 7 8 9; do fermer_anr; adb shell input tap 900 2241; sleep 3; done
 fermer_anr

@@ -1,0 +1,4 @@
+04191cfd752cf06e896e655208d177085cb46cde9ecc02d61454a611aba8bc76  Clipia-X10-Ultra-10.4.0-play-non-signe.aab
+c4c4c2c3eab690ba9683d7f50094a55edf27778ce141fb99a5661b93b7e3376a  Clipia-X10-Ultra-10.5.0-play-non-signe.aab
+ba927097a8f76390afebf635732bce42e551662fa064dee6efa313d5f0509e5b  Clipia-X10-Ultra-10.4.0-play-non-signee.apk
+85e52803fcbc6390008cf2f33b62dc1a0980124b4ce37901cf2cc9e909c9cb5b  Clipia-X10-Ultra-10.5.0-play-non-signee.apk

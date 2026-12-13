@@ -1,0 +1,11 @@
+Paquet Play Store Clipia X10 Ultra 10.5.0 — 2026-12-13 20:58 UTC
+package: name='com.clendax.clipiax10' versionCode='105000' versionName='10.5.0' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+targetSdkVersion:'36'
+Autorisations :
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.RECORD_AUDIO'
+uses-permission: name='android.permission.READ_CONTACTS'
+uses-permission: name='com.android.alarm.permission.SET_ALARM'
+uses-permission: name='com.clendax.clipiax10.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+OK : targetSdk 36, ni SEND_SMS ni REQUEST_INSTALL_PACKAGES.

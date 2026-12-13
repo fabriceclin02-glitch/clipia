@@ -147,7 +147,7 @@ tiroir.onclick=e=>{
   const t=e.target.closest('[data-o]');if(t){ouvrirTiroir(false);const o=OUTILS_PLUS.find(x=>x.id===t.dataset.o);if(o)o.ouvrir();return}
   if(e.target.closest('[data-act="nouvel"]')){ouvrirTiroir(false);formAgent(null)}
 };
-window.PLUS={ouvrirTiroir,majTiroir};
+window.PLUS={ouvrirTiroir,majTiroir,dessinerAvatar,look};
 
 /* ═══ BARRE DE DIALOGUE PERMANENTE ══════════════════════════════════════════ */
 E.auto=M.lire('auto',true);

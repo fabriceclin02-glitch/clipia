@@ -2,7 +2,7 @@
    Role : rendre l'application disponible hors ligne et accelerer son ouverture.
    Les appels aux modeles IA ne sont JAMAIS mis en cache. */
 
-const VERSION = 'clipia-x10-10.2.5-logiciels';
+const VERSION = 'clipia-x10-ultra-10.5.0';
 const CACHE = `${VERSION}-coquille`;
 
 const COQUILLE = [
@@ -16,6 +16,17 @@ const COQUILLE = [
   './js/plus-web.js',
   './js/plus-hub.js',
   './js/plus-mcp.js',
+  './js/plus-intro.js',
+  './js/plus-equipe.js',
+  './vendor/noble/ed25519.js',
+  './js/abonnements-config.js',
+  './js/plus-reveil.js',
+  './js/plus-abo.js',
+  './intro/face.jpg',
+  './intro/accueil.jpg',
+  './intro/mini.jpg',
+  './intro/accueil.mp4',
+  './intro/mini-parle.mp4',
   './chat/index.html',
   './js/media.js',
   './js/agent.js',
@@ -31,6 +42,7 @@ const COQUILLE = [
   './icones/clipia-192.png',
   './icones/clipia-512.png',
   './icones/clipia-180.png',
+  './icones/clipia-64.png',
   './icones/clipia-maskable-512.png',
   './icones/favicon-32.png'
 ];
@@ -60,6 +72,8 @@ self.addEventListener('message', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  // vidéos lues par morceaux (Safari) : directement au réseau
+  if (req.headers.has('range')) return;
 
   const url = new URL(req.url);
 

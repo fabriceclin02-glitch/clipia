@@ -8,7 +8,7 @@
    4. Page « Ce qui marche ici » : ce qui marche dans un navigateur, ce qui
       demande l'application Android, dit clairement. */
 
-const WEB_VERSION='10.2.0';
+const WEB_VERSION='10.3.0';
 const ENV_WEB=!NATIF;
 const INSTALLEE=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const UA=navigator.userAgent;
@@ -59,7 +59,7 @@ const FONCTIONS_PRES=[
 function aideInstallation(){
   if(PLATEFORME==='ios')return `<b>Sur iPhone / iPad :</b><br>1. Ouvre ce lien dans <b>Safari</b>.<br>2. Touche le bouton <b>Partager</b> (carré avec une flèche).<br>3. Choisis <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.`;
   if(PLATEFORME==='android')return `<b>Sur Android :</b><br>Dans <b>Chrome</b>, touche le menu <b>⋮</b> en haut à droite, puis <b>« Installer l'application »</b> (ou « Ajouter à l'écran d'accueil »).<br><span class="aide">L'application Android complète (contacts, SMS, appels) reste disponible en APK.</span>`;
-  return `<b>Sur ordinateur :</b><br>Dans <b>Chrome</b> ou <b>Edge</b>, clique sur l'icône <b>⊕ Installer</b> à droite de la barre d'adresse (ou menu ⋮ → « Installer Clipia X10 »).<br><span class="aide">Firefox et Safari sur Mac : ajoute la page à tes favoris, tout fonctionne aussi dans l'onglet.</span>`;
+  return `<b>Sur ordinateur :</b><br>Dans <b>Chrome</b> ou <b>Edge</b>, clique sur l'icône <b>⊕ Installer</b> à droite de la barre d'adresse (ou menu ⋮ → « Installer Clipia X10 Ultra »).<br><span class="aide">Firefox et Safari sur Mac : ajoute la page à tes favoris, tout fonctionne aussi dans l'onglet.</span>`;
 }
 
 async function installerX10(){
@@ -68,7 +68,7 @@ async function installerX10(){
     if(typeof invite!=='undefined'&&invite){
       invite.prompt();const r=await invite.userChoice;invite=null;
       const b=document.getElementById('banniere');if(b)b.classList.remove('on');
-      if(r&&r.outcome==='accepted'){M.ecrire('presVue',true);fermerPresentation();toast('✓ Clipia X10 est installée. Tu la retrouves sur ton écran d\'accueil.');return}
+      if(r&&r.outcome==='accepted'){M.ecrire('presVue',true);fermerPresentation();toast('✓ Clipia X10 Ultra est installée. Tu la retrouves sur ton écran d\'accueil.');return}
     }
   }catch(e){}
   if(aide){aide.innerHTML=aideInstallation();aide.classList.add('on');aide.scrollIntoView({behavior:'smooth',block:'center'})}
@@ -76,13 +76,13 @@ async function installerX10(){
 
 function ouvrirPresentation(){
   let p=document.getElementById('presX10');
-  if(!p){p=document.createElement('div');p.id='presX10';p.setAttribute('role','dialog');p.setAttribute('aria-label','Présentation de Clipia X10');document.body.appendChild(p)}
+  if(!p){p=document.createElement('div');p.id='presX10';p.setAttribute('role','dialog');p.setAttribute('aria-label','Présentation de Clipia X10 Ultra');document.body.appendChild(p)}
   const dejaInst=INSTALLEE();
   p.innerHTML=`<div class="pw">
-   <div class="tete"><img src="icones/clipia-192.png" alt=""><h1>Clipia X10<small>${WEB_VERSION}</small></h1>
+   <div class="tete"><img src="icones/clipia-192.png" alt=""><h1>Clipia X10 Ultra<small>${WEB_VERSION}</small></h1>
    <p class="acc">Ton assistante et ton studio créatif IA. Gratuite, sur téléphone, tablette et ordinateur.</p></div>
    <div class="actions">
-     ${dejaInst?'<p class="aide" style="text-align:center">✓ Déjà installée sur cet appareil.</p>':'<button class="gros" id="presInst">📲 Installer Clipia X10</button>'}
+     ${dejaInst?'<p class="aide" style="text-align:center">✓ Déjà installée sur cet appareil.</p>':'<button class="gros" id="presInst">📲 Installer Clipia X10 Ultra</button>'}
      <div class="aideI" id="presAide"></div>
      <button class="sec" id="presOuvrir">${dejaInst?'Continuer':'Ouvrir dans le navigateur'}</button>
    </div>
@@ -101,7 +101,7 @@ if(ENV_WEB){
   /* présentation au premier passage, et chaque fois qu'on arrive avec ?presentation */
   const q=new URLSearchParams(location.search);
   if(q.has('presentation')||(!INSTALLEE()&&!M.lire('presVue',false)))ouvrirPresentation();
-  addEventListener('appinstalled',()=>{M.ecrire('presVue',true);fermerPresentation();toast('✓ Clipia X10 est installée.')});
+  addEventListener('appinstalled',()=>{M.ecrire('presVue',true);fermerPresentation();toast('✓ Clipia X10 Ultra est installée.')});
 }
 
 /* ═══ 2. MOTEUR CLIPIA FCML 1.1 ════════════════════════════════════════════ */
@@ -243,7 +243,7 @@ function pageCompat(){
   const notifs='Notification' in window;
   const o=b=>b?'✅':'⛔';
   libre(`<div class="cmp"><h2>Ce qui marche sur cet appareil</h2>
-  <p class="aide">${NATIF?'Application Android (APK)':'Navigateur'}${INSTALLEE()?' · installée':''} · Clipia X10 ${WEB_VERSION}</p>
+  <p class="aide">${NATIF?'Application Android (APK)':'Navigateur'}${INSTALLEE()?' · installée':''} · Clipia X10 Ultra ${WEB_VERSION}</p>
   <h3>Partout (téléphone, tablette, ordinateur)</h3><ul>
    <li>✅ Conversation écrite, agents et sous-agents, Clipia Chat</li>
    <li>✅ Cerveaux en ligne gratuits (Groq, Gemini, OpenRouter, Pollinations, Libre) et choix par catégorie / par agent</li>
@@ -259,7 +259,7 @@ function pageCompat(){
    <li>⛔ Voix du téléphone enregistrée dans les clips vidéo (dans le navigateur, la vidéo est faite sans narration enregistrée)</li></ul>
   <p class="aide">Ces boutons restent visibles et expliquent pourquoi ils ne marchent pas ici.</p>`}
   <h3>Ollama et FCML 1.1</h3><p class="aide">${NATIF?'L\'application peut joindre ton PC en http://IP-du-PC:11434.':'Dans un navigateur, l\'adresse d\'Ollama doit être en https (tunnel Cloudflare), et Ollama lancé avec OLLAMA_ORIGINS=*.'}</p>
-  ${ENV_WEB&&!INSTALLEE()?'<button class="btn p" id="cmpInst">📲 Installer Clipia X10</button>':''}</div>`,r=>{const b=$('#cmpInst',r);if(b)b.onclick=()=>{fermerTout();ouvrirPresentation();installerX10()}});
+  ${ENV_WEB&&!INSTALLEE()?'<button class="btn p" id="cmpInst">📲 Installer Clipia X10 Ultra</button>':''}</div>`,r=>{const b=$('#cmpInst',r);if(b)b.onclick=()=>{fermerTout();ouvrirPresentation();installerX10()}});
 }
 
 /* ═══ 5. ACCÈS : menu de gauche, Réglages ══════════════════════════════════ */
@@ -274,7 +274,7 @@ window.majReglages=function(){
   const r=_majReglagesWeb.apply(this,arguments);
   try{const zone=document.querySelector('#v-reglages .plein')||document.getElementById('v-reglages');if(zone){
     let d=document.getElementById('reglWeb');if(d)d.remove();d=document.createElement('div');d.id='reglWeb';
-    d.innerHTML=`<h3>🧠 Cerveaux</h3><button class="btn" id="rwCv">Choisir le cerveau par catégorie et par agent</button><button class="btn" id="rwCmp">✅ Ce qui marche sur cet appareil</button>${ENV_WEB&&!INSTALLEE()?'<button class="btn" id="rwIn">📲 Installer Clipia X10</button>':''}`;
+    d.innerHTML=`<h3>🧠 Cerveaux</h3><button class="btn" id="rwCv">Choisir le cerveau par catégorie et par agent</button><button class="btn" id="rwCmp">✅ Ce qui marche sur cet appareil</button>${ENV_WEB&&!INSTALLEE()?'<button class="btn" id="rwIn">📲 Installer Clipia X10 Ultra</button>':''}`;
     zone.appendChild(d);$('#rwCv',d).onclick=vueCerveaux;$('#rwCmp',d).onclick=pageCompat;const i=$('#rwIn',d);if(i)i.onclick=ouvrirPresentation}}catch(e){}
   return r;
 };
