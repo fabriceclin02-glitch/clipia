@@ -1,7 +1,0 @@
-12-13 11:52:43.320  1691  2327 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 11:52:45.027  1691  2316 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 11:52:50.957  1691  2460 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 11:52:53.126   522   577 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 1000ms for connection
-12-13 11:52:53.126   522   577 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 11000ms for connection
-12-13 11:52:54.230  1691  2327 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 11:52:55.679  1691  2329 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
