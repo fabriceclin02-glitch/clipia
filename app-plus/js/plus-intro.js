@@ -21,8 +21,33 @@ const lireCCi=()=>{try{return Object.assign({voixMoteur:'navigateur'},JSON.parse
 const ecrireCCi=v=>{try{localStorage.setItem('cc-set',JSON.stringify(Object.assign(lireCCi(),v)))}catch(e){}};
 
 /* ═══ VOIX ELEVENLABS (repli : Qwen3-TTS en ligne, puis voix Google/Android) ═══ */
-const cfgEleven=()=>Object.assign({voix:'',modele:'eleven_multilingual_v2'},M.lire('eleven',{}));
+const VOIX_FAB='Qnn58yUJetDd3YR2zUnD';   /* voix « clipia » créée par Fab sur ElevenLabs */
+const cfgEleven=()=>{const c=Object.assign({voix:'',modele:'eleven_multilingual_v2'},M.lire('eleven',{}));if(!c.voix){c.voix=VOIX_FAB;c.voixNom=c.voixNom||'clipia ★ (à toi)'}return c};
+/* dès qu'une clé ElevenLabs est là, sa voix devient la voix par défaut (une seule fois : un autre choix ensuite est respecté) */
+function elevenParDefaut(){try{if((E.cles.elevenlabs||'').trim()&&!M.lire('elevenDefautFait',false)){M.ecrire('elevenDefautFait',true);ecrireCCi({voixMoteur:'elevenlabs'});E.voixActive=true;sauver()}}catch(e){}}
+setTimeout(elevenParDefaut,0);
+/* cache des voix : en mémoire + sur l'appareil (Cache Storage) → instantané et sans crédit la 2e fois */
+const _voixMem=new Map();
+const cleVoix=(t,c)=>{let h=0;const k=c.voix+'|'+c.modele+'|'+t;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))|0;return 'https://voix.clipia.local/'+(h>>>0).toString(36)+'-'+k.length};
 async function voixEleven(texte){
+  const c=cfgEleven(),cle=cleVoix(texte,c);
+  if(_voixMem.has(cle))return _voixMem.get(cle);
+  const pr=(async()=>{
+    try{if(window.caches){const ca=await caches.open('clipia-voix-v1');const r=await ca.match(cle);if(r)return await r.blob()}}catch(e){}
+    const b=await voixElevenReseau(texte);
+    try{if(window.caches){const ca=await caches.open('clipia-voix-v1');await ca.put(cle,new Response(b,{headers:{'content-type':'audio/mpeg'}}))}}catch(e){}
+    return b})();
+  _voixMem.set(cle,pr);pr.catch(()=>_voixMem.delete(cle));return pr;
+}
+/* précharge des phrases à l'avance (2 à la fois) pour que la voix parte tout de suite */
+let _fileVoix=[],_enCoursVoix=0;
+function prechargerVoix(textes){
+  if(lireCCi().voixMoteur!=='elevenlabs'||!(E.cles.elevenlabs||'').trim())return;
+  for(const t of textes){const x=String(t||'').trim();if(x&&!_fileVoix.includes(x))_fileVoix.push(x)}
+  const pomper=()=>{while(_enCoursVoix<2&&_fileVoix.length){const t=_fileVoix.shift();_enCoursVoix++;voixEleven(nettoyerVoix(t)).catch(()=>{}).finally(()=>{_enCoursVoix--;pomper()})}};pomper();
+}
+const nettoyerVoix=t=>(typeof nettoyerParole==='function'?nettoyerParole(t):String(t)).replace(/[*#_`]/g,'');
+async function voixElevenReseau(texte){
   const k=(E.cles.elevenlabs||'').trim(),c=cfgEleven();
   if(!k||!c.voix)throw new Error('ElevenLabs : clé ou voix manquante');
   const r=await net('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(c.voix)+'?output_format=mp3_44100_128',
@@ -30,17 +55,23 @@ async function voixEleven(texte){
   if(!r.ok||!r.blob)throw new Error(r.status===401?'ElevenLabs : clé refusée':r.status===402||r.status===429?'ElevenLabs : crédits épuisés':'ElevenLabs : erreur '+r.status);
   return r.blob;
 }
-let _audioEleven=null;
+let _audioEleven=null;window._numVoix=0;window._voixPerime=0;
+/* niveau réel de la voix (pour les lèvres et les ondes du décor) */
+function brancherNiveau(audio){
+  try{const a=ac();if(!a||a.state!=='running')return;const src=a.createMediaElementSource(audio),an=a.createAnalyser();an.fftSize=512;src.connect(an);an.connect(a.destination);
+    const buf=new Uint8Array(an.fftSize);const boucle=()=>{if(audio.paused||audio.ended){window._nivVoix=null;return}an.getByteTimeDomainData(buf);let q=0;for(const v of buf){const d=(v-128)/128;q+=d*d}window._nivVoix=Math.min(1,Math.sqrt(q/buf.length)*4.2);requestAnimationFrame(boucle)};
+    audio.addEventListener('playing',()=>requestAnimationFrame(boucle));audio.addEventListener('ended',()=>{window._nivVoix=null})}catch(e){}
+}
 {
   const _parlerEl=parler;
   parler=(t,vx)=>{
     vx=vx||{};const cc=lireCCi();
-    if(cc.voixMoteur!=='elevenlabs'||(!E.voixActive&&!vx.force))return _parlerEl(t,vx);
-    const texte=(typeof nettoyerParole==='function'?nettoyerParole(t):String(t)).replace(/[*#_`]/g,'');
+    if(vx.moteur==='navigateur'||cc.voixMoteur!=='elevenlabs'||(!E.voixActive&&!vx.force))return _parlerEl(t,vx);
+    const texte=nettoyerVoix(t),num=++window._numVoix;
     (async()=>{
       try{
-        const b=await voixEleven(texte);try{_audioEleven&&_audioEleven.pause()}catch(e){}
-        const u=URL.createObjectURL(b);_audioEleven=new Audio(u);E.parle=true;try{majEtat('Clipia parle…','att')}catch(e){}
+        const b=await voixEleven(texte);if(num!==window._numVoix||window._voixPerime>=num)return;try{_audioEleven&&_audioEleven.pause()}catch(e){}
+        const u=URL.createObjectURL(b);_audioEleven=new Audio(u);brancherNiveau(_audioEleven);E.parle=true;try{majEtat('Clipia parle…','att')}catch(e){}
         _audioEleven.onended=_audioEleven.onerror=()=>{URL.revokeObjectURL(u);_audioEleven=null;finParole()};
         await _audioEleven.play();
       }catch(e){
@@ -76,7 +107,7 @@ function blocEleven(d,compact){
    <div class="champ"><label>Modèle</label><select data-el="m">${MODELES_ELEVEN.map(([k,l])=>`<option value="${k}" ${k===c.modele?'selected':''}>${l}</option>`).join('')}</select></div>
    <button class="btn" data-el="t" type="button">▶ Écouter ma voix</button><p class="aide" data-el="r">Clé : elevenlabs.io → ton profil → API Keys → Create. Ensuite « ↻ Mes voix » pour choisir la voix que tu as créée. La clé reste sur cet appareil et n'est envoyée qu'à ElevenLabs. ElevenLabs est gratuit seulement dans son petit quota mensuel ; au-delà, c'est payant chez eux.</p></div>`;
   const q=n=>d.querySelector(`[data-el="${n}"]`),R=q('r');
-  const save=()=>{E.cles.elevenlabs=nettoyerCle(q('k').value);sauver();const sel=q('v');M.ecrire('eleven',Object.assign(cfgEleven(),{voix:q('vid').value.trim(),voixNom:sel.selectedOptions[0]?.textContent||'',modele:q('m').value}));M.ecrire('elevenPrevenu',false)};
+  const save=()=>{E.cles.elevenlabs=nettoyerCle(q('k').value);sauver();elevenParDefaut();const sel=q('v');M.ecrire('eleven',Object.assign(cfgEleven(),{voix:q('vid').value.trim(),voixNom:sel.selectedOptions[0]?.textContent||'',modele:q('m').value}));M.ecrire('elevenPrevenu',false)};
   q('k').onchange=save;q('m').onchange=save;q('vid').onchange=save;
   q('v').onchange=()=>{q('vid').value=q('v').value;save()};
   q('lv').onclick=async()=>{save();R.textContent='Je cherche tes voix chez ElevenLabs…';
@@ -158,18 +189,37 @@ async function ouvrirSuperAgent(){
 /* ── parler et attendre la fin ─────────────────────────────────────────── */
 let _jetonDire=0;
 const modeVoix=()=>lireCCi().voixMoteur||'navigateur';
+/* ═══ EXPRESSIONS : joie, tristesse, mélancolie, moquerie, surprise, tendresse ═══
+   Avec des clips intro/expr-<émotion>.mp4 (à générer), ils remplacent ces effets. */
+function emotionDe(t){
+  t=String(t||'').toLowerCase();
+  if(/haha|😏|tu crois|vraiment \?|sérieusement|ben voyons|petit malin/.test(t))return 'moqueuse';
+  if(/désolé|dommage|triste|hélas|malheureusement|😢/.test(t))return 'triste';
+  if(/souvenir|autrefois|parfois|nostalg|mélancol|il y a longtemps/.test(t))return 'melancolie';
+  if(/waouh|oh !|incroyable|quoi \?|!\?|surprise/.test(t))return 'surprise';
+  if(/merci|je t'aime|doux|tendre|avec plaisir/.test(t))return 'tendre';
+  if(/!|super|génial|parfait|bravo|bienvenue|bonjour|c'est parti|ravie|🎉|😀/.test(t))return 'joie';
+  return 'neutre';
+}
+const EMOS=['joie','triste','melancolie','moqueuse','surprise','tendre','neutre'];
+let _emoT=0;
+function appliquerEmotion(e){
+  document.querySelectorAll('.cg,#ciMini,#ciBuste').forEach(el=>{EMOS.forEach(x=>el.classList.remove('emo-'+x));el.classList.add('emo-'+e)});
+  clearTimeout(_emoT);_emoT=setTimeout(()=>{if(!E.parle)appliquerEmotion('neutre')},4500);
+}
 function dire(t){
-  const j=++_jetonDire;
+  const j=++_jetonDire;try{appliquerEmotion(emotionDe(t))}catch(e){}
   return new Promise(res=>{
     if(!guideVocal()){setTimeout(res,Math.min(7000,1200+t.length*48));return}
-    let demarre=false,fini=false;const fin=()=>{if(fini)return;fini=true;clearInterval(iv);clearTimeout(tm);res()};
+    let demarre=false,fini=false,repli=false;const fin=()=>{if(fini)return;fini=true;clearInterval(iv);clearTimeout(tm);res()};
     try{parler(t,{force:true})}catch(e){}
     const debut=Date.now();
     const iv=setInterval(()=>{
       if(j!==_jetonDire)return fin();
       if(E.parle)demarre=true;
       else if(demarre)return fin();
-      else if(Date.now()-debut>(modeVoix()==='navigateur'?3500:40000))return fin();
+      else if(!repli&&modeVoix()!=='navigateur'&&Date.now()-debut>1600){repli=true;window._voixPerime=window._numVoix;try{parler(t,{force:true,moteur:'navigateur'})}catch(e){}}
+      else if(Date.now()-debut>(repli?5200:1600)+(repli?0:Math.min(6000,t.length*45)))return fin();
     },120);
     const tm=setTimeout(fin,t.length*120+25000);
   });
@@ -202,7 +252,7 @@ const ICONES_SI={"apple": "M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-
 const FOND={cv:null,x:null,w:0,h:0,on:false,arbres:[],etoiles:[],t0:0};
 function fondInit(){
   if(FOND.cv)return;const c=document.createElement('canvas');c.id='ciFond';document.body.appendChild(c);FOND.cv=c;FOND.x=c.getContext('2d');
-  const taille=()=>{const d=Math.min(1.5,devicePixelRatio||1);FOND.w=c.width=innerWidth*d;FOND.h=c.height=innerHeight*d;FOND.d=d;
+  const taille=()=>{const mobile=Math.min(innerWidth,innerHeight)<700||/Android|iPhone|iPad/.test(navigator.userAgent);const d=mobile?.6:Math.min(1,devicePixelRatio||1);FOND.w=c.width=innerWidth*d;FOND.h=c.height=innerHeight*d;FOND.d=d;
     FOND.etoiles=Array.from({length:Math.round(innerWidth*innerHeight/5000)},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,p:Math.random()*6.28}))};
   taille();addEventListener('resize',taille);
 }
@@ -220,20 +270,34 @@ function fondDessiner(now){
   for(const e of FOND.etoiles){const a=.35+.65*Math.abs(Math.sin(t*1.3+e.p));x.fillStyle=`rgba(220,225,255,${a})`;x.beginPath();x.arc(e.x*W,e.y*H,e.r*d,0,6.283);x.fill()}
   /* aurores : rubans ondulants qui bougent dans tous les sens */
   x.globalCompositeOperation='lighter';
-  const rubans=[[150,.22,.9,0],[275,.35,.7,2],[190,.55,1.1,4],[320,.75,.8,1],[120,.15,1.3,3]];
+  /* niveau de voix (0 à 1) : quand Clipia parle, tout ondule comme des ondes audio */
+  const cible=window._nivVoix!=null&&E.parle?window._nivVoix:E.parle?.35+.65*Math.abs(Math.sin(t*9.3)*Math.sin(t*5.1+1)+.35*Math.sin(t*23)):0;
+  FOND.niv=(FOND.niv||0)+(cible-(FOND.niv||0))*(cible>(FOND.niv||0)?.35:.06);const NV=FOND.niv;
+  const rubans=[[150,.22,.9,0],[275,.35,.7,2],[190,.55,1.1,4],[320,.75,.8,1],[120,.15,1.3,3],[205,.45,1.6,5],[295,.62,1.2,6],[170,.85,.9,7]];
   for(const [hue,yb,vit,ph] of rubans){
     const yc=H*(yb+.08*Math.sin(t*.23*vit+ph));
     for(let k=0;k<3;k++){
-      x.beginPath();const amp=H*(.06+.03*k),ep=H*(.10+.05*Math.sin(t*.5+ph+k));
+      x.beginPath();const amp=H*(.06+.03*k)*(1+NV*1.6),ep=H*(.10+.05*Math.sin(t*.5+ph+k));
       for(let i=0;i<=40;i++){const px=i/40*W;const py=yc+Math.sin(i/40*6.283*(1.2+k*.3)+t*vit+ph)*amp+Math.sin(i/40*15+t*1.7*vit)*amp*.25;i?x.lineTo(px,py):x.moveTo(px,py)}
       for(let i=40;i>=0;i--){const px=i/40*W;const py=yc+ep+Math.sin(i/40*6.283*(1.2+k*.3)+t*vit+ph+.6)*amp;x.lineTo(px,py)}
       x.closePath();const g=x.createLinearGradient(0,yc-amp,0,yc+ep+amp);
-      const h2=(hue+30*Math.sin(t*.3+k))%360;g.addColorStop(0,`hsla(${h2},95%,60%,0)`);g.addColorStop(.45,`hsla(${h2},95%,62%,${.10-k*.025})`);g.addColorStop(1,`hsla(${h2+40},95%,55%,0)`);
+      const h2=(hue+30*Math.sin(t*.3+k))%360;g.addColorStop(0,`hsla(${h2},95%,60%,0)`);g.addColorStop(.45,`hsla(${h2},95%,62%,${(.16-k*.035)*(1+NV*.8)})`);g.addColorStop(1,`hsla(${h2+40},95%,55%,0)`);
       x.fillStyle=g;x.fill();
     }
   }
+  /* ondes audio : lignes d'oscilloscope + anneaux qui partent du centre quand elle parle */
+  if(NV>.02){
+    for(let k=0;k<4;k++){
+      const yc=H*(.5+.11*(k-1.5)),hue=(190+k*45+t*30)%360;x.beginPath();
+      for(let i=0;i<=90;i++){const u=i/90,env=Math.sin(u*Math.PI);const py=yc+env*NV*H*.07*(Math.sin(u*40+t*14+k*1.7)*.7+Math.sin(u*97-t*21+k)*.3);i?x.lineTo(u*W,py):x.moveTo(u*W,py)}
+      x.strokeStyle=`hsla(${hue},100%,60%,${.08+NV*.18})`;x.lineWidth=(6+NV*8)*d;x.stroke();x.strokeStyle=`hsla(${hue},100%,70%,${.2+NV*.5})`;x.lineWidth=(1.4+NV*2.2)*d;x.stroke()}
+    x.shadowBlur=0;
+    FOND.anneaux=FOND.anneaux||[];if(Math.random()<NV*.22)FOND.anneaux.push({r:0,h:(200+Math.random()*140)|0});
+  }
+  if(FOND.anneaux&&FOND.anneaux.length){const cx=W/2,cy=H*.34;
+    FOND.anneaux=FOND.anneaux.filter(a=>{a.r+=(4+NV*6)*d;const al=Math.max(0,1-a.r/(Math.max(W,H)*.7));x.strokeStyle=`hsla(${a.h},100%,70%,${al*.5})`;x.lineWidth=2*d;x.beginPath();x.arc(cx,cy,a.r,0,6.283);x.stroke();return al>0})}
   /* arborescences lumineuses qui poussent depuis les bords */
-  if(FOND.arbres.length<7&&Math.random()<.05)FOND.arbres.push(nouvelArbre());
+  if(FOND.arbres.length<10+NV*6&&Math.random()<.06+NV*.12)FOND.arbres.push(nouvelArbre());
   x.lineCap='round';
   FOND.arbres=FOND.arbres.filter(ar=>{
     ar.age++;const fade=ar.age<ar.vie-90?1:Math.max(0,(ar.vie-ar.age)/90);
@@ -241,9 +305,9 @@ function fondDessiner(now){
     for(const b of ar.branches){
       if(b.l<b.max){const v=2.4*d;b.a+=(Math.random()-.5)*.12;const nx=b.pts[b.pts.length-1][0]+Math.cos(b.a)*v,ny=b.pts[b.pts.length-1][1]+Math.sin(b.a)*v;b.pts.push([nx,ny]);b.l+=v;
         if(b.g<5&&Math.random()<.035){nouv.push({x:nx,y:ny,a:b.a+(Math.random()<.5?-1:1)*(.35+Math.random()*.5),l:0,max:b.max*.72,g:b.g+1,pts:[[nx,ny]]})}}
-      x.strokeStyle=`hsla(${ar.hue+b.g*12},95%,${65+b.g*4}%,${(.55-b.g*.07)*fade})`;x.lineWidth=Math.max(.6,(2.6-b.g*.4))*d;
-      x.shadowColor=`hsla(${ar.hue},100%,65%,${.8*fade})`;x.shadowBlur=8*d;
-      x.beginPath();b.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
+      x.beginPath();b.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));
+      x.strokeStyle=`hsla(${ar.hue},100%,60%,${.16*fade})`;x.lineWidth=Math.max(2,(8-b.g*1.2))*d;x.stroke();
+      x.strokeStyle=`hsla(${ar.hue+b.g*12},95%,${65+b.g*4}%,${(.6-b.g*.07)*fade})`;x.lineWidth=Math.max(.6,(2.6-b.g*.4))*d;x.stroke();
       const q=b.pts[b.pts.length-1];if(b.l<b.max){x.fillStyle=`hsla(${ar.hue},100%,80%,${fade})`;x.beginPath();x.arc(q[0],q[1],2.2*d,0,6.283);x.fill()}
     }
     ar.branches.push(...nouv);x.shadowBlur=0;
@@ -285,8 +349,28 @@ body.ciAssistFond #assist{background:rgba(8,10,28,.6)!important}
 #introX10 .points i{width:12px;height:12px;border-radius:50%;border:1.5px solid #42d7ff;opacity:.8}#introX10 .points i.on{background:#42d7ff;box-shadow:0 0 10px #42d7ff;width:16px;height:16px;margin-top:-2px}
 
 /* Clipia en grand */
-.cg{position:relative;width:min(84vw,52vh,520px);aspect-ratio:540/480;margin:4px auto 0}
-.cg .cadre{position:absolute;inset:0;border-radius:24px;overflow:hidden;-webkit-mask:radial-gradient(120% 100% at 50% 35%,#000 62%,transparent 86%);mask:radial-gradient(120% 100% at 50% 35%,#000 62%,transparent 86%)}
+.cg{position:relative;width:min(94vw,56vh,600px);aspect-ratio:540/480;margin:4px auto 0}
+.cg .cadre{position:absolute;inset:0;overflow:hidden;-webkit-mask:radial-gradient(70% 78% at 50% 45%,#000 55%,transparent 80%);mask:radial-gradient(70% 78% at 50% 45%,#000 55%,transparent 80%);transition:filter .6s,transform .6s}
+.cg.emo-joie .cadre{filter:brightness(1.12) saturate(1.3) hue-rotate(-12deg);transform:scale(1.03) translateY(-1%)}
+.cg.emo-joie .neons{filter:hue-rotate(40deg) brightness(1.3)}
+.cg.emo-triste .cadre{filter:saturate(.55) brightness(.85) hue-rotate(18deg);transform:translateY(2%) rotate(1.5deg)}
+.cg.emo-triste .paupiere{transform:scaleY(.38)!important}.cg.emo-triste .neons{filter:saturate(.4);opacity:.6}
+.cg.emo-melancolie .cadre{filter:saturate(.8) brightness(.92) hue-rotate(35deg);transform:rotate(-2deg) translateX(-1%)}
+.cg.emo-melancolie .paupiere{transform:scaleY(.25)!important}.cg.emo-melancolie .neons i{animation-duration:16s!important}
+.cg.emo-moqueuse .cadre{filter:saturate(1.2) contrast(1.08);transform:rotate(-4deg) scale(1.02)}
+.cg.emo-moqueuse .paupiere.d{transform:scaleY(.55)!important}
+.cg.emo-surprise .cadre{filter:brightness(1.18);transform:scale(1.07)}.cg.emo-surprise .neons i{animation-duration:1.6s!important}
+.cg.emo-tendre .cadre{filter:saturate(1.15) hue-rotate(-30deg) brightness(1.05);transform:rotate(2deg)}
+.cg.emo-tendre .paupiere{transform:scaleY(.18)!important}
+#ciMini.emo-joie img,#ciBuste.emo-joie .cadre img{filter:brightness(1.12) saturate(1.3)}
+#ciMini.emo-triste img,#ciBuste.emo-triste .cadre img{filter:saturate(.55) brightness(.85)}
+#ciMini.emo-moqueuse img,#ciBuste.emo-moqueuse .cadre{transform:rotate(-4deg)}
+.cg .aur{position:absolute;inset:-30% -40%;pointer-events:none;z-index:-1;filter:blur(28px);opacity:.9;mix-blend-mode:screen}
+.cg .aur i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#ff4fd800,#ff4fd8aa,#7c5cff00,#42d7ffaa,#43e6a800,#c86bffaa,#ff4fd800);animation:ciTourne 9s linear infinite;-webkit-mask:radial-gradient(closest-side,transparent 35%,#000 55%,transparent 75%);mask:radial-gradient(closest-side,transparent 35%,#000 55%,transparent 75%)}
+.cg .aur i:nth-child(2){inset:10% 0;animation-duration:14s;animation-direction:reverse;opacity:.8;transform:scaleY(.6)}
+.cg .aur i:nth-child(3){inset:-8% 12%;animation-duration:6s;opacity:.6}
+.cg.parle .aur{animation:ciPouls .5s ease-in-out infinite alternate}
+@keyframes ciPouls{to{opacity:1;transform:scale(1.06)}}
 .cg video,.cg img.fixe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cg .cadre img.fixe{z-index:1}.cg .cadre video{z-index:2}.cg .cadre .paupiere{z-index:3}
 .cg .paupiere{position:absolute;border-radius:50% 50% 45% 45%;background:linear-gradient(#3e4d7e,#28345c 70%,#0b1030);transform-origin:50% 0;transform:scaleY(0);opacity:.97}
@@ -489,11 +573,11 @@ function gestesParole(cg,actif){
 
 /* Clipia en grand : vidéo de la tête qui tourne, puis visage qui parle */
 function clipiaGrande(){
-  return `<div class="cg" data-libre="0"><div class="neons"><i></i><i></i><i></i><i></i><b></b></div>
+  return `<div class="cg" data-libre="0"><div class="aur"><i></i><i></i><i></i></div><div class="neons"><i></i><i></i><i></i><i></i><b></b></div>
    <div class="cadre"><img class="fixe" src="intro/profil.jpg" alt=""><video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="tour" src="intro/tour.mp4" muted playsinline preload="auto"></video>
     <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="parle" src="intro/parle.mp4" muted playsinline loop preload="auto" style="opacity:0"></video>
     <img class="fixe face" src="intro/face.jpg" alt="" style="opacity:0"><div class="paupiere g"></div><div class="paupiere d"></div></div>
-   ${brasSVG()}<div class="icones"></div></div>`;
+   <div class="icones"></div></div>`;
 }
 /* le visage parle quand Clipia parle (vraies images de la vidéo), cligne des yeux au repos */
 let _visageIv=null;
@@ -503,7 +587,8 @@ function animerVisage(cg){
   _visageIv=setInterval(()=>{
     if(!cg.isConnected)return clearInterval(_visageIv);
     const p=!!E.parle;
-    if(p!==parlait){parlait=p;if(p){v.style.opacity=1;v.play().catch(()=>{})}else{v.pause();v.style.opacity=0}f.style.opacity=1}
+    if(p!==parlait){parlait=p;if(p){v.play().catch(()=>{})}else{v.pause();v.style.opacity=0}f.style.opacity=1;cg.classList.toggle('parle',p)}
+    if(p){const n=window._nivVoix;v.style.opacity=(n==null||n>.08)?1:0}
     if(!p&&Date.now()>prochainCligne){cg.classList.remove('cligne');void cg.offsetWidth;cg.classList.add('cligne');prochainCligne=Date.now()+2600+Math.random()*3200}
   },90);
 }
@@ -969,6 +1054,8 @@ let _direEcoute=false;
     _direEcoute=false;return _demB(...a)};
 }
 
+const INTRO_TEXTES=["Bonjour, je suis Clipia, ton assistant personnel. Je suis là pour t'aider à réaliser tes projets.", "Je suis compatible avec Windows, Mac, iOS, Android, et Linux.", "C'est parti, on commence !", "Créez votre équipe comme une entreprise. Un chef d'équipe, des experts, des missions : Clipia organise vos agents en services qui travaillent ensemble, comme une vraie société.", "Vous parlez à Kiera. Elle transmet votre objectif à l'orchestrateur.", "L'orchestrateur distribue les partitions, et chaque agent renvoie la main.", "Tout est prêt. Kiera vous présente le résultat.", "Vous écrivez : « Je veux créer mon agence graphique. »", "L'orchestrateur découpe le travail en cinq étapes.", "Le rédacteur écrit le texte, le graphiste dessine les maquettes.", "L'atelier exporte les fichiers prêts à imprimer.", "Le secrétaire prépare le mail pour le client.", "Rien ne part sans votre validation.", "Vous demandez une page de présentation pour votre entreprise.", "L'atelier, une machine virtuelle dédiée au code, ouvre son espace de travail.", "Il écrit le code, puis le lance pour vérifier le résultat.", "Le rendu est prêt. Le graphiste le vérifie.", "L'orchestrateur reçoit le résultat. Vous décidez de la mise en ligne.", "Le prospecteur repère les entreprises à contacter.", "L'auditeur web vérifie chaque site, un par un.", "Le comptable établit les devis à partir des défauts relevés.", "Le secrétaire prépare les relances. Vous validez, puis il envoie.", "Tous les résultats sont réunis dans votre tableau de bord.", "Vous demandez : « Crée-moi une appli de réservation pour mes chambres d'hôtes. »", "L'atelier écrit l'application et la teste sur un téléphone.", "Le graphiste choisit les couleurs et les photos des chambres.", "Vos clients choisissent leurs dates et réservent en trois touches.", "La réservation est confirmée. L'appli est prête à publier.", "Vous confiez une campagne : lancer la boisson Nova d'un client.", "La directrice artistique fixe l'univers : couleurs, logo, ambiance.", "Le rédacteur trouve le slogan.", "Le graphiste compose l'affiche.", "Le vidéaste monte un spot de quinze secondes, image après image.", "Le média planneur prépare la diffusion sur les réseaux.", "Tout est réuni : la campagne est prête, il ne manque que votre validation.", "Avec les connecteurs MCP, je me branche sur tes applis. Regarde !", "Tu choisis quels connecteurs donner à chaque agent et à chaque projet. Et tu peux en ajouter autant que tu veux."];
+const PETITS_TEXTES=['Parfait !','Très bien !','Parfait, c\'est noté.','Très bon choix !','Parfait.','On continue ?','Je t\'écoute.','Passons à la suite.','Remplis ce champ avec ton prénom, s\'il te plaît.'];
 /* ═══ DÉROULÉ : les pages s'enchaînent seules, « Passer » à tout moment ════ */
 PAGES.push(pageClipia,pageSociete,j=>jouerScene(SC_ORCHESTRE,j),j=>jouerScene(SC_AGENCE,j),j=>jouerScene(SC_LOGICIELS,j),j=>jouerScene(SC_ENTREPRISES,j),pageLocation,pagePub,pageMcp);
 function overlay(){
@@ -987,6 +1074,7 @@ async function allerPage(i){
   if(j===_jeton)allerPage(i+1);
 }
 function lancerIntro(){
+  prechargerVoix(INTRO_TEXTES.concat(PETITS_TEXTES));
   const o=overlay();o.classList.add('on');fondStart(false);
   o.innerHTML=`<div class="ih"><span class="marque"><i></i>Cyborg Clipia</span><span class="bt"><button id="inVoix">${guideVocal()?'🔊':'🔇'}</button><button id="inSuiv">Passer ›</button><button id="inFin" aria-label="Tout passer">✕</button></span></div>
    <div class="scene"></div><div class="legende"></div><div class="points">${PAGES.map(()=>'<i></i>').join('')}</div>`;
@@ -1027,7 +1115,40 @@ function guiderEtape(n){
     return;
   }
   const t=(_suite?'Passons à la suite. ':'')+f();_suite=false;
-  setTimeout(()=>{miniDit(t.length>90?t.slice(0,88)+'…':t,5000);dire(t)},250);
+  const jeton=++guiderEtape._j;
+  setTimeout(async()=>{miniDit(t.length>90?t.slice(0,88)+'…':t,5000);await dire(t);
+    /* après la voix et le micro (étapes 0 à 2), elle demande « On continue ? » à chaque étape */
+    if(n>=3&&jeton===guiderEtape._j&&etapeA===n&&document.getElementById('assist')?.classList.contains('on'))demanderOnContinue(n,jeton)},250);
+}
+guiderEtape._j=0;
+const OUI=/\b(oui|ouais|ok|okay|d'accord|vas-y|vas y|on continue|continue|go|yes|suivant|c'est bon)\b/i;
+function ecouterUneFois(){
+  return new Promise(res=>{
+    const f=window.__clipiaVoix;
+    if(NATIF&&f){const o=f.final,oe=f.erreur;f.final=t=>{f.final=o;f.erreur=oe;E.ecoute=false;res(t||'')};f.erreur=()=>{f.final=o;f.erreur=oe;E.ecoute=false;res('')};try{NATIF.ecouter()}catch(e){res('')}return}
+    const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return res('');
+    try{const r=new R();r.lang='fr-FR';r.maxAlternatives=3;let fini=false;const fin=t=>{if(!fini){fini=true;res(t||'')}};
+      r.onresult=ev=>fin([...ev.results[0]].map(a=>a.transcript).join(' '));r.onerror=()=>fin('');r.onend=()=>fin('');r.start()}catch(e){res('')}
+  });
+}
+async function demanderOnContinue(n,jeton){
+  const A=document.getElementById('assist');if(!A)return;
+  let z=A.querySelector('#aOui');if(z)z.remove();
+  z=document.createElement('div');z.id='aOui';z.style.cssText='display:flex;gap:8px;align-items:center;margin:10px 0 4px';
+  z.innerHTML='<input type="text" placeholder="Dis ou tape « oui » pour continuer" style="flex:1;min-width:0" autocomplete="off"><button class="btn p" type="button" style="width:auto;margin:0">Oui ✓</button>';
+  const pied=A.querySelector('.pied');if(pied)pied.parentNode.insertBefore(z,pied);else A.appendChild(z);
+  const ok=()=>jeton===guiderEtape._j&&etapeA===n&&A.classList.contains('on');
+  const continuer=()=>{if(!ok())return;z.remove();_suite=true;const b=A.querySelector('#aSuiv');if(b)b.click()};
+  const inp=z.querySelector('input');
+  z.querySelector('button').onclick=continuer;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&OUI.test(inp.value))continuer()});
+  inp.addEventListener('input',()=>{if(/^\s*oui\s*$/i.test(inp.value))continuer()});
+  miniDit('On continue ?',4000);await dire('On continue ?');
+  for(let essai=0;essai<2&&ok();essai++){
+    const t=await ecouterUneFois();if(!ok())return;
+    if(OUI.test(t)){reagir('Parfait !');setTimeout(continuer,500);return}
+    if(t&&/\b(non|attends|stop|pas encore)\b/i.test(t)){miniDit('D\'accord, je t\'attends.',3000);await dire('D\'accord, je t\'attends. Dis oui quand tu es prêt.');}
+  }
 }
 function reagir(t){if(!guideVocal())return;const n=Date.now();if(n-_reactT<1800)return;_reactT=n;placerMiniAssist();miniDit(t,1800);dire(t)}
 {
