@@ -1211,7 +1211,7 @@ function guiderEtape(n){
   const pres=document.getElementById('presX10');
   if(pres&&pres.classList.contains('on')){
     miniPlacer(innerWidth-130,innerHeight-260);
-    if(!guiderEtape._pres){guiderEtape._pres=true;const t='Pour m\'installer sur ton appareil, touche Installer Clipia X10. Ou bien, ouvre-moi dans le navigateur.';miniDit(t,6000);setTimeout(()=>dire(t),300)}
+    if(!guiderEtape._pres){guiderEtape._pres=true;const t='Pour m\'installer sur ton appareil, touche Installer Clipia X10 Ultra. Ou bien, ouvre-moi dans le navigateur.';miniDit(t,6000);setTimeout(()=>dire(t),300)}
     clearInterval(guiderEtape._iv);guiderEtape._iv=setInterval(()=>{if(!pres.classList.contains('on')){clearInterval(guiderEtape._iv);if(document.getElementById('assist')?.classList.contains('on'))guiderEtape(typeof etapeA==='number'?etapeA:n)}},400);
     return;
   }

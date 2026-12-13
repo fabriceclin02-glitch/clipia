@@ -1,8 +1,8 @@
 {
   "id": "/clipia/app-plus/",
-  "name": "Clipia X10 — Studio créatif IA",
-  "short_name": "Clipia X10",
-  "description": "Clipia X10 : assistante vocale, agents, studio créatif IA (vidéo, chanson, 3D), projets et automatisation. Gratuite, sur Android, iPhone et ordinateur.",
+  "name": "Clipia X10 Ultra — Studio créatif IA",
+  "short_name": "Clipia X10 Ultra",
+  "description": "Clipia X10 Ultra : assistante vocale, agents, studio créatif IA (vidéo, chanson, 3D), projets et automatisation. Gratuite, sur Android, iPhone et ordinateur.",
   "lang": "fr",
   "dir": "ltr",
   "start_url": "./",
