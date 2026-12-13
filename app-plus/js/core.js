@@ -24,7 +24,7 @@ const E={
   // volatile
   conversation:false,occupe:false,ecoute:false,parle:false,niveau:0,creation:false
 };
-const sauver=()=>{M.ecrire('profil',E.profil);M.ecrire('moteur',E.moteur);M.ecrire('cles',E.cles);M.ecrire('modeles',E.modeles);M.ecrire('pc',E.pc);M.ecrire('agents',E.agents);M.ecrire('agentActif',E.agentActif);M.ecrire('memoire',E.memoire.slice(-40));M.ecrire('messages',E.messages.slice(-40).map(m=>({role:m.role,contenu:m.contenu,cr:m.cr||[]})));M.ecrire('voixActive',E.voixActive);M.ecrire('voixNom',E.voixNom);M.ecrire('vitesse',E.vitesse)};
+const sauver=()=>{M.ecrire('profil',E.profil);M.ecrire('moteur',E.moteur);M.ecrire('cles',E.cles);M.ecrire('modeles',E.modeles);M.ecrire('pc',E.pc);M.ecrire('agents',E.agents);M.ecrire('agentActif',E.agentActif);M.ecrire('memoire',E.memoire.slice(-800));M.ecrire('messages',E.messages.slice(-200).map(m=>({role:m.role,contenu:m.contenu,cr:m.cr||[]})));M.ecrire('voixActive',E.voixActive);M.ecrire('voixNom',E.voixNom);M.ecrire('vitesse',E.vitesse)};
 
 /* ── réseau : natif Android (sans CORS) ou fetch ─────────────────────────── */
 const b64Blob=(b64,mime)=>{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:(mime||'application/octet-stream').split(';')[0]})};
