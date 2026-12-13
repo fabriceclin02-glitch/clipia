@@ -68,6 +68,17 @@ Non testé : clics souris réels (code présent : Win32, xdotool, cliclick), les
 installés pour de vrai (seul VSCodium l'a été ; les identifiants des autres sont vérifiés),
 l'APK sur un vrai téléphone (ouvrir F-Droid / lancer une appli).
 
+## ArtCraft (13 déc. 2026, job `artcraft` de `hub-logiciels.yml`)
+
+| Test réel (CI) | Windows | Ubuntu | macOS |
+|---|---|---|---|
+| Source | ✅ winget ArtCraft.ArtCraft 0.41.1 | ✅ paquet Flatpak GitHub 0.41.1, empreinte vérifiée | ✅ Homebrew cask artcraft |
+| Licence MIT OR Apache-2.0 | ✅ winget | ✅ dépôt (LICENSE-MIT, LICENSE-APACHE) | — |
+| Installé par le hub, détecté, ouvert par un agent | ✅ | ✅ | ✅ |
+
+Non testé : se servir d'ArtCraft (ses modèles sont des services en ligne, il faut un compte) ;
+« ouvert » = lancement réussi et capture prise, la fenêtre n'a pas été contrôlée à l'œil.
+
 ## Fenêtre de commande (12 déc. 2026, job `fenetre-de-commande` de `hub-logiciels.yml`)
 
 C'est la personne qui tape : pas de confirmation. Les commandes des agents passent toujours par le

@@ -42,8 +42,35 @@ def get_json(url: str):
         return json.loads(r.read().decode("utf-8"))
 
 
+def github_bundle(l: dict):
+    """Logiciel hors Flathub qui publie son paquet Flatpak sur GitHub : paquet + empreinte + licence du dépôt."""
+    import os
+    fg = l["flatpak_github"]
+    h = {"User-Agent": "ClipiaHub-verif", "Accept": "application/vnd.github+json"}
+    if os.environ.get("GITHUB_TOKEN"):
+        h["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+    lire = lambda u: json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=120).read().decode())
+    rel = [r for r in lire(f"https://api.github.com/repos/{fg['depot']}/releases?per_page=10") if not r["draft"] and not r["prerelease"]]
+    for arch, motif in fg["motifs"].items():
+        a = next((x for r in rel for x in r["assets"] if re.search(motif, x["name"])), None)
+        ok = bool(a and (a.get("digest") or "").startswith("sha256:"))
+        print("✅" if ok else "❌", l["id"], "paquet Flatpak", arch, a and a["name"], a and a.get("digest"))
+        if not ok:
+            ECARTS.append(f"{l['id']} : paquet Flatpak {arch} absent ou sans empreinte sur {fg['depot']}")
+    depot = lire(f"https://api.github.com/repos/{fg['depot']}")
+    fichiers = {x["name"] for x in lire(f"https://api.github.com/repos/{fg['depot']}/contents")}
+    lic = {depot.get("license", {}).get("spdx_id", "")} | ({"MIT"} if "LICENSE-MIT" in fichiers else set()) | ({"Apache-2.0"} if "LICENSE-APACHE" in fichiers else set())
+    ok = norm(l["licence"]) <= norm(" OR ".join(x for x in lic if x and x != "NOASSERTION"))
+    print("✅" if ok else "❌", l["id"], "| déclarée :", l["licence"], "| dépôt GitHub :", sorted(lic))
+    if not ok:
+        ECARTS.append(f"{l['id']} : licence {l['licence']} ≠ dépôt {sorted(lic)}")
+
+
 def flathub():
     for l in CAT["ordinateur"]:
+        if l.get("flatpak_github"):
+            github_bundle(l)
+            continue
         try:
             d = get_json(f"https://flathub.org/api/v2/appstream/{l['flathub']}")
         except Exception as e:  # noqa: BLE001
