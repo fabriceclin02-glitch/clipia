@@ -52,6 +52,9 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.graphics.Insets;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -140,6 +143,16 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle etat) {
         super.onCreate(etat);
         setContentView(R.layout.activity_main);
+        // Android 15+ (appli ciblant l'API 35 ou plus, version Play Store) : l'écran va « bord à bord ».
+        // On garde l'interface hors de la barre d'état, de la barre de navigation et du clavier.
+        if (Build.VERSION.SDK_INT >= 35) {
+            View racine = findViewById(android.R.id.content);
+            ViewCompat.setOnApplyWindowInsetsListener(racine, (v, ins) -> {
+                Insets b = ins.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
+                v.setPadding(b.left, b.top, b.right, b.bottom);
+                return WindowInsetsCompat.CONSUMED;
+            });
+        }
 
         vue = findViewById(R.id.vue);
         horsLigne = findViewById(R.id.horsLigne);
@@ -376,6 +389,15 @@ public class MainActivity extends AppCompatActivity {
         if (ok && microDemandeApresPermission) demarrerEcouteInterne();
         else if (!ok) versJs("window.__clipiaVoix&&window.__clipiaVoix.erreur('not-allowed')");
         microDemandeApresPermission = false;
+    }
+
+    /** Vrai si l'autorisation figure dans le manifeste installé (absente de la version Play Store). */
+    boolean permissionDeclaree(String perm) {
+        try {
+            String[] l = getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_PERMISSIONS).requestedPermissions;
+            if (l != null) for (String x : l) if (perm.equals(x)) return true;
+        } catch (Exception ignore) {}
+        return false;
     }
 
     // ------------------------------------------------------------------
@@ -884,6 +906,10 @@ public class MainActivity extends AppCompatActivity {
         /** Envoie un SMS (apres confirmation dans la page). Retourne "ok" ou un message d'erreur. */
         @JavascriptInterface
         public String envoyerSMS(final String numero, final String texte) {
+            if (!permissionDeclaree(Manifest.permission.SEND_SMS)) {   // version Play Store : l'appli SMS du téléphone, la personne appuie sur Envoyer
+                principal.post(() -> { try { startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(numero))).putExtra("sms_body", texte)); } catch (Exception ignore) {} });
+                return "ok";
+            }
             if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) return "permission";
             try {
                 SmsManager sm = Build.VERSION.SDK_INT >= 31 ? getSystemService(SmsManager.class) : SmsManager.getDefault();
@@ -957,8 +983,16 @@ public class MainActivity extends AppCompatActivity {
         }
 
         /** Telecharge un APK, verifie son SHA-256, puis ouvre l'installateur Android. Etat : __clipiaInstall(id, etat, message). */
+        /** Vrai dans la version Play Store (pas d'installation d'APK, SMS par l'appli SMS). */
+        @JavascriptInterface
+        public boolean versionPlayStore() { return !permissionDeclaree(Manifest.permission.REQUEST_INSTALL_PACKAGES); }
+
         @JavascriptInterface
         public void installerApk(final String id, final String url, final String sha256) {
+            if (!permissionDeclaree(Manifest.permission.REQUEST_INSTALL_PACKAGES)) {
+                retourInstall(id, "erreur", "Dans la version Play Store, Clipia n'installe pas d'applications elle-même : passe par le Play Store.");
+                return;
+            }
             new Thread(() -> {
                 HttpURLConnection c = null;
                 try {

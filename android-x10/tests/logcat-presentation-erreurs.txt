@@ -1,1 +1,1 @@
-12-13 20:34:33.287  1684  2235 I AiAiEcho: Settings changed for uri: content://settings/secure/dropbox:data_app_crash
+12-13 20:45:30.448  1629  2728 I AiAiEcho: Settings changed for uri: content://settings/secure/dropbox:data_app_crash
