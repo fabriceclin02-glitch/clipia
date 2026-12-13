@@ -1,3 +1,16 @@
-12-13 15:57:59.799  1645  4571 I AiAiEcho: Settings changed for uri: content://settings/secure/dropbox:data_app_crash
-12-13 15:58:10.760  1645  4571 I AiAiEcho: Settings changed for uri: content://settings/secure/dropbox:data_app_crash
-12-13 15:58:17.023  1800  2787 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-13 20:42:23.993  1887  3051 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-13 20:42:31.828  1887  2552 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-13 20:42:35.053  1887  2494 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-13 20:42:35.953  1887  2423 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-13 20:42:36.709  1887  2538 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-13 20:42:38.805  1887  2423 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-13 20:42:39.396  1887  2494 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-13 20:42:39.543   517   570 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 1000ms for connection
+12-13 20:42:39.543   517   570 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 10999ms for connection
+12-13 20:42:39.543   517   570 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 20999ms for connection
+12-13 20:42:40.625  1887  2552 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-13 20:42:40.931  1887  2494 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-13 20:42:41.706  1887  2552 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-13 20:42:42.411  1887  2538 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-13 20:42:44.460  1887  2494 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-13 20:42:44.822  1887  2423 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
