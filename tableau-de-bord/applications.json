@@ -1,0 +1,95 @@
+{
+  "_aide": "Liste des applications suivies par le tableau de bord. Uniquement des informations publiques : jamais de clé ni de mot de passe ici (les clés vont dans le coffre du tableau de bord, sur l'appareil).",
+  "applications": [
+    {
+      "id": "clipia-x10",
+      "nom": "Clipia X10",
+      "genre": "App web installable + APK Android",
+      "logo": "../app-plus/icones/clipia-192.png",
+      "site": "https://fabriceclin02-glitch.github.io/clipia/x10/",
+      "depot": "fabriceclin02-glitch/clipia",
+      "dossier": "app-plus",
+      "versions": "^v\\d",
+      "liens": "../liens.json",
+      "page": "https://fabriceclin02-glitch.github.io/clipia/app-plus/"
+    },
+    {
+      "id": "site-clipia",
+      "nom": "Site Clipia (vitrine et téléchargements)",
+      "genre": "Site",
+      "logo": "../icone.png",
+      "site": "https://fabriceclin02-glitch.github.io/clipia/",
+      "depot": "fabriceclin02-glitch/clipia",
+      "dossier": ""
+    },
+    {
+      "id": "clipia-nova",
+      "nom": "Clipia Nova",
+      "genre": "Navigateur (Windows, macOS, Linux, Android)",
+      "logo": "../img/poster-nova.jpg",
+      "site": "https://fabriceclin02-glitch.github.io/clipia/nova.html",
+      "depot": "fabriceclin02-glitch/clipia",
+      "dossier": "nova",
+      "versions": "^nova-v"
+    },
+    {
+      "id": "clipia-hub",
+      "nom": "Clipia AI Hub",
+      "genre": "Programme local (modèles d'IA)",
+      "logo": "../app-plus/icones/clipia-192.png",
+      "site": "",
+      "depot": "fabriceclin02-glitch/clipia",
+      "dossier": "hub",
+      "versions": "^clipia-hub-v"
+    },
+    {
+      "id": "scan-clipia-wars",
+      "nom": "Scan Clipia Wars",
+      "genre": "Logiciel Windows",
+      "logo": "../img/scan-clipia-wars-accueil.jpg",
+      "site": "https://fabriceclin02-glitch.github.io/clipia/#scan-clipia-wars",
+      "depot": "fabriceclin02-glitch/clipia",
+      "dossier": "scan-clipia-wars",
+      "versions": "^scan-clipia-wars-v"
+    },
+    {
+      "id": "webrenov",
+      "nom": "WebRénov (maquettes Flize)",
+      "genre": "Site",
+      "logo": "icones/apps/webrenov.png",
+      "site": "https://fabriceclin02-glitch.github.io/webrenov-flize/",
+      "depot": "fabriceclin02-glitch/webrenov-flize",
+      "dossier": ""
+    },
+    {
+      "id": "webrenov-equipe",
+      "nom": "WebRénov Équipe",
+      "genre": "Logiciel vendu (Windows, macOS, Linux)",
+      "logo": "icones/apps/webrenov-equipe.png",
+      "site": "https://fabriceclin02-glitch.github.io/webrenov-equipe/",
+      "depot": "fabriceclin02-glitch/webrenov-equipe",
+      "dossier": "",
+      "versions": "^v\\d",
+      "vendu": true,
+      "formules": [
+        {
+          "nom": "Standard (10 envois par jour)",
+          "prix": "9,90 € / mois"
+        },
+        {
+          "nom": "Illimité (400 envois par jour)",
+          "prix": "19,90 € / mois"
+        }
+      ]
+    },
+    {
+      "id": "streamly",
+      "nom": "Streamly",
+      "genre": "Site de streaming légal",
+      "logo": "",
+      "site": "https://fabriceclin02-glitch.github.io/streamly/",
+      "depot": "fabriceclin02-glitch/streamly",
+      "dossier": ""
+    }
+  ]
+}

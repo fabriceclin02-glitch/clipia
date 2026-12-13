@@ -1,0 +1,16 @@
+{
+  "id": "/clipia/tableau-de-bord/",
+  "name": "Tableau de bord Clipia",
+  "short_name": "Tableau de bord",
+  "description": "Toutes les applications Clipia et WebRénov : résultats, audits, paiements Stripe et clés d'e-mail.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#04060f",
+  "theme_color": "#04060f",
+  "icons": [
+    { "src": "icones/tableau-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/tableau-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
