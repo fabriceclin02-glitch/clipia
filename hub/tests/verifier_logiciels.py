@@ -71,6 +71,10 @@ def flathub():
         if l.get("flatpak_github"):
             github_bundle(l)
             continue
+        if not l.get("flathub"):  # la licence doit toujours être vérifiable sur une source officielle
+            ECARTS.append(f"{l['id']} : pas d'identifiant Flathub, licence non vérifiable")
+            print("❌", l["id"], "sans Flathub")
+            continue
         try:
             d = get_json(f"https://flathub.org/api/v2/appstream/{l['flathub']}")
         except Exception as e:  # noqa: BLE001
@@ -107,6 +111,9 @@ def winget():
         print("❌ winget absent")
         return
     for l in CAT["ordinateur"]:
+        if not l.get("winget"):
+            print("—", l["id"], "pas sur Windows (déclaré)")
+            continue
         r = subprocess.run([exe, "show", "--id", l["winget"], "-e", "--accept-source-agreements", "--disable-interactivity"],
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
         lic = re.search(r"^\s*(?:License|Licence)\s*:\s*(.+)$", r.stdout, re.M)
@@ -125,18 +132,27 @@ def brew():
         ECARTS.append("brew absent")
         return
     for l in CAT["ordinateur"]:
+        if not l.get("brew"):
+            print("—", l["id"], "pas sur macOS (déclaré)")
+            continue
         r = subprocess.run([exe, "info", "--cask", "--json=v2", l["brew"]], capture_output=True, text=True, timeout=180)
         ok = r.returncode == 0
-        app = ""
+        app, coupe = [], False
         if ok:
             try:
                 c = json.loads(r.stdout)["casks"][0]
-                app = [x["app"][0] if isinstance(x.get("app", [None])[0], str) else x for x in c.get("artifacts", []) if "app" in x]
+                app = [x["app"][0] for x in c.get("artifacts", []) if "app" in x and isinstance(x["app"][0], str)]
+                coupe = bool(c.get("disabled"))
             except (ValueError, KeyError, IndexError, TypeError):
                 pass
-        print("✅" if ok else "❌", l["id"], l["brew"], "| app :", app, "| déclarée :", l["mac_app"])
+        bon_nom = (l["mac_app"] + ".app") in app
+        print("✅" if ok and bon_nom and not coupe else "❌", l["id"], l["brew"], "| app :", app, "| déclarée :", l["mac_app"], "| désactivé" if coupe else "")
         if not ok:
             ECARTS.append(f"brew cask {l['brew']} introuvable")
+        elif coupe:
+            ECARTS.append(f"brew cask {l['brew']} désactivé par Homebrew")
+        elif not bon_nom:
+            ECARTS.append(f"{l['id']} : application macOS {l['mac_app']}.app absente du cask ({app})")
 
 
 if __name__ == "__main__":
