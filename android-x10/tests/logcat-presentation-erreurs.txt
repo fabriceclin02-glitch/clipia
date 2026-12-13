@@ -1,11 +1,2 @@
-12-13 11:14:50.125  1699  2849 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 11:14:52.342   518   572 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 1000ms for connection
-12-13 11:14:52.342   518   572 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 11000ms for connection
-12-13 11:14:55.486  1699  2351 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 11:14:55.972  1699  2364 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 11:14:56.612   464  5186 D MediaCodec: flushMediametrics
-12-13 11:14:56.613   464  5186 I MediaCodec: MediaCodec will operate in async mode
-12-13 11:14:56.613   464  5185 D MediaCodec: keep callback message for reclaim
-12-13 11:14:58.135   464  5185 D MediaCodec: flushMediametrics
-12-13 11:14:58.231  1699  2364 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 11:14:59.804  1699  2366 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-13 11:39:28.056  1692  2316 I AiAiEcho: Settings changed for uri: content://settings/secure/dropbox:data_app_crash
+12-13 11:39:38.964  1692  2431 I AiAiEcho: Settings changed for uri: content://settings/secure/dropbox:data_app_crash
