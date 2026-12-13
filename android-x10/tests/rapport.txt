@@ -1,20 +1,20 @@
-APK testee : telechargements/Clipia-X10-10.4.2.apk (a435a5b5b850cf9cb91d55663cb999d4f93bfb179f4c5f491cb5fb7819a938b5)
+APK testee : telechargements/Clipia-X10-10.5.0.apk (cbf3a79a190be2a29c4e56dc415733c8b805919e6a9d0429a78fdbed28bacb34)
 Emulateur : Android 14, Physical size: 1080x2400
 INSTALLATION : OK
-Version installee : versionName=10.4.2
-LANCEMENT : Status: ok LaunchState: COLD TotalTime: 3572 
-PROCESSUS APRES 25 s : vivant (pid 2804)
+Version installee : versionName=10.5.0
+LANCEMENT : Status: ok LaunchState: COLD TotalTime: 5150 
+PROCESSUS APRES 25 s : vivant (pid 3373)
 Textes visibles : 
-PRESENTATION +3s : processus 2804
-PRESENTATION +6s : processus 2804
-PRESENTATION +9s : processus 2804
-PRESENTATION +12s : processus 2804
-PRESENTATION +15s : processus 2804
-PRESENTATION +18s : processus 2804
-PRESENTATION +21s : processus 2804
-PRESENTATION +24s : processus 2804
-Erreurs pendant la présentation : 16 lignes (voir logcat-presentation-erreurs.txt)
+PRESENTATION +3s : processus 3373
+PRESENTATION +6s : processus 3373
+PRESENTATION +9s : processus 3373
+PRESENTATION +12s : processus 3373
+PRESENTATION +15s : processus 3373
+PRESENTATION +18s : processus 3373
+PRESENTATION +21s : processus 3373
+PRESENTATION +24s : processus 3373
+Erreurs pendant la présentation : 1 lignes (voir logcat-presentation-erreurs.txt)
 Onglet Chat : appui (694,2257)
 CHAT : page ouverte (agents ou réglages visibles dans l'arbre d'accessibilité)
-PROCESSUS A LA FIN : 2804
+PROCESSUS A LA FIN : 3373
 PLANTAGE : aucun FATAL EXCEPTION dans le logcat
