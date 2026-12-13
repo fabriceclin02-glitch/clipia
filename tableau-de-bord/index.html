@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.stripe.com https://fabriceclin02-glitch.github.io http://localhost:* http://127.0.0.1:*; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<title>Tableau de bord · Clipia</title>
+<meta name="description" content="Toutes les applications Clipia et WebRénov : résultats, audits, paiements Stripe et clés d'e-mail.">
+<meta name="theme-color" content="#04060f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/favicon-32.png"><link rel="apple-touch-icon" href="icones/tableau-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tableau de bord">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="haut">
+  <img src="icones/tableau-192.png" alt="" width="44" height="44">
+  <div class="titre"><b>Tableau de bord</b><small>Toutes vos applications</small></div>
+  <nav id="onglets" role="tablist">
+    <button data-onglet="vue" class="actif">Applications</button>
+    <button data-onglet="audits">Audits</button>
+    <button data-onglet="paiements">Paiements</button>
+    <button data-onglet="emails">E-mails</button>
+    <button data-onglet="equipe">Équipe WebRénov</button>
+    <button data-onglet="coffre">Coffre-fort</button>
+  </nav>
+  <button id="installer" class="b petit" hidden>Installer l'app</button>
+  <span id="etatCoffre" class="pastille"></span>
+</header>
+<main>
+  <section id="vue" class="onglet">
+    <div class="ligne"><h1>Vos applications</h1><button class="b" id="rafraichir">Actualiser</button></div>
+    <p class="doux">Résultats en direct : site en ligne, dernière modification, compilation GitHub, dernière version et téléchargements, paiements Stripe si une clé est au coffre.</p>
+    <div id="cartes" class="grille"></div>
+  </section>
+
+  <section id="audits" class="onglet" hidden>
+    <div class="ligne"><h1>Audits</h1><button class="b plein" id="auditTout">Auditer toutes les applications</button></div>
+    <p class="doux">L'audit vérifie le site (titre, description, téléphone, icônes, installation, images sans texte, liens cassés, poids), le dépôt (README, licence, sécurité, compilation) et cherche des clés oubliées dans le code (le nom du fichier est donné, jamais la clé). Rien n'est modifié.</p>
+    <div id="listeAudits"></div>
+  </section>
+
+  <section id="paiements" class="onglet" hidden>
+    <h1>Paiements et abonnements (Stripe)</h1>
+    <p class="doux">Une clé Stripe par plateforme. Utilisez une <b>clé restreinte</b> (rk_live_… ou rk_test_…) en <b>lecture seule</b> : Charges, Subscriptions, Balance, Products et Prices en « Read ». La clé secrète complète (sk_…) est refusée : elle permet de déplacer de l'argent. Les liens de paiement (Payment Links) des abonnements sont publics : vous pouvez les mettre dans l'application vendue.</p>
+    <div id="verrouPaiements" class="avis" hidden>Ouvrez le coffre-fort pour saisir ou utiliser les clés.</div>
+    <div id="listePaiements"></div>
+  </section>
+
+  <section id="emails" class="onglet" hidden>
+    <h1>E-mails envoyés par les agents</h1>
+    <p class="doux">Un fournisseur et une clé API par plateforme (Brevo, SendGrid, Mailgun, Mailjet, Postmark, Resend, Amazon SES, OVHcloud, IONOS, Zoho, autre SMTP, ou Gmail). Les mails partent depuis l'application elle-même : dans WebRénov Équipe, la clé se saisit dans <b>Réglages → Envoi des e-mails</b>, où le bouton « Tester la clé » vérifie la connexion. Ici, la clé est gardée au coffre pour la retrouver et la copier sur chaque machine.</p>
+    <div id="verrouEmails" class="avis" hidden>Ouvrez le coffre-fort pour saisir ou utiliser les clés.</div>
+    <div id="listeEmails"></div>
+  </section>
+
+  <section id="equipe" class="onglet" hidden>
+    <h1>Équipe WebRénov : le pont entre les applications</h1>
+    <p class="doux">Reliez ce tableau de bord au logiciel WebRénov Équipe ouvert sur <b>ce même ordinateur</b>. Dans WebRénov Équipe : <b>Réglages → Relier les applications → Créer un jeton de liaison</b>, puis collez le jeton ici (il est gardé au coffre). Vous voyez alors l'équipe, la prospection par maquettes, vous écrivez à Margaux (la cheffe d'équipe qui orchestre les 8 agents) et vous créez des projets. Chrome peut vous demander d'autoriser l'accès au réseau local : acceptez.</p>
+    <div id="verrouEquipe" class="avis" hidden>Ouvrez le coffre-fort pour saisir ou utiliser le jeton.</div>
+    <div id="zoneEquipe"></div>
+  </section>
+
+  <section id="coffre" class="onglet" hidden>
+    <h1>Coffre-fort</h1>
+    <p class="doux">Les clés restent sur cet appareil, chiffrées (AES-GCM 256 bits, clé dérivée de votre phrase secrète par PBKDF2, 310 000 tours). Elles ne sont envoyées qu'au service concerné (Stripe, GitHub) au moment où vous l'utilisez, jamais dans le dépôt ni ailleurs. Phrase oubliée = coffre perdu : gardez une sauvegarde.</p>
+    <div id="zoneCoffre" class="boite"></div>
+    <div class="boite"><h2>Jeton GitHub (facultatif)</h2>
+      <p class="doux">Sans jeton, GitHub limite à 60 demandes par heure. Avec un jeton « fine-grained » en lecture seule (Contents, Actions, Metadata : Read), la limite passe à 5 000.</p>
+      <div class="champs"><label>Jeton GitHub<input type="password" id="jetonGithub" autocomplete="off" placeholder="github_pat_…"></label></div>
+      <div class="ligne-b"><button class="b" id="garderJeton">Garder au coffre</button><button class="b rouge" id="oublierJeton">Effacer</button></div><p id="msgJeton" class="msg"></p>
+    </div>
+    <div class="boite"><h2>Sauvegarde</h2><p class="doux">Le fichier de sauvegarde reste chiffré : il ne s'ouvre qu'avec votre phrase secrète.</p>
+      <div class="ligne-b"><button class="b" id="exporter">Télécharger la sauvegarde chiffrée</button><label class="b">Restaurer une sauvegarde<input type="file" id="importer" accept=".json,application/json" hidden></label><button class="b rouge" id="effacerCoffre">Effacer le coffre de cet appareil</button></div><p id="msgSauvegarde" class="msg"></p>
+    </div>
+  </section>
+</main>
+<footer class="doux">Tableau de bord Clipia · les clés ne quittent pas cet appareil · <a href="LISEZ-MOI.md">mode d'emploi</a></footer>
+<template id="modeleCarte">
+  <article class="carte">
+    <div class="tete"><img alt="" width="48" height="48"><div><h2></h2><small></small></div></div>
+    <ul class="resultats"></ul>
+    <div class="ligne-b"><button class="b petit" data-audit>Demander un audit</button><a class="b petit" data-site target="_blank" rel="noopener">Ouvrir</a><a class="b petit" data-depot target="_blank" rel="noopener">Dépôt</a></div>
+  </article>
+</template>
+<script src="app.js"></script>
+</body></html>
