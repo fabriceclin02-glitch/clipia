@@ -65,6 +65,17 @@ const CHEMINS = {
   ]
 };
 
+/* Sur un serveur sans écran (AWS, Docker) : Chrome sans fenêtre. Dans un conteneur, Chrome tourne en root et
+   sans /dev/shm suffisant, d'où --no-sandbox et --disable-dev-shm-usage (le conteneur sert lui-même de cloison). */
+export function argsServeur(env = process.env, plateforme = process.platform) {
+  const sansEcran = env.CLIPIA_CHROME_SANS_ECRAN === '1'
+    || (plateforme === 'linux' && !env.DISPLAY && !env.WAYLAND_DISPLAY);
+  if (!sansEcran) return [];
+  const a = ['--headless=new', '--disable-gpu', '--disable-dev-shm-usage', '--hide-scrollbars', '--mute-audio'];
+  if (env.CLIPIA_CONTENEUR === '1' || (typeof process.getuid === 'function' && process.getuid() === 0)) a.push('--no-sandbox');
+  return a;
+}
+
 export function trouverChrome() {
   for (const c of CHEMINS[process.platform] || CHEMINS.linux) if (fs.existsSync(c)) return c;
   if (process.env.CHROME_BIN && fs.existsSync(process.env.CHROME_BIN)) return process.env.CHROME_BIN;
@@ -94,7 +105,7 @@ async function lancerChrome() {
     `--user-data-dir=${PROFIL_DIR}`,
     '--no-first-run', '--no-default-browser-check',
     '--disable-background-networking', '--disable-sync',
-    '--window-size=1280,900', 'about:blank'
+    '--window-size=1280,900', ...argsServeur(), 'about:blank'
   ], { detached: true, stdio: 'ignore', windowsHide: false });
   procChrome.unref();
 

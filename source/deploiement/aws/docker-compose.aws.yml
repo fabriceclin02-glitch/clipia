@@ -15,7 +15,8 @@ services:
     volumes:
       - /opt/clipia-donnees:/data
     expose: ["8787"]           # jamais publié directement : seul Caddy est exposé
-    mem_limit: 1400m
+    mem_limit: 1600m
+    shm_size: 256m             # Chrome (navigation des agents)
 
   caddy:
     image: caddy:2
