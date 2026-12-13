@@ -117,6 +117,10 @@ Ne mettez **jamais** une clé dans GitHub, dans un message, ou dans les « Donn�
 
 ---
 
+## Relier WebRénov Équipe
+
+Dans WebRénov Équipe → **Réglages → Agents sur AWS**, collez l'adresse `https://…sslip.io` et le code d'accès, puis **Tester**. Vous pouvez ensuite confier une mission aux agents AWS depuis le logiciel (ou en écrivant à Clipia « AWS : … »).
+
 ## Au quotidien
 
 - **Arrêter pour économiser** : EC2 → Instances → `clipia` → **État de l'instance** → **Arrêter**. Le serveur ne coûte presque plus rien (le disque reste payé, ~2 $/mois).
@@ -142,4 +146,5 @@ Ne mettez **jamais** une clé dans GitHub, dans un message, ou dans les « Donn�
 - `installer.sh` installe Docker, télécharge le dossier `source/` de ce dépôt, crée le code d'accès et une clé maîtresse dans `/opt/clipia-config/.env` (fichier secret, jamais sur GitHub), puis lance `docker-compose.aws.yml`.
 - Deux conteneurs : **clipia** (le serveur Node.js, non exposé directement) et **caddy** (HTTPS automatique avec Let's Encrypt, adresse gratuite `sslip.io`).
 - Les données de Clipia (conversations, médias, coffre) sont dans `/opt/clipia-donnees` et survivent aux redémarrages.
+- Chrome (Chromium) est installé dans le conteneur, sans écran : les agents peuvent ouvrir des pages, lire, cliquer et remplir des formulaires. Profil vierge, sans vos comptes.
 - Ollama (IA locale) n'est **pas** installé : 2 Go de mémoire ne suffisent pas. Clipia utilise les moteurs en ligne dont vous donnez la clé.
