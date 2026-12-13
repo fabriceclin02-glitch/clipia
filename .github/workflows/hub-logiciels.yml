@@ -18,6 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - name: Flathub (Linux) et F-Droid (Android) — identifiants et licences
+        env: { GITHUB_TOKEN: '${{ github.token }}' }
         run: python hub/tests/verifier_logiciels.py --flathub --fdroid
   catalogue-windows:
     runs-on: windows-latest
@@ -99,3 +100,39 @@ jobs:
         with:
           name: terminal-${{ matrix.os }}
           path: res-terminal.json
+
+  artcraft:
+    name: ArtCraft installé pour de vrai ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    env:
+      CLIPIA_HUB_DIR: ${{ github.workspace }}/donnees-hub
+      PYTHONUTF8: '1'
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Préparer Linux (Flatpak + Flathub, écran virtuel, xdotool)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq flatpak xvfb xdotool x11-apps imagemagick xterm
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+      - name: Test réel (Linux, écran virtuel)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a -s "-screen 0 1280x800x24" python hub/tests/e2e_logiciels.py --logiciel artcraft --sortie res-artcraft.json
+      - name: Test réel (Windows, macOS)
+        if: runner.os != 'Linux'
+        run: python hub/tests/e2e_logiciels.py --logiciel artcraft --sortie res-artcraft.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artcraft-${{ matrix.os }}
+          path: |
+            res-artcraft.json
+            donnees-hub/captures/*.png

@@ -4,6 +4,9 @@ Installation par le gestionnaire officiel de chaque système (jamais de script t
 - Windows : winget (fourni avec Windows 10/11, « Programme d'installation d'application ») ;
 - Linux : Flatpak + Flathub (installation dans le compte de la personne, --user) ;
 - macOS : Homebrew (casks).
+Exception : un logiciel absent de Flathub mais qui publie son propre paquet Flatpak signé sur ses versions
+GitHub (« flatpak_github », ex. ArtCraft) est téléchargé depuis là, empreinte SHA-256 vérifiée, puis installé
+par Flatpak (--user --bundle), ses dépendances venant de Flathub.
 """
 from __future__ import annotations
 
@@ -12,6 +15,7 @@ import os
 import platform
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 SYSTEME = platform.system()
@@ -62,6 +66,45 @@ def gestionnaire() -> dict:
 
 def _ident(l: dict) -> str:
     return {"Windows": l["winget"], "Darwin": l["brew"]}.get(SYSTEME, l["flathub"])
+
+
+def _bundle_linux(l: dict) -> bool:
+    return SYSTEME not in ("Windows", "Darwin") and bool(l.get("flatpak_github"))
+
+
+def _source(l: dict, g: dict) -> str:
+    if _bundle_linux(l):
+        return f"GitHub {l['flatpak_github']['depot']} : paquet Flatpak officiel ({l['flathub']})"
+    return g["nom"] + " : " + _ident(l)
+
+
+def _fichier_bundle(l: dict) -> dict:
+    """Paquet Flatpak de la dernière version GitHub pour ce processeur (avec son empreinte)."""
+    from . import sources
+    arch = {"amd64": "x86_64", "x86_64": "x86_64", "arm64": "aarch64", "aarch64": "aarch64"}.get(platform.machine().lower())
+    motif = l["flatpak_github"]["motifs"].get(arch or "")
+    if not motif:
+        raise RuntimeError(f"{l['nom']} n'a pas de paquet Linux pour ce processeur ({platform.machine()}).")
+    v = sources.derniere_version(l["flatpak_github"]["depot"], [motif])
+    f = sources.choisir(v["fichiers"], [motif])
+    if not f:
+        raise RuntimeError(f"Aucun paquet Flatpak trouvé dans les versions de {l['flatpak_github']['depot']}.")
+    return {**f, "version": v["tag"]}
+
+
+def _installer_bundle(l: dict, g: dict, tache=None) -> subprocess.CompletedProcess:
+    from . import telecharge
+    f = _fichier_bundle(l)
+    if not f.get("sha256"):
+        raise RuntimeError("Empreinte SHA-256 absente sur GitHub : installation refusée.")
+    dest = Path(tempfile.gettempdir()) / "clipia-hub" / f["nom"]
+    if tache:
+        tache.etape_suivante(f"Téléchargement de {l['nom']} {f['version']} ({round((f.get('taille') or 0) / 1048576)} Mo)")
+    telecharge.telecharger(f["url"], dest, f["sha256"], arret=getattr(tache, "arret", None))
+    try:
+        return _run([g["exe"], "install", "--user", "-y", "--noninteractive", "--bundle", str(dest)], 3600)
+    finally:
+        dest.unlink(missing_ok=True)
 
 
 def installes() -> set[str]:
@@ -118,8 +161,9 @@ def plan(ids: list[str]) -> dict:
     g = gestionnaire()
     choisis = [par_id(i) for i in ids]
     return {"gestionnaire": g, "possible": g["pret"] and bool(choisis),
-            "logiciels": [{"id": l["id"], "nom": l["nom"], "licence": l["licence"], "source": g["nom"] + " : " + _ident(l),
-                           "commande": " ".join(commande_installation(l, g)[1:]) if g["pret"] else None} for l in choisis],
+            "logiciels": [{"id": l["id"], "nom": l["nom"], "licence": l["licence"], "source": _source(l, g),
+                           "commande": None if (not g["pret"] or _bundle_linux(l)) else " ".join(commande_installation(l, g)[1:])}
+                          for l in choisis],
             "confirmation_requise": True,
             "risque": "Installe des logiciels libres depuis la source officielle du système. Windows peut demander l'autorisation administrateur pour certains."}
 
@@ -136,11 +180,13 @@ def installer(ids: list[str], tache) -> dict:
         tache.etape_suivante(f"Installation {n}/{len(ids)} : {l['nom']} ({g['nom']})")
         tache.maj({"pourcent": round((n - 1) * 100 / len(ids), 1)})
         try:
-            r = _run(commande_installation(l, g), 3600)
+            r = _installer_bundle(l, g, tache) if _bundle_linux(l) else _run(commande_installation(l, g), 3600)
             ok = r.returncode == 0 or "already installed" in (r.stdout + r.stderr).lower() or "déjà installé" in r.stdout.lower()
             res[i] = {"ok": ok, "code": r.returncode, "detail": (r.stdout + r.stderr)[-500:]}
         except subprocess.TimeoutExpired:
             res[i] = {"ok": False, "detail": "Trop long (plus d'une heure)."}
+        except Exception as e:  # noqa: BLE001 — téléchargement, empreinte, version introuvable
+            res[i] = {"ok": False, "detail": f"{type(e).__name__}: {e}"}
     tache.maj({"pourcent": 100.0})
     tache.etape_suivante(f"Terminé : {sum(1 for x in res.values() if x['ok'])}/{len(ids)} installés")
     if not all(x["ok"] for x in res.values()):
