@@ -26,8 +26,8 @@ android {
         applicationId "com.clendax.clipiax10"
         minSdk 24
         targetSdk 34
-        versionCode 104000
-        versionName "10.4.0"
+        versionCode 104001
+        versionName "10.4.1"
         resConfigs "fr", "en"
     }
 

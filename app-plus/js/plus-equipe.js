@@ -165,6 +165,21 @@ async function awsMission(objectif,surEvt){
   if(reste)lire(reste);
 }
 
+
+/* ═══ 4b. PONT VERS WEBRÉNOV ÉQUIPE (logiciel des 8 agents sur ce PC) ═══
+   http://localhost:8766/pont/ · jeton wr_… créé dans WebRénov Équipe (Réglages → Relier les applications),
+   rangé avec tes clés sur cet appareil, jamais dans le dépôt. Marche depuis le navigateur du même PC. */
+const pontCfg=()=>Object.assign({url:'http://localhost:8766'},M.lire('pontWR',{}));
+const pontJeton=()=>String((E.cles&&E.cles.webrenov)||'').trim();
+const pontPret=()=>!!pontJeton();
+const VERS_WR={kiera:'margaux',clipia:'margaux',atlas:'atlas',hugo:'hugo',ines:'ines',leo:'leo',nina:'nina',paul:'paul',camille:'camille'};
+async function pontApi(chemin,corps){
+  if(!pontPret())throw new Error('Colle d\'abord le jeton de liaison WebRénov Équipe (wr_…).');
+  let r;try{r=await fetch(pontCfg().url.replace(/\/+$/,'')+'/pont/'+chemin,corps===undefined?{headers:{Authorization:'Bearer '+pontJeton()}}:{method:'POST',headers:{Authorization:'Bearer '+pontJeton(),'Content-Type':'application/json'},body:JSON.stringify(corps)})}
+  catch(e){throw new Error('WebRénov Équipe ne répond pas : est-il ouvert sur cet ordinateur ? Si Chrome demande l\'« accès au réseau local », clique Autoriser.')}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erreur||'WebRénov Équipe : erreur '+r.status);return j;
+}
+
 /* ═══ 5. MÉMOIRE LONGUE : chaque échange est gardé, Clipia retrouve les sujets et projets passés ═══ */
 const MEM_CLE='memoireLongue';
 const memLire=()=>M.lire(MEM_CLE,[]);
@@ -220,6 +235,7 @@ function repartir(plan){
 
 let _agentOuvert=null,_appel=false;
 function pageAgent(id){
+  racine().classList.add('on');
   const a=parId(id);if(!a)return;_agentOuvert=a.id;
   const C=$('#equipe9 .cont');
   C.innerHTML=`<div class="eqa" style="--c:${a.c}">
@@ -229,7 +245,7 @@ function pageAgent(id){
    <div class="aide" style="margin-bottom:4px">Exemples de projets : touche pour lancer, ${a.id==='kiera'||a.id==='clipia'?'je répartis le travail entre les agents':'Kiera répartit le travail'}.</div>
    <div class="eqex">${EXEMPLES.map((e,i)=>`<button data-ex="${i}">${esc(e.t)}</button>`).join('')}</div>
    <div class="eqin"><button id="eqMic" aria-label="Parler">🎙</button><textarea id="eqZone" rows="1" placeholder="Donne une mission à ${esc(a.nom)}…"></textarea><button class="p" id="eqEnv" aria-label="Envoyer">➤</button></div>
-   <p class="aide" id="eqOu" style="margin:6px 2px 0">${awsPret()?'<span class="eqok">● Relié au serveur des agents sur AWS</span> : la mission part sur sa machine.':'Les agents travaillent ici avec ton cerveau. <a href="#" id="eqCfg" style="color:#42d7ff">Relier les machines AWS</a> pour qu\'ils travaillent seuls sur leur ordinateur.'}</p></div>`;
+   <p class="aide" id="eqOu" style="margin:6px 2px 0">${pontPret()&&VERS_WR[a.id]?'<span class="eqok">● Relié à WebRénov Équipe</span> : la mission part dans le logiciel des agents. ':''}${awsPret()?'<span class="eqok">● Relié au serveur des agents sur AWS</span> : la mission part sur sa machine.':'Les agents travaillent ici avec ton cerveau. <a href="#" id="eqCfg" style="color:#42d7ff">Relier les machines AWS</a> pour qu\'ils travaillent seuls sur leur ordinateur.'}</p></div>`;
   const fil=$('#eqFil',C),zone=$('#eqZone',C);
   const bulle=(cl,t)=>{const b=document.createElement('div');b.className='eqb '+cl;b.textContent=t;fil.appendChild(b);fil.scrollTop=fil.scrollHeight;return b};
   const histo=convLire(a.id);if(!histo.length)bulle('lui',`Bonjour, je suis ${a.nom}, ${a.role.toLowerCase()}. Quelle mission me confies-tu ?`);
@@ -243,7 +259,12 @@ function pageAgent(id){
     const att=bulle('lui','…');etatLocal[a.id]='travaille';majPoints();noterJournal(a.id,'Mission : '+texte);
     let rep='';
     try{
-      if(awsPret()){
+      if(pontPret()&&VERS_WR[a.id]){
+        att.textContent='Je transmets la mission à WebRénov Équipe…';
+        await pontApi('ordre',{agent:VERS_WR[a.id],texte});
+        rep='Mission transmise à '+(a.id==='clipia'||a.id==='kiera'?'Margaux, cheffe de WebRénov Équipe':a.nom+' dans WebRénov Équipe')+'. Je te tiens au courant ici.';att.textContent=rep;
+        setTimeout(async()=>{try{const L=await pontApi('messages/'+VERS_WR[a.id]);const d=L.filter(x=>x.de!=='moi').slice(-1)[0];if(d&&_agentOuvert===a.id){bulle('lui',d.texte);noterJournal(a.id,d.texte)}}catch(e){}},6000);
+      }else if(awsPret()){
         att.textContent='Je lance la mission sur ma machine…';
         await awsMission(`[${a.nom} — ${a.role}] ${texte}`,ev=>{
           const t=ev.texte||ev.message||ev.titre||ev.synthese||ev.resume||'';if(!t)return;
@@ -293,6 +314,7 @@ function direAgent(a,texte){
 /* ═══ 7. « VOIR MON TRAVAIL EN LIVE » ═══════════════════════════════════ */
 let _liveIv=null;
 function pageLive(id){
+  racine().classList.add('on');
   const a=parId(id);if(!a)return;clearInterval(_liveIv);
   const C=$('#equipe9 .cont');
   C.innerHTML=`<div class="tete"><button class="x" id="lvRet">←</button><h1>${esc(a.nom)} · en direct</h1></div>
@@ -321,6 +343,7 @@ function pageLive(id){
 
 /* ═══ 8. RÉGLAGE : MACHINES DES AGENTS SUR AWS ══════════════════════════ */
 function reglagesAws(){
+  racine().classList.add('on');
   const c=awsCfg(),C=$('#equipe9 .cont');
   C.innerHTML=`<div class="tete"><button class="x" id="awRet">←</button><h1>☁️ Machines des agents sur AWS</h1></div>
    <p class="aide">Tes 9 agents peuvent travailler seuls sur le serveur Clipia que tu as installé sur AWS (EC2, région Paris). Colle son adresse (https://…) et son code d'accès à 16 chiffres (journal système de l'instance EC2). Le code reste sur cet appareil.</p>
@@ -336,6 +359,77 @@ function reglagesAws(){
     catch(e){R.innerHTML='<span class="eqko">'+esc(e.message)+'</span> (enregistré quand même : tu pourras réessayer)'}};
 }
 
+
+/* ═══ 9b. WEBRÉNOV ÉQUIPE DEPUIS CLIPIA : état, projets, prospection ═══ */
+async function vueWebrenov(){
+  racine().classList.add('on');
+  const C=$('#equipe9 .cont'),c=pontCfg();
+  C.innerHTML=`<div class="tete"><button class="x" id="wrRet">←</button><h1>🔗 WebRénov Équipe</h1></div>
+   <p class="aide">Lance WebRénov Équipe sur ton ordinateur, puis colle ici le jeton créé dans WebRénov Équipe → Réglages → Relier les applications. Ouvre Clipia dans le navigateur du même ordinateur (le téléphone ne peut pas joindre ton PC sans tunnel).</p>
+   <div class="eqchamp"><label>Adresse</label><input id="wrU" value="${esc(c.url)}"></div>
+   <div class="eqchamp"><label>Jeton de liaison</label><input id="wrJ" type="password" placeholder="wr_…" value="${esc(pontJeton())}" autocomplete="off"></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="x" id="wrT">Relier</button></div><p class="aide" id="wrR"></p><div id="wrE"></div>`;
+  $('#wrRet',C).onclick=vueEquipe;
+  const R=$('#wrR',C),Z=$('#wrE',C);
+  const afficher=async()=>{
+    try{const e=await pontApi('etat'),pr=e.prospection||{},et=pr.etats||{};
+      R.innerHTML=`<span class="eqok">✓ Relié à WebRénov Équipe ${esc(e.version||'')}</span>`;
+      Z.innerHTML=`<h3>L'équipe</h3><p>${(e.agents||[]).map(x=>esc(x.nom)).join(', ')}</p>
+       <p>${(e.projets||[]).length} projet(s) · ${pr.total|0} fiche(s) de prospection · ${(et['mail prêt']|0)} mail(s) prêt(s) · ${(et['envoyé']|0)} envoyé(s)</p>
+       <h3>Nouveau projet</h3><div class="eqchamp"><input id="wrP" placeholder="Nom de l'entreprise ou du projet"></div><div class="eqchamp"><input id="wrS" placeholder="Secteur (facultatif)"></div>
+       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="x" id="wrC">Créer le projet avec les agents</button><button class="x" id="wrI">Importer les maquettes Flize</button><button class="x" id="wrM">✉️ Composer un mail de prospection</button></div><p class="aide" id="wrR2"></p>`;
+      const R2=$('#wrR2',Z);
+      $('#wrC',Z).onclick=async()=>{try{const r=await pontApi('projet',{nom:$('#wrP',Z).value.trim(),secteur:$('#wrS',Z).value.trim(),notes:'Créé depuis Clipia X10 Ultra',avec_agents:true});R2.innerHTML='<span class="eqok">Projet n° '+esc(String(r.id))+' créé.</span>';memAjouter('kiera','Nouveau projet WebRénov : '+$('#wrP',Z).value,'Projet créé')}catch(x){R2.innerHTML='<span class="eqko">'+esc(x.message)+'</span>'}};
+      $('#wrI',Z).onclick=async()=>{try{const r=await pontApi('prospection/importer',{campagne:'flize'});R2.innerHTML=`<span class="eqok">${r.nouveaux|0} maquette(s) importée(s) (${r.total|0} dans la campagne).</span>`}catch(x){R2.innerHTML='<span class="eqko">'+esc(x.message)+'</span>'}};
+      $('#wrM',Z).onclick=()=>composerMail();
+    }catch(x){R.innerHTML='<span class="eqko">'+esc(x.message)+'</span>'}
+  };
+  $('#wrT',C).onclick=()=>{M.ecrire('pontWR',{url:$('#wrU',C).value.trim()||'http://localhost:8766'});E.cles.webrenov=$('#wrJ',C).value.trim();sauver();afficher()};
+  if(pontPret())afficher();
+}
+
+/* ═══ 9c. MAIL DE PROSPECTION COMPLET (aperçu, lien du nouveau site, audit, prix) — rien ne part sans toi ═══ */
+const PRIX_SITE='299,90 €',PRIX_MAINT='59,90 € par mois';
+function mailHtml(d){
+  const defauts=d.audit.split('\n').map(x=>x.replace(/^[-•*\s]+/,'').trim()).filter(Boolean);
+  return `<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#1b1f3a">
+  <p>Bonjour${d.contact?' '+esc(d.contact):''},</p>
+  <p>J'ai étudié le site de <b>${esc(d.entreprise||'votre entreprise')}</b>${d.site?' (<a href="'+esc(d.site)+'">'+esc(d.site)+'</a>)':''} et je vous ai préparé une nouvelle version, plus moderne, rapide et adaptée au téléphone.</p>
+  ${d.apercu?`<p style="text-align:center"><a href="${esc(d.nouveau||d.apercu)}"><img src="${esc(d.apercu)}" alt="Aperçu du nouveau site" style="max-width:100%;border-radius:10px;border:1px solid #ccd"></a></p>`:''}
+  ${d.nouveau?`<p style="text-align:center"><a href="${esc(d.nouveau)}" style="display:inline-block;background:#7c5cff;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Voir votre nouveau site</a></p>`:''}
+  ${defauts.length?`<h3 style="color:#7c5cff">L'audit de votre site actuel</h3><ol>${defauts.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol><p>Tous ces défauts sont corrigés dans la nouvelle version.</p>`:''}
+  <h3 style="color:#7c5cff">L'offre</h3><ul><li>Création du nouveau site, prêt à mettre en ligne : <b>${PRIX_SITE}</b></li><li>Maintenance et mises à jour : <b>${PRIX_MAINT}</b>, sans engagement</li></ul>
+  <p>Je reste disponible pour en parler quand vous voulez.</p>
+  <p>Bien cordialement,<br>${(d.signature||'').split('\n').map(esc).join('<br>')}</p></div>`;
+}
+function mailTexte(d){
+  const defauts=d.audit.split('\n').map(x=>x.replace(/^[-•*\s]+/,'').trim()).filter(Boolean);
+  return `Bonjour${d.contact?' '+d.contact:''},\n\nJ'ai étudié le site de ${d.entreprise||'votre entreprise'}${d.site?' ('+d.site+')':''} et je vous ai préparé une nouvelle version, plus moderne, rapide et adaptée au téléphone.\n${d.nouveau?'\nVoir votre nouveau site : '+d.nouveau+'\n':''}${defauts.length?'\nL\'audit de votre site actuel :\n'+defauts.map((x,i)=>(i+1)+'. '+x).join('\n')+'\nTous ces défauts sont corrigés dans la nouvelle version.\n':''}\nL'offre :\n- Création du nouveau site, prêt à mettre en ligne : ${PRIX_SITE}\n- Maintenance et mises à jour : ${PRIX_MAINT}, sans engagement\n\nJe reste disponible pour en parler quand vous voulez.\n\nBien cordialement,\n${d.signature||''}`;
+}
+function composerMail(pre={}){
+  racine().classList.add('on');
+  const C=$('#equipe9 .cont'),b=M.lire('mailBrouillon',{}),d=Object.assign({entreprise:'',contact:'',email:'',site:'',nouveau:'',apercu:'',audit:'',signature:'M. Clin Fabrice\nFlize 08160\n07 51 88 06 50'},b,pre);
+  const champ=(k,l,ph,t='text')=>`<div class="eqchamp"><label>${l}</label><input data-m="${k}" type="${t}" placeholder="${ph}" value="${esc(d[k]||'')}"></div>`;
+  C.innerHTML=`<div class="tete"><button class="x" id="mcRet">←</button><h1>✉️ Mail de prospection</h1></div>
+   <p class="aide">Préparé pour Kiera et l'équipe : aperçu, lien vers le nouveau site, audit complet et l'offre (site ${PRIX_SITE}, maintenance ${PRIX_MAINT}). Rien n'est envoyé sans ta validation.</p>
+   ${champ('entreprise','Entreprise','Garage Martin')}${champ('contact','Nom du contact (facultatif)','M. Martin')}${champ('email','Son adresse mail','contact@garage-martin.fr','email')}
+   ${champ('site','Site actuel','https://…','url')}${champ('nouveau','Lien du nouveau site (maquette)','https://…','url')}${champ('apercu','Image d\'aperçu (lien)','https://…/apercu.png','url')}
+   <div class="eqchamp"><label>Audit : un défaut par ligne</label><textarea data-m="audit" rows="6" style="width:100%;border-radius:12px;border:1px solid #2b3a7a;background:#0b0f2e;color:#eef0ff;padding:10px;font:inherit">${esc(d.audit)}</textarea></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="x" id="mcAudit">🔍 Audit par Inès</button><button class="x" id="mcVoir">👁 Aperçu</button><button class="x" id="mcCopie">📋 Copier</button><button class="x" id="mcOuvrir">📧 Ouvrir dans ma messagerie</button>${pontPret()?'<button class="x" id="mcPaul">📨 Confier à Paul (WebRénov)</button>':''}</div>
+   <div class="eqchamp"><label>Signature</label><textarea data-m="signature" rows="3" style="width:100%;border-radius:12px;border:1px solid #2b3a7a;background:#0b0f2e;color:#eef0ff;padding:10px;font:inherit">${esc(d.signature)}</textarea></div>
+   <p class="aide" id="mcR"></p><div id="mcApercu" style="background:#fff;border-radius:14px;padding:14px;margin-top:8px;display:none"></div>`;
+  const lire=()=>{const x={};$$('[data-m]',C).forEach(i=>x[i.dataset.m]=i.value.trim());M.ecrire('mailBrouillon',x);return x};
+  const R=$('#mcR',C),AP=$('#mcApercu',C);
+  $('#mcRet',C).onclick=vueEquipe;
+  $('#mcVoir',C).onclick=()=>{AP.innerHTML=mailHtml(lire());AP.style.display='block';AP.scrollIntoView({behavior:'smooth'})};
+  $('#mcCopie',C).onclick=async()=>{const x=lire();try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([mailHtml(x)],{type:'text/html'}),'text/plain':new Blob([mailTexte(x)],{type:'text/plain'})})]);R.innerHTML='<span class="eqok">Copié avec la mise en forme : colle-le dans ta messagerie.</span>'}catch(e){try{await navigator.clipboard.writeText(mailTexte(x));R.innerHTML='<span class="eqok">Texte copié.</span>'}catch(e2){R.textContent='Copie impossible ici.'}}};
+  $('#mcOuvrir',C).onclick=()=>{const x=lire();location.href='mailto:'+encodeURIComponent(x.email)+'?subject='+encodeURIComponent('Votre nouveau site, '+(x.entreprise||''))+'&body='+encodeURIComponent(mailTexte(x))};
+  $('#mcAudit',C).onclick=async()=>{const x=lire();if(!x.site){R.innerHTML='<span class="eqko">Indique d\'abord le site actuel.</span>';return}R.textContent='Inès prépare l\'audit…';
+    try{const r=await llm([{role:'system',content:parId('ines').perso+' Réponds uniquement par une liste de 6 à 10 défauts concrets, un par ligne, sans numéro, du plus grave au moins grave. Si tu ne peux pas voir le site, liste les points à vérifier en priorité pour ce type de site, en le disant au début.'},{role:'user',content:'Site à auditer : '+x.site+(x.entreprise?' ('+x.entreprise+')':'')}]);
+      $('[data-m="audit"]',C).value=r.texte.trim();lire();R.innerHTML='<span class="eqok">Audit ajouté : relis-le avant d\'envoyer.</span>';noterJournal('ines','Audit préparé : '+x.site)}catch(e){R.innerHTML='<span class="eqko">'+esc(e.message)+'</span>'}};
+  const pl=$('#mcPaul',C);if(pl)pl.onclick=async()=>{const x=lire();try{await pontApi('ordre',{agent:'paul',texte:'Prépare ce mail de prospection pour '+(x.entreprise||'')+' <'+x.email+'>, sans l\'envoyer avant ma validation :\n\n'+mailTexte(x)});R.innerHTML='<span class="eqok">Confié à Paul dans WebRénov Équipe (en attente de ta validation).</span>';noterJournal('paul','Mail préparé pour '+(x.entreprise||x.email))}catch(e){R.innerHTML='<span class="eqko">'+esc(e.message)+'</span>'}};
+}
+
 /* ═══ 9. ÉCRAN DE L'ÉQUIPE ══════════════════════════════════════════════ */
 let _envEq=null;
 function racine(){
@@ -347,11 +441,11 @@ function racine(){
 function vueEquipe(){
   const R=racine();R.classList.add('on');clearInterval(_liveIv);_agentOuvert=null;
   const C=$('.cont',R);
-  C.innerHTML=`<div class="tete"><h1>👥 Mon équipe de 9 agents</h1><button class="x" id="eqAws" title="Machines AWS">☁️</button><button class="x" id="eqX">✕</button></div>
-   <p class="aide">Touche un agent pour lui parler, l'appeler ou lui confier une mission. Clipia supervise, Kiera répartit le travail. ${awsPret()?'<span class="eqok">● Machines AWS reliées</span>':''}</p>
+  C.innerHTML=`<div class="tete"><h1>👥 Mon équipe de 9 agents</h1><button class="x" id="eqMail" title="Mail de prospection">✉️</button><button class="x" id="eqWr" title="WebRénov Équipe">🔗</button><button class="x" id="eqAws" title="Machines AWS">☁️</button><button class="x" id="eqX">✕</button></div>
+   <p class="aide">Touche un agent pour lui parler, l'appeler ou lui confier une mission. Clipia supervise, Kiera répartit le travail. ${awsPret()?'<span class="eqok">● Machines AWS reliées</span> ':''}${pontPret()?'<span class="eqok">● WebRénov Équipe relié</span>':''}</p>
    <div class="eqg">${AGENTS9.map(a=>`<div class="eqc ${a.id==='clipia'?'chef':''}" data-ag="${a.id}">${visage(a,a.id==='clipia'?120:92)}<b class="n">${esc(a.nom)}</b><small>${esc(a.role)}</small>${ecranLive(a)}</div>`).join('')}</div>`;
   $('#eqX',C).onclick=()=>{R.classList.remove('on');finAppel()};
-  $('#eqAws',C).onclick=reglagesAws;
+  $('#eqAws',C).onclick=reglagesAws;$('#eqWr',C).onclick=vueWebrenov;$('#eqMail',C).onclick=()=>composerMail();
   $$('[data-live]',C).forEach(b=>b.onclick=e=>{e.stopPropagation();pageLive(b.dataset.live)});
   $$('[data-ag]',C).forEach(c=>c.onclick=()=>pageAgent(c.dataset.ag));
   majPoints();
@@ -435,5 +529,5 @@ setInterval(()=>{const p=document.getElementById('pReglages');if(!p||!p.childEle
   const d=document.createElement('div');d.id='eqRegl';d.innerHTML='<h3>📧 Boîte mail des agents</h3><div id="eqRM"></div><h3>🛡 Autorisations des agents</h3><div id="eqRA"></div><h3>☁️ Machines des agents (AWS)</h3><button class="btn" id="eqRAws">Relier le serveur des agents sur AWS</button>';
   p.appendChild(d);blocMail($('#eqRM',d));blocAutos($('#eqRA',d));$('#eqRAws',d).onclick=()=>{vueEquipe();reglagesAws()}},1500);
 
-window.PLUS=Object.assign(window.PLUS||{},{vueEquipe,pageAgent,pageLive,equipe:AGENTS9,memoire:{ajouter:memAjouter,retrouver:memRetrouver,contexte:memContexte}});
+window.PLUS=Object.assign(window.PLUS||{},{vueWebrenov,composerMail,vueEquipe,pageAgent,pageLive,equipe:AGENTS9,memoire:{ajouter:memAjouter,retrouver:memRetrouver,contexte:memContexte}});
 })();
