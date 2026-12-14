@@ -117,28 +117,29 @@ function environnement(cv,opts={}){
   let W=0,H=0,branches=[];
   const taille=()=>{W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
     branches=[];const R=Math.hypot(W,H)/2;let s=7;const al=()=>(s=(s*9301+49297)%233280)/233280;
-    for(let i=0;i<26;i++){const a=i/26*Math.PI*2+al()*.2,r0=R*(.22+al()*.08),seg=[];let x=Math.cos(a)*r0,y=Math.sin(a)*r0,ang=a,L=R*(.07+al()*.05);
+    for(let i=0;i<12;i++){const a=i/12*Math.PI*2+al()*.2,r0=R*(.22+al()*.08),seg=[];let x=Math.cos(a)*r0,y=Math.sin(a)*r0,ang=a,L=R*(.07+al()*.05);
       for(let k=0;k<6;k++){const nx=x+Math.cos(ang)*L,ny=y+Math.sin(ang)*L;seg.push([x,y,nx,ny,k]);
         if(al()<.55){const b=ang+(al()<.5?-1:1)*(.5+al()*.5),bl=L*.6;seg.push([nx,ny,nx+Math.cos(b)*bl,ny+Math.sin(b)*bl,k+.5])}
         x=nx;y=ny;ang+=(al()-.5)*.7;L*=.9}
       branches.push({seg,c:COUL[i%COUL.length],v:(i%2?1:-1)*(.02+al()*.03)})}};
   taille();addEventListener('resize',taille);
-  let t0=performance.now(),actif=true;
+  let t0=performance.now(),actif=true,lisse=0;
   const dessin=now=>{
     if(!cv.isConnected)return;requestAnimationFrame(dessin);
     if(!actif||(opts.visible&&!opts.visible()))return;
-    const t=(now-t0)/1000,niv=Math.max(0,Math.min(1,window._nivVoix!=null?window._nivVoix:(window.E&&E.parle?.35+.3*Math.sin(t*9):0)));
+    const t=(now-t0)/1000,brut=Math.max(0,Math.min(1,window._nivVoix!=null?window._nivVoix:(window.E&&E.parle?.45:0)));
+    lisse+=(brut-lisse)*.08;const niv=lisse;   /* niveau de voix lissé : aucun à-coup */
     g.clearRect(0,0,W,H);const cx=W/2,cy=H*(opts.cy||.42);
     g.lineCap='round';
     /* arborescences qui tournent lentement et poussent jusqu'aux bords */
+    /* 10.6 : moins de branches, traits fins, pousse continue (chaque segment s'allonge en douceur, plus d'apparition d'un coup) */
     for(const b of branches){
       g.save();g.translate(cx,cy);g.rotate(t*b.v);
-      const pousse=(Math.sin(t*.5+b.v*50)+1)/2*3+3+niv*2;
-      for(const s of b.seg){if(s[4]>pousse)continue;const al=.25+.35*(1-s[4]/7);
-        g.strokeStyle=b.c;g.globalAlpha=al*.45;g.lineWidth=4;g.beginPath();g.moveTo(s[0],s[1]);g.lineTo(s[2],s[3]);g.stroke();
-        g.globalAlpha=al;g.lineWidth=1.3;g.beginPath();g.moveTo(s[0],s[1]);g.lineTo(s[2],s[3]);g.stroke();
-        if(s[4]%1===0&&s[4]<pousse-1){g.globalAlpha=al;g.fillStyle=b.c;g.beginPath();g.arc(s[2],s[3],1.8,0,7);g.fill()}}
-      g.restore()}
+      const pousse=(Math.sin(t*.35+b.v*50)+1)/2*3+3+niv*1.5;
+      g.strokeStyle=b.c;g.globalAlpha=.5;g.lineWidth=1;g.beginPath();
+      for(const s of b.seg){const f=Math.max(0,Math.min(1,pousse-s[4]));if(f<=0)continue;
+        g.moveTo(s[0],s[1]);g.lineTo(s[0]+(s[2]-s[0])*f,s[1]+(s[3]-s[1])*f)}
+      g.stroke();g.restore()}
     /* anneaux qui tournent autour d'elle (comme la première page) */
     const R=Math.min(W,H);
     [[.30,1,'#42d7ff',[10,6]],[.36,-1.4,'#c86bff',[2,8]],[.43,.7,'#ff4fd8',[30,14]],[.52,-.5,'#7c5cff',[4,4]]].forEach(([r,v,c,dash],i)=>{
@@ -485,20 +486,22 @@ async function appliquerAutorisations(){
 }
 function blocMail(d,onValide){
   const c=mailCfg();
-  d.innerHTML=`<p class="doux">Tes agents (Paul surtout) écrivent et envoient tes mails de prospection et de suivi. <b>Une boîte mail est obligatoire</b> pour continuer.</p>
+  d.innerHTML=`<p class="doux">Tes agents (Paul surtout) écrivent et envoient tes mails de prospection et de suivi. Le mot de passe d'application est <b>facultatif</b> : sans lui, Clipia prépare le mail et ton appli mail l'envoie.</p>
    <div class="champ"><label>Ta messagerie</label><select id="mlF">${FOURNISSEURS_MAIL.map(([k,l])=>`<option value="${k}" ${c.fournisseur===k?'selected':''}>${l}</option>`).join('')}</select></div>
-   <div id="mlG" style="display:none"><button class="btn p" id="mlGo" type="button">Se connecter avec Google</button><p class="aide">Autorise Gmail (lecture et envoi). Rien ne part sans ta validation.</p></div>
+   <div id="mlG" style="display:none"><button class="btn p" id="mlGo" type="button">Se connecter avec Google</button><p class="aide">Facultatif : autorise Gmail (lecture et envoi). Sinon, ton appli mail envoie. Rien ne part sans ta validation.</p></div>
    <div class="champ"><label>Ton adresse mail</label><input id="mlA" type="email" placeholder="toi@exemple.fr" value="${esc(c.adresse)}" autocomplete="email"></div>
-   <div class="champ" id="mlPw"><label>Mot de passe d'application ou clé API (envoi)</label><input id="mlK" type="password" placeholder="mot de passe d'application" autocomplete="off"><span class="aide">Rangé dans ton 🔐 Coffre-fort. Les messageries demandent un « mot de passe d'application » (Outlook, Yahoo, iCloud…), pas ton mot de passe habituel.</span></div>
+   <div class="champ" id="mlPw"><label>Mot de passe d'application (facultatif)</label><input id="mlK" type="password" placeholder="mot de passe d'application" autocomplete="off"><span class="aide">Rangé dans ton 🔐 Coffre-fort. Les messageries demandent un « mot de passe d'application » (Outlook, Yahoo, iCloud…), pas ton mot de passe habituel.</span></div>
    <p class="aide" id="mlR">${c.ok?'<span class="ok">✓ Boîte mail reliée : '+esc(c.adresse)+'</span>':''}</p>`;
   const F=$('#mlF',d),G=$('#mlG',d),A=$('#mlA',d),K=$('#mlK',d),R=$('#mlR',d),PW=$('#mlPw',d);
   const majF=()=>{const g=F.value==='gmail';G.style.display=g?'block':'none';PW.style.display=g?'none':'block'};majF();F.onchange=majF;
-  const valider=()=>{const f=F.value,ad=A.value.trim();const tokG=(M.lire('goog.tok',null)||{});
-    const ok=/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(ad)&&(f==='gmail'?!!(tokG.t||tokG.email):K.value.trim().length>=8||!!M.lire('boiteMail',{}).cle);
-    if(ok){if(f!=='gmail'&&K.value.trim()){try{E.cles['mail_'+f]=K.value.trim();sauver()}catch(e){}}M.ecrire('boiteMail',{fournisseur:f,adresse:ad,ok:true,cle:f!=='gmail'});R.innerHTML='<span class="ok">✓ Boîte mail reliée : '+esc(ad)+'</span>'}
-    else R.innerHTML='<span class="ko">'+(f==='gmail'?'Connecte-toi avec Google et indique ton adresse.':'Indique ton adresse et le mot de passe d\'application.')+'</span>';
+  const valider=()=>{const f=F.value,ad=A.value.trim();
+    /* 10.6 : plus de blocage. Une adresse valable suffit ; sans mot de passe ni connexion Google, l'envoi passe par l'appli mail du téléphone. */
+    const ok=/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(ad);
+    if(ok){if(f!=='gmail'&&K.value.trim()){try{E.cles['mail_'+f]=K.value.trim();sauver()}catch(e){}}const cle=f!=='gmail'&&(!!K.value.trim()||!!M.lire('boiteMail',{}).cle);
+      M.ecrire('boiteMail',{fournisseur:f,adresse:ad,ok:true,cle,envoi:cle||(f==='gmail'&&M.lire('goog.tok',null))?'direct':'appli'});R.innerHTML='<span class="ok">✓ Boîte mail reliée : '+esc(ad)+'</span>'}
+    else R.innerHTML=ad?'<span class="aide">Vérifie l\'adresse (exemple : toi@gmail.com).</span>':'';
     onValide&&onValide(ok);return ok};
-  A.onchange=valider;K.onchange=valider;
+  A.onchange=valider;A.oninput=()=>{if(/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(A.value.trim()))valider()};K.onchange=valider;
   $('#mlGo',d).onclick=async()=>{try{if(window.Google&&Google.connecter)await Google.connecter();else toast('Connexion Google : ouvre Réglages → Google.')}catch(e){toast(esc(e.message))}setTimeout(()=>{const t=M.lire('goog.tok',{});if(t.email&&!A.value)A.value=t.email;valider()},1500)};
   return valider;
 }
@@ -510,26 +513,37 @@ function blocAutos(d){
   $$('[data-au]',d).forEach(c=>c.onclick=async()=>{const x=autosLire();x[c.dataset.au]=!x[c.dataset.au];M.ecrire('autorisations',x);c.classList.toggle('on',x[c.dataset.au]);c.setAttribute('aria-checked',x[c.dataset.au]);$(`[data-aut="${c.dataset.au}"]`,d).textContent=x[c.dataset.au]?'autorisé':'non autorisé';
     const m=await appliquerAutorisations();const R=$('#auR',d);if(R)R.textContent='Mode de contrôle : '+({prudent:'prudent',createur:'créateur',total:'contrôle total'}[m])+(window.PLUS&&PLUS.hubApi?'':' (appliqué dès que ton ordinateur sera relié)')});
 }
-/* deux étapes ajoutées dans l'installation, juste avant « Tout est prêt » */
+/* étapes ajoutées dans l'installation, juste avant « Tout est prêt » (10.6 : rien n'est bloquant) */
+const ETAPES_INST=[
+  {k:'compte',t:'🚀 Connecte-toi',dit:'Connecte-toi avec Google, Facebook ou X, et on lance l\'installation.'},
+  {k:'voix',t:'🗣 Ma voix',dit:'Choisis ma voix. Elles sont toutes libres et gratuites.'},
+  {k:'montage',t:'🎬 Montage vidéo',dit:'Coche tes logiciels de montage vidéo.'},
+  {k:'reseaux',t:'📲 Tes réseaux',dit:'Relie Facebook, TikTok et Instagram pour publier tes vidéos.'},
+  {k:'autos',t:'🛡 Autorisations',dit:'Choisis ce que tes agents peuvent faire sur ton ordinateur.'}];
 if(typeof assistant==='function'){
   const _as=assistant;
   assistant=function(n){
     const A=document.getElementById('assist');
-    const etape=M.lire('etapeEq',0);
-    if(n===6&&etape<2&&!window._eqDansAssist){
-      window._eqDansAssist=true;const k=etape===0?'mail':'autos';
+    const etape=M.lire('etapeInst',0);
+    if(n===6&&etape<ETAPES_INST.length&&!window._eqDansAssist){
+      window._eqDansAssist=true;const E_=ETAPES_INST[etape],k=E_.k;
       A.classList.add('on');
-      A.innerHTML=`<div class="prog">${Array.from({length:9},(_,i)=>`<i class="${i<=(k==='mail'?6:7)?'f':''}"></i>`).join('')}</div><h1>${k==='mail'?'📧 Ta boîte mail':'🛡 Autorisations'}</h1><div class="corps" id="eqEtape"></div><div class="pied"><button class="btn" id="aRet">Retour</button><button class="btn p" id="aSuiv">Suivant</button></div>`;
+      const tot=6+ETAPES_INST.length;
+      A.innerHTML=`<div class="prog">${Array.from({length:tot+1},(_,i)=>`<i class="${i<=6+etape?'f':''}"></i>`).join('')}</div><h1>${E_.t}</h1><div class="corps" id="eqEtape"></div><div class="pied"><button class="btn" id="aRet">Retour</button>${k==='compte'?'<button class="btn" id="aPasse">Passer</button>':''}<button class="btn p" id="aSuiv">Suivant</button></div>`;
       const corps=$('#eqEtape',A),suiv=$('#aSuiv',A);
-      if(k==='mail'){const v=blocMail(corps,ok=>{suiv.disabled=!ok;suiv.style.opacity=ok?1:.5});const ok0=mailCfg().ok;suiv.disabled=!ok0;suiv.style.opacity=ok0?1:.5;
-        suiv.onclick=()=>{if(!v())return toast('La boîte mail est obligatoire pour continuer.');M.ecrire('etapeEq',1);window._eqDansAssist=false;assistant(6)};
-        $('#aRet',A).onclick=()=>{window._eqDansAssist=false;_as(5)};
-        try{if(typeof parler==='function'&&E.voixActive)parler('Relie ta boîte mail : elle est obligatoire pour que tes agents envoient tes mails.')}catch(e){}}
-      else{blocAutos(corps);suiv.onclick=()=>{M.ecrire('etapeEq',2);window._eqDansAssist=false;_as(6)};$('#aRet',A).onclick=()=>{M.ecrire('etapeEq',0);window._eqDansAssist=false;assistant(6)};
-        try{if(typeof parler==='function'&&E.voixActive)parler('Choisis ce que tes agents peuvent faire : souris, clavier, ordinateur, logiciels.')}catch(e){}}
+      const aller=d=>{const x=Math.max(0,etape+d);M.ecrire('etapeInst',x);window._eqDansAssist=false;if(d<0&&etape===0)return _as(5);if(x>=ETAPES_INST.length){if(window.PLUS&&PLUS.installerMontage)PLUS.installerMontage();return _as(6)}assistant(6)};
+      suiv.onclick=()=>aller(1);$('#aRet',A).onclick=()=>aller(-1);const ps=$('#aPasse',A);if(ps)ps.onclick=()=>aller(1);
+      const P=window.PLUS||{};
+      if(k==='compte'&&P.blocCompte)P.blocCompte(corps,()=>aller(1));
+      else if(k==='voix'&&P.blocVoix)P.blocVoix(corps);
+      else if(k==='montage'&&P.blocMontage)P.blocMontage(corps);
+      else if(k==='reseaux'&&P.blocReseaux)P.blocReseaux(corps);
+      else if(k==='autos')blocAutos(corps);
+      else return aller(1);
+      try{if(typeof parler==='function'&&E.voixActive)parler(E_.dit)}catch(e){}
       return;
     }
-    if(n<6&&!window._eqDansAssist&&M.lire('etapeEq',0)>=2&&!mailCfg().ok)M.ecrire('etapeEq',0);
+    if(n<6&&!window._eqDansAssist)M.ecrire('etapeInst',0);
     return _as.apply(this,arguments);
   };
 }
@@ -600,5 +614,5 @@ function equiperBarrePrincipale(){
 }
 equiperBarrePrincipale();
 
-window.PLUS=Object.assign(window.PLUS||{},{vueWebrenov,composerMail,vueEquipe,pageAgent,pageLive,equipe:AGENTS9,dictee,brancherMicro,memoire:{ajouter:memAjouter,retrouver:memRetrouver,contexte:memContexte}});
+window.PLUS=Object.assign(window.PLUS||{},{blocMail,vueWebrenov,composerMail,vueEquipe,pageAgent,pageLive,equipe:AGENTS9,dictee,brancherMicro,memoire:{ajouter:memAjouter,retrouver:memRetrouver,contexte:memContexte}});
 })();

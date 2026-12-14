@@ -82,6 +82,7 @@ async function voixElevenReseau(texte){
 }
 let _audioEleven=null;window._numVoix=0;window._voixPerime=0;
 /* niveau réel de la voix (pour les lèvres et les ondes du décor) */
+window._branchNiveau=a=>brancherNiveau(a);
 function brancherNiveau(audio){
   try{const a=ac();if(!a||a.state!=='running')return;const src=a.createMediaElementSource(audio),an=a.createAnalyser();an.fftSize=512;src.connect(an);an.connect(a.destination);
     const buf=new Uint8Array(an.fftSize);const boucle=()=>{if(audio.paused||audio.ended){window._nivVoix=null;return}an.getByteTimeDomainData(buf);let q=0;for(const v of buf){const d=(v-128)/128;q+=d*d}window._nivVoix=Math.min(1,Math.sqrt(q/buf.length)*4.2);requestAnimationFrame(boucle)};
@@ -297,10 +298,10 @@ function nouvelArbre(t){
   const W=FOND.w,H=FOND.h,d=FOND.d,cote=FOND.cote=((FOND.cote||0)+1)%4;
   const [x,y,a]=cote===0?[W*(.15+.7*Math.random()),H+4,-Math.PI/2]:cote===1?[W+4,H*(.2+.6*Math.random()),Math.PI]:cote===2?[W*(.15+.7*Math.random()),-4,Math.PI/2]:[-4,H*(.2+.6*Math.random()),0];
   const hue=[265,195,160,320,220][FOND.nb=(FOND.nb||0)+1,FOND.nb%5],br=[];
-  const pousse=(x,y,a,len,g,t0)=>{const pts=[[x,y]],c=(Math.random()-.5)*.012,pas=3*d,n=Math.max(4,Math.round(len/pas));
+  const pousse=(x,y,a,len,g,t0)=>{const pts=[[x,y]],c=(Math.random()-.5)*.012,pas=5*d,n=Math.max(4,Math.round(len/pas));
     for(let i=1;i<=n;i++){a+=c;x+=Math.cos(a)*pas;y+=Math.sin(a)*pas;pts.push([x,y])}
-    br.push({pts,g,t0,dur:n*pas/(70*d)});
-    if(g<4)for(const f of [.4,.72]){const k=Math.round(n*f),s=Math.random()<.5?-1:1;pousse(pts[k][0],pts[k][1],a-c*(n-k)+s*(.45+Math.random()*.35),len*.62,g+1,t0+k*pas/(70*d))}};
+    br.push({pts,g,t0,dur:n*pas/(55*d)});
+    if(g<3)for(const f of [.4,.72]){const k=Math.round(n*f),s=Math.random()<.5?-1:1;pousse(pts[k][0],pts[k][1],a-c*(n-k)+s*(.45+Math.random()*.35),len*.62,g+1,t0+k*pas/(55*d))}};
   pousse(x,y,a,(110+Math.random()*80)*d,0,0);
   return{br,hue,ne:t,vie:9};
 }
@@ -322,7 +323,7 @@ function fondDessiner(now){
   const rubans=[[150,.22,.8,0],[275,.4,.6,2],[195,.58,.9,4],[320,.76,.7,1],[230,.9,.75,3]];
   for(const [hue,yb,vit,ph] of rubans){
     const yc=H*(yb+.05*Math.sin(t*.2*vit+ph));
-    for(let k=0;k<2;k++){
+    for(let k=0;k<(d<1?1:2);k++){
       x.beginPath();const amp=H*(.05+.03*k)*(1+NV*.9),ep=H*(.09+.03*Math.sin(t*.4+ph+k));
       for(let i=0;i<=32;i++){const px=i/32*W;const py=yc+Math.sin(i/32*6.283*(1.1+k*.3)+t*vit*.8+ph)*amp;i?x.lineTo(px,py):x.moveTo(px,py)}
       for(let i=32;i>=0;i--){const px=i/32*W;const py=yc+ep+Math.sin(i/32*6.283*(1.1+k*.3)+t*vit*.8+ph+.6)*amp;x.lineTo(px,py)}
@@ -341,16 +342,16 @@ function fondDessiner(now){
   }
   if(FOND.anneaux&&FOND.anneaux.length){const cx=W/2,cy=H*.34,R=Math.max(W,H)*.7;
     FOND.anneaux=FOND.anneaux.filter(a=>{a.r+=dt*180*d;const al=Math.max(0,1-a.r/R);x.strokeStyle=`hsla(${a.h},100%,70%,${al*.4})`;x.lineWidth=1.6*d;x.beginPath();x.arc(cx,cy,a.r,0,6.283);x.stroke();return al>0})}
-  /* arborescences : une nouvelle toutes les 0,9 s, poussée régulière, fondu doux */
-  FOND.tArb=(FOND.tArb||0)+dt;if(FOND.tArb>.9&&FOND.arbres.length<8){FOND.tArb=0;FOND.arbres.push(nouvelArbre(t))}
+  /* arborescences (10.6, plus fines et plus fluides) : 4 au plus, un seul trait fin, pointe interpolée au sous-pixel */
+  x.globalCompositeOperation='source-over';
+  FOND.tArb=(FOND.tArb||0)+dt;if(FOND.tArb>1.6&&FOND.arbres.length<4){FOND.tArb=0;FOND.arbres.push(nouvelArbre(t))}
   x.lineCap='round';x.lineJoin='round';
   FOND.arbres=FOND.arbres.filter(ar=>{
-    const age=t-ar.ne,fade=age<.4?age/.4:age>ar.vie-1.5?Math.max(0,(ar.vie-age)/1.5):1;
-    for(const b of ar.br){const p=(age-b.t0)/b.dur;if(p<=0)continue;const n=Math.min(b.pts.length,Math.max(2,Math.ceil(p*b.pts.length)));
-      x.beginPath();x.moveTo(b.pts[0][0],b.pts[0][1]);for(let i=1;i<n;i++)x.lineTo(b.pts[i][0],b.pts[i][1]);
-      x.strokeStyle=`hsla(${ar.hue},100%,60%,${.14*fade})`;x.lineWidth=Math.max(2,(7-b.g*1.3))*d;x.stroke();
-      x.strokeStyle=`hsla(${ar.hue+b.g*12},95%,${66+b.g*4}%,${(.62-b.g*.08)*fade})`;x.lineWidth=Math.max(.6,(2.4-b.g*.4))*d;x.stroke();
-      if(p<1){const q=b.pts[n-1];x.fillStyle=`hsla(${ar.hue},100%,82%,${fade})`;x.beginPath();x.arc(q[0],q[1],2*d,0,6.283);x.fill()}}
+    const age=t-ar.ne,fade=age<.8?age/.8:age>ar.vie-2?Math.max(0,(ar.vie-age)/2):1;
+    for(const b of ar.br){const p=(age-b.t0)/b.dur;if(p<=0)continue;const L=b.pts.length-1,f=Math.min(1,p)*L,n=Math.floor(f),r=f-n;
+      x.beginPath();x.moveTo(b.pts[0][0],b.pts[0][1]);for(let i=1;i<=n;i++)x.lineTo(b.pts[i][0],b.pts[i][1]);
+      if(n<L){const a=b.pts[n],c=b.pts[n+1];x.lineTo(a[0]+(c[0]-a[0])*r,a[1]+(c[1]-a[1])*r)}
+      x.strokeStyle=`hsla(${ar.hue+b.g*12},95%,${68+b.g*4}%,${(.55-b.g*.08)*fade})`;x.lineWidth=Math.max(.45,(1.5-b.g*.25))*d*2;x.stroke()}
     return age<ar.vie;
   });
   const intro=document.getElementById('introX10'),as=document.getElementById('assist');
@@ -687,9 +688,7 @@ let _visageIv=null;
 function animerVisage(cg){
   const f=cg.querySelector('img.face');let parlait=null,prochainCligne=Date.now()+2500;
   clearInterval(_visageIv);levres(cg.querySelector('.cadre'),cg);
-  {let oo=0,ph=0;const cad=cg.querySelector('.cadre');const b=()=>{if(!cg.isConnected)return;requestAnimationFrame(b);
-    const c=E.parle?cibleBouche()[0]:0;oo+=(c-oo)*.3;ph+=E.parle?.08:.015;
-    cg.style.transform=`translateY(${(-oo*6+Math.sin(ph*.5)*2).toFixed(1)}px) rotate(${(Math.sin(ph*.7)*(E.parle?2.4:.8)).toFixed(2)}deg) scale(${(1+oo*.03).toFixed(3)})`};requestAnimationFrame(b)}
+  /* 10.6 : plus de zoom ni de mouvement de tête (demande de Fab) : seules les lèvres bougent */
   _visageIv=setInterval(()=>{
     if(!cg.isConnected)return clearInterval(_visageIv);
     const p=!!E.parle;
@@ -998,6 +997,9 @@ const MCP_VITRINE=[
   {id:'elevenlabs',nom:'ElevenLabs',ico:'🗣',c:'#ffffff',d:'ta voix et ton super agent'},
   {id:'anythingmcp',nom:'AnythingMCP',ico:'🧩',c:'#42d7ff',d:'des dizaines d\'applis en un seul connecteur'},
   {id:'gmail',nom:'Gmail',ico:'✉️',c:'#ff5a4f',d:'lire, trier et répondre à tes mails'},
+  {id:'tiktok',nom:'TikTok',ico:'🎵',c:'#ff2b6a',d:'publier tes vidéos'},
+  {id:'instagram',nom:'Instagram',ico:'📸',c:'#ff4fd8',d:'publier tes Reels'},
+  {id:'facebook',nom:'Facebook',ico:'👍',c:'#3b82ff',d:'publier sur ta page'},
   {id:'agenda',nom:'Agenda',ico:'📅',c:'#4f8cff',d:'tes rendez-vous'},
   {id:'drive',nom:'Drive',ico:'📁',c:'#ffc94f',d:'tes documents'},
   {id:'github',nom:'GitHub',ico:'🐙',c:'#c9d4ff',d:'ton code et tes projets'},
@@ -1290,7 +1292,10 @@ if(typeof assistant==='function'){
    5 pages (~35 s) : accueil (vraie vidéo + slogan), l'équipe, ce qu'elle crée,
    partout + connecteurs, « prêt à créer ? ». Chaque phrase est dite séparément,
    avec sa propre intonation, et le texte s'allume mot à mot avec la voix.        */
-const CSS_U=`/* allègement : animations seulement en transform (GPU), plus de flou ni de filtres animés */
+const CSS_U=`/* 10.6 : Clipia reste normale — aucun zoom, aucune rotation de tête (grande Clipia, bulle, buste, agents) */
+.cg,.cg .cadre,.cg .cadre img,.cg .cadre video,.tpU,.tpU .cadre,.tpU .cadre img,#ciMini,#ciMini .rd,#ciMini img,#ciMini video,#ciBuste .cadre,#ciBuste .cadre img,#ciBuste .cadre video,.cl .vis,.cl .vis img,.cia .tete,.cia.actif .tete,.dicTete,.dicTete img,.eqin button.tete,.eqin button.tete>*{transform:none!important;scale:none!important;rotate:none!important}
+.cl .vis img,.tpU::after,.cg.parle .aur,.dicTete.on,.eqin button.tete.on{animation:none!important}
+/* allègement : animations seulement en transform (GPU), plus de flou ni de filtres animés */
 .cg .aur{filter:none;opacity:.5;will-change:transform}.cg .aur i{will-change:transform}.cg .aur i:nth-child(n+2){display:none}
 .cg .neons i,.cg .neons b{will-change:transform;filter:none!important;animation-name:ciTourne!important}
 .cg .neons i:nth-child(1){box-shadow:0 -6px 12px -6px #ff4fd8}.cg .neons i:nth-child(2){box-shadow:0 6px 12px -6px #42d7ff}
@@ -1357,12 +1362,7 @@ async function sceneU(html){
 function teteParlante(el){
   el.innerHTML='<div class="cadre"><img src="intro/face.jpg" alt=""></div>';el.classList.add('tpU');
   levres(el.querySelector('.cadre'),el);
-  let o=0,ph=Math.random()*6;
-  const b=()=>{if(!el.isConnected)return;requestAnimationFrame(b);
-    const c=E.parle?cibleBouche()[0]:0;o+=(c-o)*.35;ph+=E.parle?.09:.02;
-    const rz=Math.sin(ph*.7)*(E.parle?3.2:1.2),ty=-o*4+Math.sin(ph*.5)*1.5,sc=1+o*.035;
-    el.style.transform=`translateY(${ty.toFixed(1)}px) rotate(${rz.toFixed(2)}deg) scale(${sc.toFixed(3)})`};
-  requestAnimationFrame(b);return el;
+  return el; /* 10.6 : tête fixe, sans zoom */
 }
 /* position (en caractères) de la voix dans la phrase en cours */
 let _phraseU=null;
@@ -1468,11 +1468,14 @@ async function pageCreeU(j){
   go=false;
 }
 /* ── page 4 : partout + connecteurs ── */
+/* vraies icônes officielles (js/marques.js) à la place des émojis */
+const LOGO_ID={gmail:'gmail',agenda:'googlecalendar',drive:'googledrive',github:'github',notion:'notion',telegram:'telegram',shopify:'shopify',stripe:'stripe',elevenlabs:'elevenlabs',google:'google',facebook:'facebook',instagram:'instagram',tiktok:'tiktok',x:'x',whatsapp:'whatsapp',youtube:'youtube'};
+const logoVrai=id=>{const k=LOGO_ID[String(id||'').toLowerCase()];return k&&typeof logoMarque==='function'?logoMarque(k,16,true):''};
 async function pagePartoutU(j){
-  const M_=listeMcp().slice(0,8);
+  const M_=listeMcp().slice(0,10);
   const z=await sceneU(`<div class="uS">Partout avec toi</div><div class="uT">Téléphone, ordi, tablette</div>
     <div class="uRow" id="uOs">${OS.map(o=>`<div>${o[1]}<span>${o[0]}</span></div>`).join('')}</div>
-    <div class="uRow" id="uMcp">${M_.map(m=>`<div class="ch" style="--c:${m.c}">${m.ico} ${esc(m.nom)}</div>`).join('')}</div>
+    <div class="uRow" id="uMcp">${M_.map(m=>`<div class="ch" style="--c:${m.c}">${logoVrai(m.id)||m.ico} ${esc(m.nom)}</div>`).join('')}</div>
     <div style="display:flex;justify-content:center;margin-top:10px" id="uTp"></div>`);
   if(!z||j!==_jeton)return;const tp=z.querySelector('#uTp');tp.style.setProperty('--t','min(30vw,130px)');teteParlante(tp);
   const os=[...z.querySelectorAll('#uOs>div')],mc=[...z.querySelectorAll('#uMcp>div')];
