@@ -1,16 +1,12 @@
-12-13 21:05:01.124  1740  2232 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:03.208  1740  2193 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:07.590  1740  2232 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:11.450  1740  2193 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:13.748  3389  3560 D MediaCodec: keep callback message for reclaim
-12-13 21:05:14.774  1740  2597 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:15.724   522   575 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 1000ms for connection
-12-13 21:05:15.724   522   575 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 10997ms for connection
-12-13 21:05:15.724   522   575 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 20997ms for connection
-12-13 21:05:16.288  1740  2193 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:17.557  1740  2232 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:20.484  1740  2238 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:21.933  1740  2207 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:22.346  1740  2238 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:23.437  1740  2207 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:24.528  1740  2238 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-14 08:14:57.900  2753  3027 D MediaCodec: keep callback message for reclaim
+12-14 08:15:03.164  2753  2919 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-14 08:15:03.194  2753  2919 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-14 08:15:03.199  2753  2919 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-14 08:15:03.285  2753  5949 I MediaCodec: MediaCodec will operate in async mode
+12-14 08:15:03.288  2753  5949 D MediaCodec: flushMediametrics
+12-14 08:15:03.288  2753  5949 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 2819076
+12-14 08:15:03.291  2753  2919 D MediaCodec: keep callback message for reclaim
+12-14 08:15:12.120  2753  4435 D CCodecBufferChannel: [c2.goldfish.h264.decoder#746] MediaCodec discarded an unknown buffer
+12-14 08:15:12.123  2753  3027 D MediaCodec: keep callback message for reclaim
+12-14 08:15:16.533   522  1953 I ActivityManager: Process com.android.settings (pid 1047) has died: cch+55 CEM 
+12-14 08:15:20.425  2753  3027 D MediaCodec: keep callback message for reclaim
