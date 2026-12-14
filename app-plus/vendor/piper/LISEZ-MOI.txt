@@ -1,0 +1,7 @@
+Moteur de voix neuronale Piper dans le navigateur (hors ligne une fois la voix téléchargée).
+Paquet : @mintplex-labs/piper-tts-web 1.0.5 (licence MIT) + onnxruntime-web 1.18.0 (licence MIT),
+regroupés en un seul script par esbuild (piper.js, global PiperTTS).
+Au premier usage, il télécharge :
+ - le moteur ONNX (cdnjs onnxruntime-web 1.18.0) et le phonémiseur (jsdelivr @diffusionstudio/piper-wasm 1.0.0),
+ - la voix choisie (huggingface.co/diffusionstudio/piper-voices), gardée ensuite dans le stockage du navigateur (OPFS).
+Chaque voix a sa propre fiche (MODEL_CARD) avec sa licence.

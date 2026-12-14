@@ -451,6 +451,76 @@
    "flathub": "org.freecad.FreeCAD",
    "brew": "freecad",
    "mac_app": "FreeCAD"
+  },
+  {
+   "id": "losslesscut",
+   "nom": "LosslessCut",
+   "categories": [
+    "video"
+   ],
+   "role": "Couper et assembler des vidéos en quelques secondes, sans perte de qualité (idéal pour les clips réseaux sociaux)",
+   "licence": "GPL-2.0-only",
+   "site": "https://github.com/mifi/lossless-cut",
+   "winget": null,
+   "flathub": "no.mifi.losslesscut",
+   "brew": "losslesscut",
+   "mac_app": "LosslessCut"
+  },
+  {
+   "id": "olive",
+   "nom": "Olive",
+   "categories": [
+    "video"
+   ],
+   "role": "Montage vidéo non linéaire moderne (timeline, effets par nœuds)",
+   "licence": "GPL-3.0-only",
+   "site": "https://www.olivevideoeditor.org",
+   "winget": "OliveTeam.OliveVideoEditor",
+   "flathub": "org.olivevideoeditor.Olive",
+   "brew": null,
+   "mac_app": null
+  },
+  {
+   "id": "pitivi",
+   "nom": "Pitivi",
+   "categories": [
+    "video"
+   ],
+   "role": "Montage vidéo simple et clair (Linux)",
+   "licence": "LGPL-2.0-or-later",
+   "site": "https://www.pitivi.org",
+   "winget": null,
+   "flathub": "org.pitivi.Pitivi",
+   "brew": null,
+   "mac_app": null
+  },
+  {
+   "id": "flowblade",
+   "nom": "Flowblade",
+   "categories": [
+    "video"
+   ],
+   "role": "Montage vidéo rapide et précis (Linux)",
+   "licence": "GPL-3.0-or-later",
+   "site": "https://jliljebl.github.io/flowblade/",
+   "winget": null,
+   "flathub": "io.github.jliljebl.Flowblade",
+   "brew": null,
+   "mac_app": null
+  },
+  {
+   "id": "avidemux",
+   "nom": "Avidemux",
+   "categories": [
+    "video"
+   ],
+   "role": "Découpe, filtres et encodage vidéo simples",
+   "licence": "GPL-2.0-or-later",
+   "site": "https://avidemux.sourceforge.net",
+   "winget": "Avidemux.Avidemux",
+   "flathub": "org.avidemux.Avidemux",
+   "brew": null,
+   "mac_app": null
   }
  ],
  "android": [
