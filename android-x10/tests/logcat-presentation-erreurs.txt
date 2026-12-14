@@ -1,36 +1,19 @@
-12-14 10:23:24.795  1711  2269 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:30.934  1711  2157 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:32.619  1711  2147 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:33.890  1711  2131 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:35.275  1711  2156 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:35.984  1711  2157 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:37.961  1711  2142 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:38.194   523   576 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 1000ms for connection
-12-14 10:23:38.195   523   576 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 11000ms for connection
-12-14 10:23:38.195   523   576 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 21000ms for connection
-12-14 10:23:38.195   523   576 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.appsearchindexing.impl.AppSearchIndexUpdateJobService in 31000ms for connection
-12-14 10:23:38.373  3635  3733 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
-12-14 10:23:38.389  3635  4717 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3722243
-12-14 10:23:38.477  3635  4717 D CCodecBufferChannel: [c2.goldfish.h264.decoder#691] MediaCodec discarded an unknown buffer
-12-14 10:23:38.477  3635  4717 D CCodecBufferChannel: [c2.goldfish.h264.decoder#691] MediaCodec discarded an unknown buffer
-12-14 10:23:38.477  3635  4717 D CCodecBufferChannel: [c2.goldfish.h264.decoder#691] MediaCodec discarded an unknown buffer
-12-14 10:23:38.481  3635  3733 W cr_MediaCodecBridge: Codec released
-12-14 10:23:38.481  3635  4717 D MediaCodec: flushMediametrics
-12-14 10:23:38.492  3635  4717 D MediaCodec: flushMediametrics
-12-14 10:23:38.492  3635  4717 W MediaCodec: no metrics handle found
-12-14 10:23:39.367  1711  2157 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:39.638  3635  3748 D MediaCodec: keep callback message for reclaim
-12-14 10:23:40.147  1711  2142 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:41.253  1711  2156 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:41.855  1711  2157 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:42.986  1711  2142 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:43.596  1711  2147 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:43.919  1711  2156 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:44.594  1711  2142 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:44.944  1711  2156 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:45.342  1711  2142 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:45.965  1711  2147 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:46.727  1711  2157 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:47.473  1711  2142 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:48.018  1711  2157 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-14 10:23:48.736  1711  2147 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-14 10:58:43.904  1602  2714 I AiAiEcho: Settings changed for uri: content://settings/secure/dropbox:data_app_crash
+12-14 10:58:49.418  3560  3710 D MediaCodec: keep callback message for reclaim
+12-14 10:58:53.180  1705  3064 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-14 10:58:58.325  1705  2149 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-14 10:58:59.520  3560  3666 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-14 10:58:59.533  3560  4508 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3645443
+12-14 10:58:59.557  3560  4508 D CCodecBufferChannel: [c2.goldfish.h264.decoder#683] MediaCodec discarded an unknown buffer
+12-14 10:58:59.557  3560  4508 D CCodecBufferChannel: [c2.goldfish.h264.decoder#683] MediaCodec discarded an unknown buffer
+12-14 10:58:59.557  3560  4508 D CCodecBufferChannel: [c2.goldfish.h264.decoder#683] MediaCodec discarded an unknown buffer
+12-14 10:58:59.568  3560  3666 W cr_MediaCodecBridge: Codec released
+12-14 10:58:59.569  3560  4508 D MediaCodec: flushMediametrics
+12-14 10:58:59.573  3560  4508 D MediaCodec: flushMediametrics
+12-14 10:58:59.573  3560  4508 W MediaCodec: no metrics handle found
+12-14 10:59:00.003  1705  2172 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-14 10:59:00.243  3560  3710 D MediaCodec: keep callback message for reclaim
+12-14 10:59:03.433   516   569 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 1000ms for connection
+12-14 10:59:03.433   516   569 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 11000ms for connection
+12-14 10:59:03.433   516   569 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 21000ms for connection
+12-14 10:59:05.644  1705  2114 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
