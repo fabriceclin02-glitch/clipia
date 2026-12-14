@@ -139,7 +139,7 @@ const MONTAGE=[
   {id:'blender',hub:'blender',nom:'Blender (montage vidéo + 3D)',licence:'GPL-3.0',os:'Windows, Mac, Linux',role:'Éditeur vidéo intégré, animations 3D et effets.',site:'https://www.blender.org'},
   {id:'natron',hub:'natron',nom:'Natron',licence:'GPL-2.0',os:'Windows, Linux',role:'Effets spéciaux, fond vert, compositing.',site:'https://natrongithub.github.io'},
   {id:'avidemux',hub:'avidemux',nom:'Avidemux',licence:'GPL-2.0',os:'Windows, Mac, Linux',role:'Découpe, filtres et conversion simples.',site:'https://avidemux.sourceforge.net'},
-  {id:'pitivi',hub:'pitivi',nom:'Pitivi',licence:'LGPL-2.1',os:'Linux',role:'Montage clair et simple.',site:'https://www.pitivi.org'},
+  {id:'pitivi',hub:'pitivi',nom:'Pitivi',licence:'LGPL-2.0+',os:'Linux',role:'Montage clair et simple.',site:'https://www.pitivi.org'},
   {id:'flowblade',hub:'flowblade',nom:'Flowblade',licence:'GPL-3.0',os:'Linux',role:'Montage rapide et précis.',site:'https://jliljebl.github.io/flowblade/'},
   {id:'handbrake',hub:'handbrake',nom:'HandBrake',licence:'GPL-2.0',os:'Windows, Mac, Linux',role:'Convertir et compresser tes vidéos pour les réseaux.',site:'https://handbrake.fr'},
   {id:'obs',hub:'obs',nom:'OBS Studio',licence:'GPL-2.0',os:'Windows, Mac, Linux',role:'Filmer ton écran et faire des directs.',site:'https://obsproject.com'},
