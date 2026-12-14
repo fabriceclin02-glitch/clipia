@@ -1,0 +1,18 @@
+12-14 12:15:44.738  3208  4714 D CCodecBufferChannel: [c2.goldfish.h264.decoder#822] MediaCodec discarded an unknown buffer
+12-14 12:15:44.741  3208  4714 D CCodecBufferChannel: [c2.goldfish.h264.decoder#822] MediaCodec discarded an unknown buffer
+12-14 12:15:44.741  3208  3379 D MediaCodec: keep callback message for reclaim
+12-14 12:15:52.795  1653  1774 I AiAiEcho: Settings changed for uri: content://settings/secure/dropbox:data_app_crash
+12-14 12:15:52.808  3208  3359 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-14 12:15:52.812  3208  4730 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3284995
+12-14 12:15:52.916  3208  4730 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-14 12:15:52.924  3208  4730 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-14 12:15:52.933  3208  4730 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-14 12:15:52.934  3208  4730 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-14 12:15:52.934  3208  4730 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-14 12:15:52.934  3208  4730 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-14 12:15:52.934  3208  4730 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-14 12:15:52.934  3208  4730 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-14 12:15:53.025  3208  3359 W cr_MediaCodecBridge: Codec released
+12-14 12:15:53.027  3208  4730 D MediaCodec: flushMediametrics
+12-14 12:15:53.031  3208  4730 D MediaCodec: flushMediametrics
+12-14 12:15:53.039  3208  4730 W MediaCodec: no metrics handle found
