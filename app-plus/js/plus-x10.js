@@ -167,18 +167,20 @@ parler=(t,vx)=>{
   const cc=lireCC();vx=vx||{};
   if(vx.moteur==='navigateur'||(cc.voixMoteur!=='qwen'&&cc.voixMoteur!=='qwen-ligne')||(!E.voixActive&&!vx.force))return _parlerX10(t,vx);
   const texte=(typeof nettoyerParole==='function'?nettoyerParole(t):String(t)).replace(/[*#_`]/g,'');
+  const num=window._numVoix=(window._numVoix||0)+1;
   (async()=>{
     try{
       let blob;
       if(cc.voixMoteur==='qwen-ligne')blob=await qwenEnLigne(texte,cc.qwenVoixLigne);
       else{const r=await net(String(cc.qwenUrl).replace(/\/+$/,'')+'/v1/audio/speech',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({input:texte.slice(0,1500),voice:(vx.qwen)||cc.qwenVoix||'Serena',language:'French'}),binaire:true,delai:90000});
         if(!r.ok||!r.blob)throw new Error('qwen '+r.status);blob=r.blob}
+      if(num!==window._numVoix||(window._voixPerime||0)>=num)return;   /* déjà dit par la voix du téléphone */
       const r={blob};
       try{_audioQwen&&_audioQwen.pause()}catch(e){}
       const u=URL.createObjectURL(r.blob);_audioQwen=new Audio(u);E.parle=true;majEtat('Clipia parle…','att');
       _audioQwen.onended=_audioQwen.onerror=()=>{URL.revokeObjectURL(u);_audioQwen=null;finParole()};
       await _audioQwen.play();
-    }catch(e){if(!lireCC()._prevenu){ecrireCC({_prevenu:true});toast('Voix Qwen injoignable : voix d\'Android utilisée.')}_parlerX10(t,vx)}
+    }catch(e){if(num!==window._numVoix||(window._voixPerime||0)>=num)return;if(!lireCC()._prevenu){ecrireCC({_prevenu:true});toast('Voix Qwen injoignable : voix d\'Android utilisée.')}_parlerX10(t,vx)}
   })();
 };
 const _stopParoleX10=stopParole;
