@@ -546,6 +546,10 @@ public class MainActivity extends AppCompatActivity {
                     if (id != null && id.startsWith("chat:")) { paroleChat = false; versJs("window.__ttsDone&&window.__ttsDone()"); return; }
                     versJs("window.__clipiaVoix&&window.__clipiaVoix.paroleFin()");
                 }
+                @Override public void onRangeStart(String id, int debut, int fin, int trame) {
+                    if (id != null && (id.startsWith("synth:") || id.startsWith("chat:"))) return;
+                    versJs("window.__clipiaVoix&&window.__clipiaVoix.mot&&window.__clipiaVoix.mot(" + debut + ")");
+                }
                 @Override public void onError(String id) {
                     if (id != null && id.startsWith("synth:")) { synthTermine(id, false); return; }
                     if (id != null && id.startsWith("chat:")) { paroleChat = false; versJs("window.__ttsDone&&window.__ttsDone()"); return; }

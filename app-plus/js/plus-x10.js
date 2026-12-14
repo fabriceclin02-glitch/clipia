@@ -165,7 +165,7 @@ let _audioQwen=null;
 const _parlerX10=parler;
 parler=(t,vx)=>{
   const cc=lireCC();vx=vx||{};
-  if((cc.voixMoteur!=='qwen'&&cc.voixMoteur!=='qwen-ligne')||(!E.voixActive&&!vx.force))return _parlerX10(t,vx);
+  if(vx.moteur==='navigateur'||(cc.voixMoteur!=='qwen'&&cc.voixMoteur!=='qwen-ligne')||(!E.voixActive&&!vx.force))return _parlerX10(t,vx);
   const texte=(typeof nettoyerParole==='function'?nettoyerParole(t):String(t)).replace(/[*#_`]/g,'');
   (async()=>{
     try{

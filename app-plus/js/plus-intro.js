@@ -609,7 +609,7 @@ function gestesParole(cg,actif){
    - voix ElevenLabs : horodatage de chaque lettre (with-timestamps) → la bouche suit le texte exactement
    - autre voix : niveau sonore réel, sinon position estimée dans la phrase (repères de mots du navigateur)
    - expressions : coins de la bouche relevés (joie), abaissés (tristesse), d'un seul côté (moqueuse)… */
-const GEO_FACE={src:'intro/face.jpg',W:540,H:480,cx:271,ly:297,rx:35,haut:262,bas:380,ouv:14};
+const GEO_FACE={src:'intro/face.jpg',W:540,H:480,cx:271,ly:297,rx:35,haut:262,bas:380,ouv:22};
 const VISEMES=(()=>{const m={};const s=(l,o,w)=>[...l].forEach(c=>m[c]=[o,w]);
   s('aàâä',1,1);s('eéèêë',.62,1.08);s('iîïy',.38,1.12);s('oôö',.72,.76);s('uùûü',.42,.7);
   s('mbp',0,.95);s('fv',.14,1);s('lndtr',.34,1);s('kqgcx',.42,1);s('szçjh',.24,1.06);s('w',.4,.72);return m})();
@@ -631,8 +631,8 @@ function cibleBouche(){
   const P=window._parole;
   if(P&&P.texte){
     if(!P.t0)P.t0=performance.now();
-    const b=window._bordVoix;let pos=(performance.now()-P.t0)/1000*13.5;
-    if(b&&b.texte&&b.at>=P.t0-50&&P.texte.indexOf(b.texte.slice(0,20))>=0)pos=b.i+(performance.now()-b.at)/1000*13.5;
+    const cps=P.cps||13.5,b=window._bordVoix;let pos=(performance.now()-P.t0)/1000*cps;
+    if(b&&b.texte&&b.at>=P.t0-50&&P.texte.indexOf(b.texte.slice(0,20))>=0)pos=b.i+(performance.now()-b.at)/1000*cps*.6;
     const i=Math.floor(pos);if(i<P.texte.length){const f=pos-i,v1=visemeDe(P.texte[i]),v2=visemeDe(P.texte[i+1]);
       let o=v1[0]*(1-f*.5)+v2[0]*f*.5;const n=window._nivVoix;if(n!=null)o*=Math.min(1,.25+n*3);return[o,v1[1]]}
   }
@@ -1169,7 +1169,7 @@ async function allerPage(i){
   if(i>=PAGES.length)return terminerIntro();
   const o=overlay();
   o.querySelectorAll('.points i').forEach((p,k)=>p.classList.toggle('on',k===i));
-  const leg=o.querySelector('.legende');leg.textContent='';leg.style.visibility=i===0?'hidden':'visible';
+  const leg=o.querySelector('.legende');leg.textContent='';{const k=o.querySelector('.kara');if(k)k.innerHTML=''}leg.style.visibility=i===0?'hidden':'visible';
   o.querySelector('#inSuiv').textContent=i===PAGES.length-1?'Configurer ›':'Passer ›';
   try{await PAGES[i](j)}catch(e){console.warn(e)}
   if(j===_jeton)allerPage(i+1);
@@ -1177,8 +1177,8 @@ async function allerPage(i){
 function lancerIntro(){
   prechargerVoix(INTRO_TEXTES.concat(PETITS_TEXTES));
   const o=overlay();o.classList.add('on');fondStart(false);
-  o.innerHTML=`<div class="ih"><span class="marque"><i></i>Cyborg Clipia</span><span class="bt"><button id="inVoix">${guideVocal()?'🔊':'🔇'}</button><button id="inSuiv">Passer ›</button><button id="inFin" aria-label="Tout passer">✕</button></span></div>
-   <div class="scene"></div><div class="legende"></div><div class="points">${PAGES.map(()=>'<i></i>').join('')}</div>`;
+  o.innerHTML=`<div class="ih"><span class="marque"><i></i>Clipia X10 Ultra</span><span class="bt"><button id="inVoix">${guideVocal()?'🔊':'🔇'}</button><button id="inSuiv">Passer ›</button><button id="inFin" aria-label="Tout passer">✕</button></span></div>
+   <div class="scene"></div><div class="kara"></div><div class="legende" style="display:none"></div><div class="points">${PAGES.map(()=>'<i></i>').join('')}</div>`;
   o.querySelector('#inSuiv').onclick=()=>{_premierToucher=true;ac();allerPage(_page+1)};
   o.querySelector('#inFin').onclick=()=>terminerIntro();
   o.querySelector('#inVoix').onclick=e=>{const v=!guideVocal();M.ecrire('guideVocal',v);e.target.textContent=v?'🔊':'🔇';if(!v)taire()};
@@ -1278,6 +1278,194 @@ if(typeof assistant==='function'){
     try{guiderEtape(n)}catch(e){}return r};
 }
 
+/* ═══ PRÉSENTATION « ULTRA » (14 déc.) : courte, rapide, voix et texte synchronisés ═══
+   5 pages (~35 s) : accueil (vraie vidéo + slogan), l'équipe, ce qu'elle crée,
+   partout + connecteurs, « prêt à créer ? ». Chaque phrase est dite séparément,
+   avec sa propre intonation, et le texte s'allume mot à mot avec la voix.        */
+const CSS_U=`/* allègement : animations seulement en transform (GPU), plus de flou ni de filtres animés */
+.cg .aur{filter:none;opacity:.5;will-change:transform}.cg .aur i{will-change:transform}.cg .aur i:nth-child(n+2){display:none}
+.cg .neons i,.cg .neons b{will-change:transform;filter:none!important;animation-name:ciTourne!important}
+.cg .neons i:nth-child(1){box-shadow:0 -6px 12px -6px #ff4fd8}.cg .neons i:nth-child(2){box-shadow:0 6px 12px -6px #42d7ff}
+.cg.parle .aur{animation:none}
+#introX10 .cl .sat i svg{filter:none;will-change:transform}#introX10 .cl .vis img{animation:none}
+#introX10 .scene{transition:transform .2s ease-in,opacity .2s ease-in,filter .2s}
+#introX10 .scene.sortie{transform:scale(.9);opacity:0;filter:blur(6px)}
+#introX10 .scene.entree{animation:uIn .38s cubic-bezier(.2,1.4,.4,1)}
+@keyframes uIn{from{transform:scale(1.12);opacity:0;filter:blur(8px)}to{transform:none;opacity:1;filter:none}}
+#introX10 .kara{position:relative;z-index:6;margin:6px auto 2px;background:#070a24d9;border:1px solid #42d7ff55;border-radius:18px;padding:8px 14px!important;box-shadow:0 0 30px #000a,0 0 18px #42d7ff33;max-width:min(94vw,780px);min-height:2.6em;text-align:center;font-weight:800;font-size:clamp(20px,5.6vw,34px);line-height:1.25;padding:0 10px;text-shadow:0 2px 12px #000c}
+#introX10 .kara:empty{visibility:hidden}
+#introX10::before{content:"";position:absolute;inset:0;background:#05061a66;pointer-events:none;z-index:0}
+#introX10 .kara span{color:#ffffff40;transition:color .08s,text-shadow .08s;display:inline-block;margin:0 .14em}
+#introX10 .kara span.dit{color:#fff}
+#introX10 .kara span.now{color:#7ff3ff;text-shadow:0 0 14px #42d7ff,0 0 30px #7c5cff;transform:scale(1.08)}
+#introX10 .uT{font-size:clamp(28px,8vw,58px);font-weight:900;text-align:center;line-height:1.05;margin:8px 0 2px;background:linear-gradient(90deg,#7ff3ff,#c86bff,#ff4fd8,#7ff3ff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:uSlam .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes uSlam{from{transform:scale(1.8);opacity:0;filter:blur(10px)}}
+@keyframes uGrad{to{background-position:300% 0}}
+#introX10 .uS{font-size:12px;letter-spacing:3px;color:#9fdcff;text-transform:uppercase;text-align:center;margin-top:6px;animation:uSlam .4s ease-out}
+.tpU{position:relative;width:var(--t,120px);aspect-ratio:540/480;flex:0 0 auto;transition:transform .08s}
+.tpU .cadre{position:absolute;inset:0;overflow:hidden;border-radius:50%;-webkit-mask:radial-gradient(60% 66% at 50% 46%,#000 62%,transparent 76%);mask:radial-gradient(60% 66% at 50% 46%,#000 62%,transparent 76%)}
+.tpU .cadre img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tpU canvas.levres{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.tpU::after{content:"";position:absolute;inset:4%;border-radius:50%;border:2px solid #42d7ff;box-shadow:0 0 18px #42d7ff,inset 0 0 18px #7c5cff66;opacity:.75;animation:uAnneau 2.4s ease-in-out infinite}
+@keyframes uAnneau{50%{transform:scale(1.06);opacity:1}}
+.uEq{position:relative;width:min(92vw,520px,52vh);aspect-ratio:1;margin:6px auto 0}
+.uEq .centre{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);--t:min(40vw,200px,22vh)}
+.uEq .ag{position:absolute;width:19%;aspect-ratio:1;transform:translate(-50%,-50%) scale(0);transition:transform .32s cubic-bezier(.2,1.7,.4,1)}
+.uEq .ag.on{transform:translate(-50%,-50%) scale(1)}
+.uEq .ag b{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:12px;white-space:nowrap;color:#fff;text-shadow:0 0 6px #000}
+.uMont{position:relative;width:min(92vw,520px);height:min(44vh,330px);margin:8px auto 0;perspective:900px}
+.uMont .c{position:absolute;inset:0;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:clamp(22px,6vw,36px);font-weight:900;color:#fff;background:radial-gradient(120% 90% at 30% 20%,var(--c) 0%,#14123a 70%);border:2px solid var(--c);box-shadow:0 0 40px color-mix(in srgb,var(--c) 55%,transparent);transform:rotateY(80deg) scale(.8);opacity:0;transition:transform .28s cubic-bezier(.2,1.4,.4,1),opacity .2s}
+.uMont .c.on{transform:none;opacity:1}.uMont .c.out{transform:rotateY(-80deg) scale(.8);opacity:0}
+.uMont .c i{font-style:normal;font-size:clamp(64px,18vw,120px);filter:drop-shadow(0 6px 18px #000a)}
+.uMont .cpt{position:absolute;right:12px;bottom:10px;font-size:13px;font-weight:700;color:#ffffffaa}
+.uRow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px auto 0;max-width:min(94vw,640px)}
+.uRow>div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700;transform:scale(0);transition:transform .3s cubic-bezier(.2,1.8,.4,1)}
+.uRow>div.on{transform:none}.uRow svg{width:clamp(34px,10vw,52px);height:clamp(34px,10vw,52px)}
+.uRow .ch{padding:8px 12px;border-radius:999px;background:#11153a;border:1.5px solid var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 50%,transparent);font-size:14px;flex-direction:row}
+.uCta{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:10px}
+.uCta button{border:0;border-radius:999px;font:inherit;font-weight:900;cursor:pointer}
+.uCta .go{font-size:clamp(20px,5.6vw,28px);padding:16px 38px;color:#fff;background:linear-gradient(135deg,#42d7ff,#7c5cff,#ff4fd8);box-shadow:0 0 30px #7c5cffaa,0 0 60px #ff4fd855;animation:uPulse 1.1s ease-in-out infinite}
+@keyframes uPulse{50%{transform:scale(1.07);box-shadow:0 0 44px #42d7ffcc,0 0 90px #ff4fd888}}
+.uCta .fo{font-size:16px;padding:11px 24px;color:#eef0ff;background:#11153acc;border:1.5px solid #42d7ff}
+.uCta .np{background:none;color:#9aa6d8;font-size:13px;font-weight:500;text-decoration:underline}
+.uFlash{position:fixed;inset:0;z-index:262;pointer-events:none;background:radial-gradient(circle at 50% 45%,#7ff3ff88,transparent 60%);animation:uFl .35s ease-out forwards}
+@keyframes uFl{from{opacity:1}to{opacity:0}}`;
+{const st=document.createElement('style');st.textContent=CSS_U;document.head.appendChild(st)}
+
+/* son de passage court (0,35 s) */
+function sonSwoosh(){const a=ac();if(!a)return;const t0=a.currentTime,d=.35;
+  try{const n=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=n.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;
+    const s=a.createBufferSource();s.buffer=n;const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=2;f.frequency.setValueAtTime(400,t0);f.frequency.exponentialRampToValueAtTime(4200,t0+d);
+    const g=a.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.16,t0+d*.3);g.gain.exponentialRampToValueAtTime(.001,t0+d);s.connect(f).connect(g).connect(a.destination);s.start(t0);s.stop(t0+d)}catch(e){}}
+async function sceneU(html){
+  const z=document.querySelector('#introX10 .scene');if(!z)return z;
+  z.classList.add('sortie');await attente(170);
+  z.innerHTML=html;z.classList.remove('sortie','entree');void z.offsetWidth;z.classList.add('entree');
+  sonSwoosh();const f=document.createElement('div');f.className='uFlash';document.body.appendChild(f);setTimeout(()=>f.remove(),400);
+  return z;
+}
+/* visage parlant (même image que la vidéo) avec lèvres + mouvements de tête */
+function teteParlante(el){
+  el.innerHTML='<div class="cadre"><img src="intro/face.jpg" alt=""></div>';el.classList.add('tpU');
+  levres(el.querySelector('.cadre'),el);
+  let o=0,ph=Math.random()*6;
+  const b=()=>{if(!el.isConnected)return;requestAnimationFrame(b);
+    const c=E.parle?cibleBouche()[0]:0;o+=(c-o)*.35;ph+=E.parle?.09:.02;
+    const rz=Math.sin(ph*.7)*(E.parle?3.2:1.2),ty=-o*4+Math.sin(ph*.5)*1.5,sc=1+o*.035;
+    el.style.transform=`translateY(${ty.toFixed(1)}px) rotate(${rz.toFixed(2)}deg) scale(${sc.toFixed(3)})`};
+  requestAnimationFrame(b);return el;
+}
+/* position (en caractères) de la voix dans la phrase en cours */
+let _phraseU=null;
+function posU(){const P=_phraseU;if(!P||!P.t0)return -1;
+  const b=window._bordVoix,now=performance.now();
+  if(b&&b.at>=P.t0-50&&b.texte&&P.texte.indexOf(b.texte.slice(0,16))>=0)return b.i+(now-b.at)/1000*P.cps*.6;
+  return (now-P.t0)/1000*P.cps;
+}
+/* karaoké : chaque mot s'allume quand il est dit */
+function karaoke(t){
+  const k=document.querySelector('#introX10 .kara');if(!k)return;
+  let i=0;k.innerHTML=t.split(/\s+/).map(m=>{const d=i;i+=m.length+1;return `<span data-d="${d}" data-f="${i-1}">${esc(m)}</span>`}).join(' ');
+  const sp=[...k.children];
+  const b=()=>{if(!k.isConnected||_phraseU===null||_phraseU.texte!==t)return;requestAnimationFrame(b);
+    const p=posU();sp.forEach(s=>{const d=+s.dataset.d,f=+s.dataset.f;s.classList.toggle('dit',p>=f);s.classList.toggle('now',p>=d-1&&p<f)})};
+  requestAnimationFrame(b);
+}
+/* dit une phrase avec sa propre intonation ; voix du téléphone ou du navigateur (gratuite) */
+function phrase(t,o={}){
+  const j=++_jetonDire,h=o.h||1.08,v=o.v||1.18,cps=14.5*v;
+  try{appliquerEmotion(o.emo||emotionDe(t))}catch(e){}
+  _phraseU={texte:t,t0:0,cps};karaoke(t);
+  return new Promise(res=>{
+    let fini=false,dem=false;const fin=()=>{if(fini)return;fini=true;clearInterval(iv);clearTimeout(tm);
+      const k=document.querySelector('#introX10 .kara');if(k)k.querySelectorAll('span').forEach(s=>{s.classList.add('dit');s.classList.remove('now')});res()};
+    const debut=performance.now();
+    if(!guideVocal()){_phraseU.t0=debut;window._parole={texte:t,t0:debut,cps};setTimeout(fin,Math.max(900,t.length/cps*1000+250));var iv=0,tm=0;return}
+    try{parler(t,{force:true,moteur:'navigateur',hauteur:h,vitesse:v})}catch(e){}
+    if(window._parole)window._parole.cps=cps;
+    var iv=setInterval(()=>{
+      if(j!==_jetonDire)return fin();
+      if(E.parle&&!dem){dem=true;_phraseU.t0=performance.now();if(window._parole)window._parole.t0=_phraseU.t0}
+      else if(!E.parle&&dem)return fin();
+      else if(!dem&&performance.now()-debut>2500){_phraseU.t0=debut;dem=true;setTimeout(fin,t.length/cps*1000)}
+    },40);
+    var tm=setTimeout(fin,t.length/cps*1000+6000);
+  });
+}
+async function phrases(j,L){for(const x of L){if(j!==_jeton)return false;if(x.avant)try{x.avant()}catch(e){}await phrase(x.t,x);if(j!==_jeton)return false;await attente(x.p||90)}return true}
+
+/* ── page 1 : la vraie vidéo, puis le visage qui dit le slogan ── */
+async function pageAccueilU(j){
+  const zone=document.querySelector('#introX10 .scene');miniOff();
+  zone.innerHTML=clipiaGrande();
+  const cg=zone.querySelector('.cg'),tour=cg.querySelector('video.tour'),prof=cg.querySelector('img.fixe');poser(cg,'repos');
+  if(!_premierToucher&&!NATIF){
+    const b=document.createElement('button');b.className='toucher';b.textContent='▶ Rencontrer Clipia';zone.appendChild(b);
+    await new Promise(r=>b.onclick=()=>{_premierToucher=true;ac();b.remove();r()});
+  }
+  _premierToucher=true;if(j!==_jeton)return;
+  let lue=false;try{tour.currentTime=0;tour.muted=!guideVocal();await tour.play();lue=true}catch(e){try{tour.muted=true;await tour.play();lue=true}catch(e2){}}
+  if(lue)await new Promise(r=>{let ok=false;const fin=()=>{if(!ok){ok=true;r()}};tour.onended=fin;tour.onerror=fin;setTimeout(fin,(tour.duration>0?tour.duration:6.9)*1000+800);
+    const sur=()=>{if(j!==_jeton)return fin();if(!tour.paused&&!tour.ended)requestAnimationFrame(sur)};requestAnimationFrame(sur)});
+  if(j!==_jeton)return;
+  cg.querySelector('img.face').style.opacity=1;prof.style.opacity=0;tour.style.opacity=0;animerVisage(cg);cg.dataset.libre='1';
+  const t=document.createElement('div');t.className='uT';t.style.visibility='hidden';t.textContent=SLOGAN;zone.appendChild(t);
+  await phrases(j,[{t:'Tu l\'imagines ?',h:1.18,v:1.12,emo:'surprise',p:40},
+                   {t:'Clipia le crée !',h:1.26,v:1.12,emo:'joie',avant:()=>{t.style.visibility='visible';t.style.animation='none';void t.offsetWidth;t.style.animation='';sonDing()},p:250}]);
+}
+/* ── page 2 : l'équipe des 9 agents qui jaillit autour de Clipia ── */
+async function pageEquipeU(j){
+  const A=(window.PLUS&&PLUS.equipe)||[{nom:'Kiera',c:'#c86bff'},{nom:'Atlas',c:'#f59e0b'},{nom:'Hugo',c:'#0ea5e9'},{nom:'Inès',c:'#ec4899'},{nom:'Léo',c:'#f97316'},{nom:'Nina',c:'#22c55e'},{nom:'Paul',c:'#eab308'},{nom:'Camille',c:'#ef4444'}];
+  const L=A.filter(a=>a.id!=='clipia').slice(0,8);
+  const z=await sceneU(`<div class="uS">Ton équipe</div><div class="uT">9 agents experts</div>
+    <div class="uEq"><div class="centre" id="uC"></div>${L.map((a,i)=>{const an=i/L.length*Math.PI*2-Math.PI/2;return `<div class="ag" style="left:${50+40*Math.cos(an)}%;top:${50+40*Math.sin(an)}%">${clipiaAgent(a.c)}<b>${esc(a.nom)}</b></div>`}).join('')}</div>`);
+  if(!z||j!==_jeton)return;teteParlante(z.querySelector('#uC'));
+  const ags=[...z.querySelectorAll('.ag')];
+  const pop=async()=>{for(let i=0;i<ags.length;i++){if(j!==_jeton)return;ags[i].classList.add('on');sonPop(i%5);await attente(150)}};
+  pop();
+  await phrases(j,[{t:'Voici ton équipe : neuf agents experts.',h:1.06,v:1.2,p:60},{t:'Ils travaillent pour toi, jour et nuit !',h:1.16,v:1.22,emo:'joie',p:200}]);
+}
+/* ── page 3 : tout ce qu'ils créent, en cartes qui défilent vite ── */
+const CREA=[['🌐','Sites web','#42d7ff'],['📱','Applis','#7c5cff'],['🎨','Logos','#ff4fd8'],['🎬','Vidéos','#ff6b6b'],['🎵','Musique','#43e6a8'],['📧','Prospection','#ffc94f'],['🧾','Devis','#4fe0d0']];
+async function pageCreeU(j){
+  const z=await sceneU(`<div class="uS">Ce qu'ils créent</div><div class="uMont">${CREA.map(c=>`<div class="c" style="--c:${c[2]}"><i>${c[0]}</i>${esc(c[1])}</div>`).join('')}<div class="cpt"></div></div>
+    <div style="position:absolute;right:10px;top:4px" id="uTp"></div>`);
+  if(!z||j!==_jeton)return;const tp=z.querySelector('#uTp');tp.style.setProperty('--t','min(24vw,110px)');teteParlante(tp);
+  const C=[...z.querySelectorAll('.uMont .c')],cpt=z.querySelector('.cpt');let k=-1,go=true;
+  const tourne=async()=>{while(go&&j===_jeton){if(k>=0)C[k%C.length].classList.replace('on','out');k++;const c=C[k%C.length];c.classList.remove('out');c.classList.add('on');cpt.textContent=(k%C.length+1)+' / '+C.length;sonBulle();await attente(620);if(k>=C.length-1&&!go)break}};
+  tourne();
+  await phrases(j,[{t:'Des sites, des applis, des logos,',h:1.1,v:1.24,p:30},{t:'des vidéos et de la musique.',h:1.02,v:1.22,p:60},{t:'Tout ce que tu imagines, en quelques minutes !',h:1.18,v:1.16,emo:'joie',p:150}]);
+  go=false;
+}
+/* ── page 4 : partout + connecteurs ── */
+async function pagePartoutU(j){
+  const M_=listeMcp().slice(0,8);
+  const z=await sceneU(`<div class="uS">Partout avec toi</div><div class="uT">Téléphone, ordi, tablette</div>
+    <div class="uRow" id="uOs">${OS.map(o=>`<div>${o[1]}<span>${o[0]}</span></div>`).join('')}</div>
+    <div class="uRow" id="uMcp">${M_.map(m=>`<div class="ch" style="--c:${m.c}">${m.ico} ${esc(m.nom)}</div>`).join('')}</div>
+    <div style="display:flex;justify-content:center;margin-top:10px" id="uTp"></div>`);
+  if(!z||j!==_jeton)return;const tp=z.querySelector('#uTp');tp.style.setProperty('--t','min(30vw,130px)');teteParlante(tp);
+  const os=[...z.querySelectorAll('#uOs>div')],mc=[...z.querySelectorAll('#uMcp>div')];
+  const vague=async(L,ms)=>{for(let i=0;i<L.length;i++){if(j!==_jeton)return;L[i].classList.add('on');sonPop(i%5);await attente(ms)}};
+  await phrases(j,[{t:'Sur ton téléphone, ton ordi, partout.',h:1.06,v:1.22,avant:()=>vague(os,170),p:40},{t:'Et branchée à toutes tes applis !',h:1.16,v:1.2,emo:'joie',avant:()=>vague(mc,120),p:200}]);
+}
+/* ── page 5 : prêt à créer ? ── */
+async function pageGoU(j){
+  const z=await sceneU(`<div style="display:flex;justify-content:center;margin-top:4px" id="uTp"></div><div class="uT">Prêt à créer ?</div><div class="uS">${esc(SLOGAN)}</div>
+    <div class="uCta"><button class="go" id="uGo">🚀 Commencer</button><button class="fo" id="uFo">💳 Voir les formules</button><button class="np" id="uNp">Ne plus afficher la présentation au lancement</button></div>`);
+  if(!z||j!==_jeton)return;const tp=z.querySelector('#uTp');tp.style.setProperty('--t','min(46vw,220px)');teteParlante(tp);
+  let choisi=false;
+  z.querySelector('#uGo').onclick=()=>{choisi=true;terminerIntro()};
+  z.querySelector('#uFo').onclick=()=>{choisi=true;terminerIntro();const o=(window.OUTILS_PLUS||[]).find(x=>x.id==='abonnement');if(o)setTimeout(()=>o.ouvrir(),300)};
+  z.querySelector('#uNp').onclick=e=>{M.ecrire('introLancement',false);e.target.textContent='✓ Elle ne s\'affichera plus (Menu → Revoir la présentation).'};
+  await phrases(j,[{t:'Alors, prêt à créer ?',h:1.22,v:1.12,emo:'surprise',p:60},{t:'C\'est parti !',h:1.28,v:1.14,emo:'joie',p:100}]);
+  for(let i=0;i<120&&j===_jeton&&!choisi;i++)await attente(100);
+  if(j===_jeton&&!choisi)terminerIntro();
+}
+PAGES.length=0;PAGES.push(pageAccueilU,pageEquipeU,pageCreeU,pagePartoutU,pageGoU);
+/* téléphone : repères de mots de la voix Android (onRangeStart) pour la synchro */
+if(NATIF&&window.__clipiaVoix)window.__clipiaVoix.mot=(s)=>{window._bordVoix={texte:(window._parole&&window._parole.texte)||'',i:+s||0,at:performance.now()}};
+
 /* ═══ DÉMARRAGE ════════════════════════════════════════════════════════════ */
 if(window.OUTILS_PLUS&&!OUTILS_PLUS.some(o=>o.id==='intro')){
   OUTILS_PLUS.splice(1,0,{id:'superAgentEl',ico:'🤖',nom:'Super agent ElevenLabs',ouvrir:()=>ouvrirSuperAgent()});
@@ -1287,7 +1475,8 @@ if(window.OUTILS_PLUS&&!OUTILS_PLUS.some(o=>o.id==='intro')){
 window.PLUS=Object.assign(window.PLUS||{},{lancerIntro,terminerIntro,guiderEtape,allerPage,voixEleven,ouvrirSuperAgent,blocEleven,bandeauMcp});
 {
   const q=new URLSearchParams(location.search);
-  if(q.has('intro')||!M.lire('introVue',false))lancerIntro();
+  let dejaCetteSession=false;try{dejaCetteSession=!!sessionStorage.getItem('clipia.introSession')}catch(e){}
+  if(q.has('intro')||(!dejaCetteSession&&M.lire('introLancement',true))){try{sessionStorage.setItem('clipia.introSession','1')}catch(e){}lancerIntro()}
 }
 
 })();

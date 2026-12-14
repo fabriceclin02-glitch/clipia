@@ -27,8 +27,8 @@ android {
         minSdk 24
         // Version Play Store (gradle bundlePlay -PplayStore) : Google exige Android 16 (API 36) depuis le 31 août 2026.
         targetSdk project.hasProperty('playStore') ? 36 : 34
-        versionCode 105000
-        versionName "10.5.0"
+        versionCode 105001
+        versionName "10.5.1"
         resConfigs "fr", "en"
     }
 
