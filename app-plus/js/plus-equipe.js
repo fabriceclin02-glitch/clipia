@@ -93,6 +93,9 @@ body.envCreer #pCreer{background:transparent}
 .eqex{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
 .eqex button{flex:0 0 auto;border:1px solid #42d7ff66;background:#0b0f2ecc;color:#cfefff;border-radius:999px;padding:7px 12px;font-size:13px}
 .eqin{display:flex;gap:8px;align-items:flex-end}
+.eqpj{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;white-space:normal;align-items:flex-start}.eqpj img{max-width:120px;max-height:120px;border-radius:10px;display:block}
+.eqpjA{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.eqpjA:empty{display:none}
+.eqpjC{display:inline-block;height:auto;line-height:1.3;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:4px 10px;border-radius:999px;background:#11153a;border:1px solid #2b3a7a;font-size:12.5px;cursor:pointer}.eqpjC a{color:#7ff3ff}
 .eqin textarea{flex:1;min-height:46px;max-height:140px;border-radius:16px;border:1px solid #2b3a7a;background:#0b0f2e;color:#eef0ff;padding:11px 13px;font:inherit;font-size:15px;resize:none}
 .eqin button{width:46px;height:46px;border-radius:50%;border:1px solid #2b3a7a;background:#0b0f2ecc;color:#fff;font-size:19px;flex:0 0 auto}
 .eqin button.p{background:linear-gradient(135deg,#42d7ff,#7c5cff);border:0}.eqin button.rec{background:#ff5c7a;animation:eqP .6s infinite alternate}
@@ -158,16 +161,18 @@ environnement(env,{visible:surEnv,cy:.40});
 setInterval(()=>{const on=surEnv();env.classList.toggle('on',on);document.body.classList.toggle('envCreer',on&&vueOn('v-creer'))},400);
 
 /* ═══ 4. SERVEUR DES AGENTS SUR AWS (Clipia serveur : adresse https + code d'accès) ═══ */
-const awsCfg=()=>Object.assign({url:'',code:''},M.lire('agentsAws',{}));
-const awsPret=()=>{const c=awsCfg();return !!(c.url&&c.code)};
-const awsUrl=p=>awsCfg().url.replace(/\/+$/,'')+p;
-async function awsJson(p){const r=await net(awsUrl(p),{headers:{authorization:'Bearer '+awsCfg().code},delai:20000});if(!r.ok)throw new Error(r.status===401?'Code d\'accès refusé par le serveur AWS.':'Serveur AWS : erreur '+r.status);return JSON.parse(r.texte||'{}')}
+/* 10.6 : chaque agent peut avoir SA machine (M 'agentsAws.<id>') ; sinon il utilise le serveur commun */
+const awsPropre=ag=>{const c=ag?M.lire('agentsAws.'+ag,{}):{};return !!(c&&c.url&&c.code)};
+const awsCfg=ag=>Object.assign({url:'',code:''},awsPropre(ag)?M.lire('agentsAws.'+ag,{}):M.lire('agentsAws',{}));
+const awsPret=ag=>{const c=awsCfg(ag);return !!(c.url&&c.code)};
+const awsUrl=(p,ag)=>awsCfg(ag).url.replace(/\/+$/,'')+p;
+async function awsJson(p,ag){const r=await net(awsUrl(p,ag),{headers:{authorization:'Bearer '+awsCfg(ag).code},delai:20000});if(!r.ok)throw new Error(r.status===401?'Code d\'accès refusé par le serveur AWS.':'Serveur AWS : erreur '+r.status);return JSON.parse(r.texte||'{}')}
 /* mission envoyée au serveur : flux SSE (navigateur) ou réponse entière (APK) */
-async function awsMission(objectif,surEvt){
-  const corps=JSON.stringify({objectif,projet:'clipia-x10'});const h={'content-type':'application/json',authorization:'Bearer '+awsCfg().code};
+async function awsMission(objectif,surEvt,ag){
+  const corps=JSON.stringify({objectif,projet:'clipia-x10'});const h={'content-type':'application/json',authorization:'Bearer '+awsCfg(ag).code};
   const lire=txt=>{for(const l of String(txt).split('\n')){if(!l.startsWith('data:'))continue;try{surEvt(JSON.parse(l.slice(5)))}catch(e){}}};
-  if(NATIF&&NATIF.http){const r=await net(awsUrl('/api/autonome'),{method:'POST',headers:h,body:corps,delai:900000});if(!r.ok)throw new Error('Serveur AWS : erreur '+r.status);lire(r.texte);return}
-  const r=await fetch(awsUrl('/api/autonome'),{method:'POST',headers:h,body:corps});if(!r.ok||!r.body)throw new Error('Serveur AWS : erreur '+r.status);
+  if(NATIF&&NATIF.http){const r=await net(awsUrl('/api/autonome',ag),{method:'POST',headers:h,body:corps,delai:900000});if(!r.ok)throw new Error('Serveur AWS : erreur '+r.status);lire(r.texte);return}
+  const r=await fetch(awsUrl('/api/autonome',ag),{method:'POST',headers:h,body:corps});if(!r.ok||!r.body)throw new Error('Serveur AWS : erreur '+r.status);
   const rd=r.body.getReader(),dec=new TextDecoder();let reste='';
   for(;;){const {value,done}=await rd.read();if(done)break;reste+=dec.decode(value,{stream:true});const i=reste.lastIndexOf('\n\n');if(i>=0){lire(reste.slice(0,i));reste=reste.slice(i+2)}}
   if(reste)lire(reste);
@@ -242,6 +247,28 @@ function repartir(plan){
 }
 
 let _agentOuvert=null,_appel=false;
+/* ═══ PIÈCES JOINTES (10.6) : documents, photos, vidéos, sons… envoyés aux agents ═══ */
+const icoPj=t=>/^image\//.test(t)?'🖼':/^video\//.test(t)?'🎬':/^audio\//.test(t)?'🎵':/pdf/.test(t)?'📕':'📄';
+const taillePj=n=>n>1e6?(n/1e6).toFixed(1)+' Mo':Math.max(1,Math.round(n/1e3))+' Ko';
+/* miniature légère pour l'historique (les fichiers eux-mêmes ne sont pas gardés dans l'appareil) */
+function resumePj(f){return new Promise(ok=>{const r={nom:f.name,type:f.type||'',taille:f.size};
+  if(!/^image\//.test(f.type))return ok(r);const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{try{const k=Math.min(1,160/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);r.mini=c.toDataURL('image/jpeg',.6)}catch(e){}URL.revokeObjectURL(u);ok(r)};
+  im.onerror=()=>{URL.revokeObjectURL(u);ok(r)};im.src=u})}
+function vuePj(pj){const d=document.createElement('div');d.className='eqpj';
+  d.innerHTML=pj.map(x=>x.mini?`<img src="${x.mini}" alt="${esc(x.nom)}" title="${esc(x.nom)}">`:`<span class="eqpjC">${icoPj(x.type)} ${esc(x.nom)} · ${taillePj(x.taille)}${x.url?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">ouvrir</a>`:''}</span>`).join('');return d}
+/* ce que l'agent reçoit : fichiers déposés sur sa machine (si reliée), contenu des textes, description du reste */
+async function textePj(fichiers,ag){
+  const L=[];
+  for(const f of fichiers){
+    let ligne=`- ${f.name} (${f.type||'fichier'}, ${taillePj(f.size)})`;
+    if(awsPret(ag)){try{const fd=new FormData();fd.append('fichier',f,f.name);
+      const r=await fetch(awsUrl('/api/televerser',ag),{method:'POST',headers:{authorization:'Bearer '+awsCfg(ag).code},body:fd});
+      if(r.ok){const j=await r.json();ligne+=' — déposé sur ta machine : '+awsUrl(j.url||'',ag)}else ligne+=' — dépôt refusé ('+r.status+')'}catch(e){ligne+=' — dépôt impossible ('+e.message+')'}}
+    if(/^text\/|json|csv|xml|markdown|html/.test(f.type)||/\.(txt|md|csv|json|html?|xml)$/i.test(f.name)){try{ligne+='\n  Contenu :\n'+(await f.text()).slice(0,6000)}catch(e){}}
+    L.push(ligne)}
+  return '\n\nPièces jointes :\n'+L.join('\n');
+}
 function pageAgent(id){
   racine().classList.add('on');
   const a=parId(id);if(!a)return;_agentOuvert=a.id;
@@ -252,18 +279,27 @@ function pageAgent(id){
    <div class="eqfil" id="eqFil"></div>
    <div class="aide" style="margin-bottom:4px">Exemples de projets : touche pour lancer, ${a.id==='kiera'||a.id==='clipia'?'je répartis le travail entre les agents':'Kiera répartit le travail'}.</div>
    <div class="eqex">${EXEMPLES.map((e,i)=>`<button data-ex="${i}">${esc(e.t)}</button>`).join('')}</div>
-   <div class="eqin"><textarea id="eqZone" rows="1" placeholder="Donne une mission à ${esc(a.nom)}…"></textarea><button id="eqMic" aria-label="Dicter : touche pour commencer, retouche pour finir">🎙</button><button class="tete" id="eqTete" aria-label="Parler en direct à ${esc(a.nom)}" style="--c:${a.c}">${visage(a,40)}</button><button class="p" id="eqEnv" aria-label="Envoyer">➤</button></div>
-   <p class="aide" id="eqOu" style="margin:6px 2px 0">${pontPret()&&VERS_WR[a.id]?'<span class="eqok">● Relié à WebRénov Équipe</span> : la mission part dans le logiciel des agents. ':''}${awsPret()?'<span class="eqok">● Relié au serveur des agents sur AWS</span> : la mission part sur sa machine.':'Les agents travaillent ici avec ton cerveau. <a href="#" id="eqCfg" style="color:#42d7ff">Relier les machines AWS</a> pour qu\'ils travaillent seuls sur leur ordinateur.'}</p></div>`;
+   <div class="eqin"><textarea id="eqZone" rows="1" placeholder="Donne une mission à ${esc(a.nom)}…"></textarea><button id="eqPj" aria-label="Joindre des fichiers (documents, photos, vidéos…)" title="Joindre des fichiers">📎</button><input type="file" id="eqPjF" multiple hidden><button id="eqMic" aria-label="Dicter : touche pour commencer, retouche pour finir">🎙</button><button class="tete" id="eqTete" aria-label="Parler en direct à ${esc(a.nom)}" style="--c:${a.c}">${visage(a,40)}</button><button class="p" id="eqEnv" aria-label="Envoyer">➤</button></div>
+   <p class="aide" id="eqOu" style="margin:6px 2px 0">${pontPret()&&VERS_WR[a.id]?'<span class="eqok">● Relié à WebRénov Équipe</span> : la mission part dans le logiciel des agents. ':''}${awsPret(a.id)?'<span class="eqok">● Relié au serveur des agents sur AWS</span> : la mission part sur sa machine.':'Les agents travaillent ici avec ton cerveau. <a href="#" id="eqCfg" style="color:#42d7ff">Relier les machines AWS</a> pour qu\'ils travaillent seuls sur leur ordinateur.'}</p></div>`;
   const fil=$('#eqFil',C),zone=$('#eqZone',C);
-  const bulle=(cl,t)=>{const b=document.createElement('div');b.className='eqb '+cl;b.textContent=t;fil.appendChild(b);fil.scrollTop=fil.scrollHeight;return b};
+  const bulle=(cl,t,pj)=>{const b=document.createElement('div');b.className='eqb '+cl;b.textContent=t;if(pj&&pj.length)b.appendChild(vuePj(pj));fil.appendChild(b);fil.scrollTop=fil.scrollHeight;return b};
   const histo=convLire(a.id);if(!histo.length)bulle('lui',`Bonjour, je suis ${a.nom}, ${a.role.toLowerCase()}. Quelle mission me confies-tu ?`);
-  histo.forEach(m=>bulle(m.moi?'moi':'lui',m.t));
+  histo.forEach(m=>bulle(m.moi?'moi':'lui',m.t,m.pj));
+  /* 📎 pièces jointes en attente d'envoi */
+  let pjAttente=[];const pjZone=document.createElement('div');pjZone.className='eqpjA';$('.eqin',C).before(pjZone);
+  const majPj=()=>{pjZone.innerHTML='';pjAttente.forEach((f,i)=>{const c=document.createElement('span');c.className='eqpjC';c.textContent=icoPj(f.type)+' '+f.name+' ✕';c.title='Retirer';c.onclick=()=>{pjAttente.splice(i,1);majPj()};pjZone.appendChild(c)})};
+  $('#eqPj',C).onclick=()=>$('#eqPjF',C).click();
+  $('#eqPjF',C).onchange=e=>{pjAttente=pjAttente.concat([...e.target.files]).slice(0,10);e.target.value='';majPj()};
   $('#eqRet',C).onclick=()=>{finAppel();vueEquipe()};
   $('#eqLive',C).onclick=()=>pageLive(a.id);
   const cfg=$('#eqCfg',C);if(cfg)cfg.onclick=e=>{e.preventDefault();reglagesAws()};
   const envoyer=async(texte,parVoix)=>{
-    texte=String(texte||'').trim();if(!texte)return;zone.value='';
-    const l=convLire(a.id);l.push({moi:1,t:texte,d:Date.now()});convEcrire(a.id,l);bulle('moi',texte);
+    texte=String(texte||'').trim();const fichiers=pjAttente;pjAttente=[];majPj();
+    if(!texte&&!fichiers.length)return;zone.value='';if(!texte)texte='Voici '+(fichiers.length>1?'des fichiers':'un fichier')+' pour toi.';
+    const pj=await Promise.all(fichiers.map(resumePj));
+    const l=convLire(a.id);l.push({moi:1,t:texte,pj,d:Date.now()});convEcrire(a.id,l);bulle('moi',texte,pj);
+    if(fichiers.length){noterJournal(a.id,'Reçu : '+fichiers.map(f=>f.name).join(', '));
+      texte+=await textePj(fichiers,a.id)}
     const att=bulle('lui','…');etatLocal[a.id]='travaille';majPoints();noterJournal(a.id,'Mission : '+texte);
     let rep='';
     try{
@@ -272,11 +308,11 @@ function pageAgent(id){
         await pontApi('ordre',{agent:VERS_WR[a.id],texte});
         rep='Mission transmise à '+(a.id==='clipia'||a.id==='kiera'?'Margaux, cheffe de WebRénov Équipe':a.nom+' dans WebRénov Équipe')+'. Je te tiens au courant ici.';att.textContent=rep;
         setTimeout(async()=>{try{const L=await pontApi('messages/'+VERS_WR[a.id]);const d=L.filter(x=>x.de!=='moi').slice(-1)[0];if(d&&_agentOuvert===a.id){bulle('lui',d.texte);noterJournal(a.id,d.texte)}}catch(e){}},6000);
-      }else if(awsPret()){
+      }else if(awsPret(a.id)){
         att.textContent='Je lance la mission sur ma machine…';
         await awsMission(`[${a.nom} — ${a.role}] ${texte}`,ev=>{
           const t=ev.texte||ev.message||ev.titre||ev.synthese||ev.resume||'';if(!t)return;
-          noterJournal(a.id,t);att.textContent=(ev.type==='termine'?'✓ ':'')+t;rep=t;fil.scrollTop=fil.scrollHeight});
+          noterJournal(a.id,t);att.textContent=(ev.type==='termine'?'✓ ':'')+t;rep=t;fil.scrollTop=fil.scrollHeight},a.id);
         rep=rep||'Mission terminée.';
       }else{rep=await repondreLocal(a,texte);att.textContent=rep}
       if(a.id==='kiera'||a.id==='clipia'){const n=repartir(rep);if(n)bulle('sys',`Plan transmis à ${n} agent${n>1?'s':''} : leur journal « Voir mon travail en live » est à jour.`)}
@@ -328,9 +364,9 @@ function pageLive(id){
   const a=parId(id);if(!a)return;clearInterval(_liveIv);
   const C=$('#equipe9 .cont');
   C.innerHTML=`<div class="tete"><button class="x" id="lvRet">←</button><h1>${esc(a.nom)} · en direct</h1></div>
-   <div class="eqlive" style="--c:${a.c}"><i class="ann"></i><div class="moni"><img id="lvImg" alt="" style="display:none"><div class="vide" id="lvVide">${awsPret()?'Connexion à la machine de '+esc(a.nom)+'…':'Pour voir l\'écran de '+esc(a.nom)+', relie le serveur des agents sur AWS (bouton ci-dessous). En attendant, voici son journal de travail ici.'}</div></div><div class="pied"></div></div>
+   <div class="eqlive" style="--c:${a.c}"><i class="ann"></i><div class="moni"><img id="lvImg" alt="" style="display:none"><div class="vide" id="lvVide">${awsPret(a.id)?'Connexion à la machine de '+esc(a.nom)+'…':'Pour voir l\'écran de '+esc(a.nom)+', relie le serveur des agents sur AWS (bouton ci-dessous). En attendant, voici son journal de travail ici.'}</div></div><div class="pied"></div></div>
    <h3 style="margin:10px 0 6px">Ce que fait ${esc(a.nom)}</h3><div class="eqjr" id="lvJ"></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="x" id="lvParler">💬 Lui parler</button>${awsPret()?'':'<button class="x" id="lvCfg">☁️ Relier les machines AWS</button>'}</div>`;
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="x" id="lvParler">💬 Lui parler</button>${awsPret(a.id)?'':'<button class="x" id="lvCfg">☁️ Relier les machines AWS</button>'}</div>`;
   $('#lvRet',C).onclick=()=>{clearInterval(_liveIv);vueEquipe()};$('#lvParler',C).onclick=()=>{clearInterval(_liveIv);pageAgent(a.id)};
   const cfg=$('#lvCfg',C);if(cfg)cfg.onclick=()=>{clearInterval(_liveIv);reglagesAws()};
   const J=$('#lvJ',C),img=$('#lvImg',C),vide=$('#lvVide',C);
@@ -338,16 +374,16 @@ function pageLive(id){
   const maj=async()=>{
     if(!C.isConnected||!$('#lvJ'))return clearInterval(_liveIv);
     let evts=journal(a.id).map(x=>({d:x.d,t:x.t}));
-    if(awsPret()){
-      try{const s=await awsJson('/api/agents/activite');const ev=(s.evenements||[]).filter(e=>!a||a.id==='clipia'||a.id==='kiera'||String(e.texte||e.titre||'').toLowerCase().includes(a.nom.toLowerCase())).slice(-60);
+    if(awsPret(a.id)){
+      try{const s=await awsJson('/api/agents/activite',a.id);const ev=(s.evenements||[]).filter(e=>awsPropre(a.id)||a.id==='clipia'||a.id==='kiera'||String(e.texte||e.titre||'').toLowerCase().includes(a.nom.toLowerCase())).slice(-60);
         evts=evts.concat(ev.map(e=>({d:Date.parse(e.t)||Date.now(),t:(e.agent?'['+e.agent+'] ':'')+(e.texte||e.titre||e.type)})));
         const ag=(s.agents||[]).find(x=>x.statut==='travaille');etatLocal[a.id]=ag?'travaille':'repos';
-        img.src=awsUrl('/api/ordi/apercu.png')+'?k='+encodeURIComponent(awsCfg().code)+'&t='+Date.now();
+        img.src=awsUrl('/api/ordi/apercu.png',a.id)+'?k='+encodeURIComponent(awsCfg(a.id).code)+'&t='+Date.now();
       }catch(e){vide.textContent='Machine injoignable : '+e.message}
     }
     evts.sort((x,y)=>x.d-y.d);J.innerHTML=evts.length?evts.slice(-80).map(x=>ligne(x.d,x.t)).join(''):'<span class="aide">Pas encore de travail : confie-lui une mission.</span>';J.scrollTop=J.scrollHeight;
   };
-  img.onload=()=>{img.style.display='block';vide.style.display='none'};img.onerror=()=>{img.style.display='none';vide.style.display='flex';if(awsPret())vide.textContent='La machine répond, mais son écran n\'est pas encore partagé (Chromium à installer sur le serveur). Le journal ci-dessous est en direct.'};
+  img.onload=()=>{img.style.display='block';vide.style.display='none'};img.onerror=()=>{img.style.display='none';vide.style.display='flex';if(awsPret(a.id))vide.textContent='La machine répond, mais son écran n\'est pas encore partagé (Chromium à installer sur le serveur). Le journal ci-dessous est en direct.'};
   maj();_liveIv=setInterval(maj,3000);
 }
 
@@ -359,7 +395,18 @@ function reglagesAws(){
    <p class="aide">Tes 9 agents peuvent travailler seuls sur le serveur Clipia que tu as installé sur AWS (EC2, région Paris). Colle son adresse (https://…) et son code d'accès à 16 chiffres (journal système de l'instance EC2). Le code reste sur cet appareil.</p>
    <div class="eqchamp"><label>Adresse du serveur</label><input id="awU" placeholder="https://…sslip.io" value="${esc(c.url)}" autocomplete="off"></div>
    <div class="eqchamp"><label>Code d'accès</label><input id="awC" type="password" placeholder="16 chiffres" value="${esc(c.code)}" autocomplete="off"></div>
-   <div style="display:flex;gap:8px"><button class="x" id="awT">Tester et enregistrer</button>${c.url?'<button class="x" id="awS">Délier</button>':''}</div><p class="aide" id="awR"></p>`;
+   <div style="display:flex;gap:8px"><button class="x" id="awT">Tester et enregistrer</button>${c.url?'<button class="x" id="awS">Délier</button>':''}</div><p class="aide" id="awR"></p>
+   <h3 style="margin:16px 0 4px">Une machine par agent (facultatif)</h3>
+   <p class="aide">Si chaque agent a sa propre machine, mets ici son adresse et son code. Un agent sans adresse utilise le serveur commun ci-dessus.</p>
+   ${AGENTS9.map(x=>{const m=M.lire('agentsAws.'+x.id,{});return `<details class="awA" style="border:1px solid #2b3a7a;border-radius:12px;padding:6px 10px;margin:6px 0"><summary style="cursor:pointer"><b style="color:${x.c}">${esc(x.nom)}</b> <span class="aide" data-aws-et="${x.id}">${m.url?'● sa machine : '+esc(m.url):'serveur commun'}</span></summary>
+     <div class="eqchamp"><label>Adresse de la machine de ${esc(x.nom)}</label><input data-aws-u="${x.id}" placeholder="https://…sslip.io" value="${esc(m.url||'')}" autocomplete="off"></div>
+     <div class="eqchamp"><label>Code d'accès</label><input data-aws-c="${x.id}" type="password" placeholder="16 chiffres" value="${esc(m.code||'')}" autocomplete="off"></div>
+     <div style="display:flex;gap:8px"><button class="x" data-aws-t="${x.id}">Tester et enregistrer</button>${m.url?`<button class="x" data-aws-s="${x.id}">Retirer</button>`:''}</div><p class="aide" data-aws-r="${x.id}"></p></details>`}).join('')}`;
+  $$('[data-aws-t]',C).forEach(b=>b.onclick=async()=>{const id=b.dataset.awsT,u=$(`[data-aws-u="${id}"]`,C).value.trim(),k=$(`[data-aws-c="${id}"]`,C).value.trim(),R=$(`[data-aws-r="${id}"]`,C);
+    if(!/^https:\/\//.test(u)){R.innerHTML='<span class="eqko">L\'adresse doit commencer par https://</span>';return}
+    M.ecrire('agentsAws.'+id,{url:u,code:k});$(`[data-aws-et="${id}"]`,C).textContent='● sa machine : '+u;R.textContent='Je teste…';
+    try{await awsJson('/api/agents/activite',id);R.innerHTML='<span class="eqok">✓ Machine reliée.</span>'}catch(e){R.innerHTML='<span class="eqko">'+esc(e.message)+'</span> (enregistrée quand même)'}});
+  $$('[data-aws-s]',C).forEach(b=>b.onclick=()=>{M.ecrire('agentsAws.'+b.dataset.awsS,{});reglagesAws()});
   $('#awRet',C).onclick=vueEquipe;
   const s=$('#awS',C);if(s)s.onclick=()=>{M.ecrire('agentsAws',{});vueEquipe()};
   $('#awT',C).onclick=async()=>{const u=$('#awU',C).value.trim(),k=$('#awC',C).value.trim(),R=$('#awR',C);
@@ -614,5 +661,5 @@ function equiperBarrePrincipale(){
 }
 equiperBarrePrincipale();
 
-window.PLUS=Object.assign(window.PLUS||{},{blocMail,vueWebrenov,composerMail,vueEquipe,pageAgent,pageLive,equipe:AGENTS9,dictee,brancherMicro,memoire:{ajouter:memAjouter,retrouver:memRetrouver,contexte:memContexte}});
+window.PLUS=Object.assign(window.PLUS||{},{blocMail,reglagesAws,vueWebrenov,composerMail,vueEquipe,pageAgent,pageLive,equipe:AGENTS9,dictee,brancherMicro,memoire:{ajouter:memAjouter,retrouver:memRetrouver,contexte:memContexte}});
 })();
