@@ -1,0 +1,87 @@
+name: Construire Clipia X10 Ultra pour ordinateur (Windows, Mac, Linux)
+# Copie app-plus/ dans bureau-x10/app/, teste le lancement (--autotest), compile avec electron-builder,
+# puis publie une Release « clipia-x10-ultra-vX.Y.Z » (pré-version, jamais « latest »).
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'bureau-x10/**'
+      - '.github/workflows/bureau-x10.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bureau-x10-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bureau:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nom: windows
+            os: windows-latest
+            cmd: npx electron-builder --win nsis portable --x64 --publish never
+          - nom: mac
+            os: macos-latest
+            cmd: npx electron-builder --mac dmg --arm64 --x64 --publish never
+          - nom: linux
+            os: ubuntu-latest
+            cmd: npx electron-builder --linux AppImage deb --x64 --publish never
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: bureau-x10
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Copier l'app (app-plus)
+        run: |
+          rm -rf app && mkdir app
+          (cd ../app-plus && tar --exclude='*.apk' -cf - .) | (cd app && tar -xf -)
+          ls app | head -30
+      - run: npm install --no-audit --no-fund
+      - name: Autotest du lancement
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq xvfb >/dev/null; xvfb-run -a npx electron . --no-sandbox --autotest autotest.json || true; else npx electron . --autotest autotest.json || true; fi
+          cat autotest.json
+          node -e "const r=require('./autotest.json');if(!r.ok){console.error('ÉCHEC du lancement');process.exit(1)}console.log('LANCEMENT OK :',r.titre)"
+      - run: ${{ matrix.cmd }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x10-${{ matrix.nom }}
+          path: |
+            bureau-x10/dist/Clipia-X10-Ultra-*.exe
+            bureau-x10/dist/Clipia-X10-Ultra-*.dmg
+            bureau-x10/dist/Clipia-X10-Ultra-*.AppImage
+            bureau-x10/dist/Clipia-X10-Ultra-*.deb
+          if-no-files-found: error
+
+  publier:
+    needs: bureau
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: bureau-x10 }
+      - uses: actions/download-artifact@v4
+        with: { path: art, merge-multiple: true }
+      - name: Release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -e
+          V=$(node -p "require('./bureau-x10/package.json').version")
+          TAG="clipia-x10-ultra-v$V"
+          ls -la art
+          (cd art && sha256sum * > SHA256SUMS-Clipia-X10-Ultra.txt)
+          NOTES="Clipia X10 Ultra $V pour ordinateur. Windows : Installation.exe (ou Portable.exe, sans installation). Mac : Mac-arm64.dmg (M1 à M4) ou Mac-x64.dmg (Intel). Linux : AppImage ou .deb. Android : APK sur le site. iPhone et iPad : ouvrir https://fabriceclin02-glitch.github.io/clipia/x10/ dans Safari, puis Partager, Sur l'écran d'accueil. Les fichiers ne sont pas signés : Windows → Informations complémentaires → Exécuter quand même ; Mac → clic droit → Ouvrir."
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" art/* --clobber -R "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" art/* --latest=false --prerelease --target "$GITHUB_SHA" --title "Clipia X10 Ultra $V (ordinateur)" --notes "$NOTES" -R "$GITHUB_REPOSITORY"
+          fi
