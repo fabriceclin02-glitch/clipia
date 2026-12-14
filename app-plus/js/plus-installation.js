@@ -138,7 +138,7 @@ const MONTAGE=[
   {id:'olive',hub:'olive',nom:'Olive',licence:'GPL-3.0',os:'Windows, Linux',role:'Montage moderne, effets par nœuds.',site:'https://www.olivevideoeditor.org'},
   {id:'blender',hub:'blender',nom:'Blender (montage vidéo + 3D)',licence:'GPL-3.0',os:'Windows, Mac, Linux',role:'Éditeur vidéo intégré, animations 3D et effets.',site:'https://www.blender.org'},
   {id:'natron',hub:'natron',nom:'Natron',licence:'GPL-2.0',os:'Windows, Linux',role:'Effets spéciaux, fond vert, compositing.',site:'https://natrongithub.github.io'},
-  {id:'avidemux',hub:'avidemux',nom:'Avidemux',licence:'GPL-2.0',os:'Windows, Mac, Linux',role:'Découpe, filtres et conversion simples.',site:'https://avidemux.sourceforge.net'},
+  {id:'avidemux',hub:'avidemux',nom:'Avidemux',licence:'GPL-2.0',os:'Windows, Linux',role:'Découpe, filtres et conversion simples.',site:'https://avidemux.sourceforge.net'},
   {id:'pitivi',hub:'pitivi',nom:'Pitivi',licence:'LGPL-2.0+',os:'Linux',role:'Montage clair et simple.',site:'https://www.pitivi.org'},
   {id:'flowblade',hub:'flowblade',nom:'Flowblade',licence:'GPL-3.0',os:'Linux',role:'Montage rapide et précis.',site:'https://jliljebl.github.io/flowblade/'},
   {id:'handbrake',hub:'handbrake',nom:'HandBrake',licence:'GPL-2.0',os:'Windows, Mac, Linux',role:'Convertir et compresser tes vidéos pour les réseaux.',site:'https://handbrake.fr'},

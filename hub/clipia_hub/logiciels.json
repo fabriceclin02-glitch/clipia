@@ -519,8 +519,8 @@
    "site": "https://avidemux.sourceforge.net",
    "winget": "Avidemux.Avidemux",
    "flathub": "org.avidemux.Avidemux",
-   "brew": "avidemux",
-   "mac_app": "Avidemux"
+   "brew": null,
+   "mac_app": null
   }
  ],
  "android": [
