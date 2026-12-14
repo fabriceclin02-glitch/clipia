@@ -1,16 +1,45 @@
-12-13 21:05:01.124  1740  2232 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:03.208  1740  2193 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:07.590  1740  2232 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:11.450  1740  2193 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:13.748  3389  3560 D MediaCodec: keep callback message for reclaim
-12-13 21:05:14.774  1740  2597 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:15.724   522   575 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 1000ms for connection
-12-13 21:05:15.724   522   575 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 10997ms for connection
-12-13 21:05:15.724   522   575 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 20997ms for connection
-12-13 21:05:16.288  1740  2193 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:17.557  1740  2232 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:20.484  1740  2238 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:21.933  1740  2207 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:22.346  1740  2238 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:23.437  1740  2207 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
-12-13 21:05:24.528  1740  2238 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-14 09:08:49.614  1422  5739 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-14 09:08:49.954  1422  5787 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-14 09:08:50.643   521  2040 I ActivityManager: Process com.google.android.gms (pid 1475) has died: fg  SVC 
+12-14 09:08:50.649   521  2040 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 1000ms for start-requested
+12-14 09:08:50.650   521  2040 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 10999ms for start-requested
+12-14 09:08:50.686   521  2368 I ActivityManager: Process com.google.android.gms.persistent (pid 1422) has died: fg  BFGS
+12-14 09:08:50.688   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 20961ms for connection
+12-14 09:08:50.688   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureNotificationInternalService in 30961ms for start-requested
+12-14 09:08:50.688   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 40961ms for start-requested
+12-14 09:08:50.688   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.auth.setup.devicesignals.LockScreenService in 50961ms for start-requested
+12-14 09:08:50.688   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.GcmService in 60961ms for start-requested
+12-14 09:08:50.688   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 70961ms for connection
+12-14 09:08:50.688   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureMatchingService in 80961ms for start-requested
+12-14 09:08:50.688   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.auth.account.authenticator.GoogleAccountAuthenticatorService in 90961ms for connection
+12-14 09:08:50.688   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 100960ms for connection
+12-14 09:08:50.688   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentDirectBootAwareApiService in 110960ms for connection
+12-14 09:08:50.688   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentBoundBrokerService in 120960ms for connection
+12-14 09:08:50.688   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.messages.service.NearbyMessagesService in 130960ms for start-requested
+12-14 09:08:50.689   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.sharing.ReceiveSurfaceService in 140960ms for start-requested
+12-14 09:08:50.689   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 150960ms for connection
+12-14 09:08:50.689   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentApiService in 160960ms for connection
+12-14 09:08:50.689   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.deviceconnection.service.DeviceConnectionWatcherService in 170960ms for start-requested
+12-14 09:08:50.689   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.network.NetworkLocationService in 180960ms for connection
+12-14 09:08:50.689   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.persistent.LocationPersistentService in 190960ms for start-requested
+12-14 09:08:50.689   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 200960ms for start-requested
+12-14 09:08:50.689   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.nts.SchedulerService in 210960ms for start-requested
+12-14 09:08:50.689   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 220960ms for start-requested
+12-14 09:08:50.689   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.presencemanager.service.PresenceManagerPresenceReportService in 230960ms for start-requested
+12-14 09:08:50.689   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.common.stats.GmsCoreStatsService in 240960ms for start-requested
+12-14 09:08:50.689   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.thunderbird.EmergencyPersistentService in 250960ms for start-requested
+12-14 09:08:50.689   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.clearcut.debug.ClearcutDebugDumpService in 260960ms for start-requested
+12-14 09:08:50.689   521  2368 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService in 270960ms for start-requested
+12-14 09:08:50.935   521   550 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 714ms for other
+12-14 09:08:50.935   521   550 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 10714ms for other
+12-14 09:08:52.972  3554  3730 D MediaCodec: keep callback message for reclaim
+12-14 09:08:53.400   521  1778 I ActivityManager: Process com.google.android.gms.ui (pid 4643) has died: fg  SVC 
+12-14 09:08:53.414   521  1778 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.UiIntentOperationService in 1000ms for start-requested
+12-14 09:08:54.142  5795  5984 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-14 09:08:54.527  5795  5963 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-14 09:09:02.661  3554  3730 D MediaCodec: keep callback message for reclaim
+12-14 09:09:10.201  5855  6136 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-14 09:09:11.206   521  2319 I ActivityManager: Process com.android.settings (pid 1056) has died: cch+55 CEM 
+12-14 09:09:13.120  3554  4808 D CCodecBufferChannel: [c2.goldfish.h264.decoder#815] MediaCodec discarded an unknown buffer
+12-14 09:09:13.121  3554  4808 D CCodecBufferChannel: [c2.goldfish.h264.decoder#815] MediaCodec discarded an unknown buffer
+12-14 09:09:13.121  3554  3730 D MediaCodec: keep callback message for reclaim
