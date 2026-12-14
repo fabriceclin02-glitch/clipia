@@ -1,20 +1,19 @@
-APK testee : telechargements/Clipia-X10-10.6.0.apk (9b9144c27ef0155bfc71f2ba9c2e761b63a7c1e1457bfe3fcd7ed1078e2a4a97)
+APK testee : telechargements/Clipia-X10-10.6.0.apk (f5b90cef8cab04795a599e72f8b216eb681b691be20c42392cfbc7d2167244cb)
 Emulateur : Android 14, Physical size: 1080x2400
 INSTALLATION : OK
 Version installee : versionName=10.6.0
-LANCEMENT : Status: ok LaunchState: COLD TotalTime: 4560 
-PROCESSUS APRES 25 s : vivant (pid 3560)
-Textes visibles : text="Clipia X10 Ultra" text="Sphère 3D de Clipia" text="lundi 14 décembre · 09:06" text="Rechercher" text="☁️" text="6°" text="Couvert · Flize · vent 5 km/h" text="mar. &#127787; 8/9°&#10;mer. ☁️ 4/9°" text="Parler" text="✨" text="Créer" text="&#128736;" text="Studio" text="&#129513;" text="Agents" text="&#127980;" text="Store" text="&#128241;" text="Mon PC" text="&#128172;" text="Clipbook" text=
-PRESENTATION +3s : processus 3560
-PRESENTATION +6s : processus 3560
-PRESENTATION +9s : processus 3560
-PRESENTATION +12s : processus 3560
-PRESENTATION +15s : processus 3560
-PRESENTATION +18s : processus 3560
-PRESENTATION +21s : processus 3560
-PRESENTATION +24s : processus 3560
-Erreurs pendant la présentation : 19 lignes (voir logcat-presentation-erreurs.txt)
+LANCEMENT : Status: ok LaunchState: COLD TotalTime: 1853 
+PROCESSUS APRES 25 s : vivant (pid 2546)
+Textes visibles : text="Clipia X10 Ultra" text="Sphère 3D de Clipia" text="lundi 14 décembre · 11:34" text="Rechercher" text="☁️" text="7°" text="Couvert · Flize · vent 10 km/h" text="mar. &#127782; 7/9°&#10;mer. &#127787; 4/10°" text="&#127897;" text="Parler" text="✨" text="Créer" text="&#128736;" text="Studio" text="&#129513;" text="Agents" text="&#127980;" text="Store" text="&#128241;" text="Mon PC" text="&#1281
+PRESENTATION +3s : processus 2546
+PRESENTATION +6s : processus 2546
+PRESENTATION +9s : processus ARRETE
+PRESENTATION +12s : processus ARRETE
+PRESENTATION +15s : processus ARRETE
+PRESENTATION +18s : processus ARRETE
+PRESENTATION +21s : processus ARRETE
+PRESENTATION +24s : processus ARRETE
+Erreurs pendant la présentation : 0 lignes (voir logcat-presentation-erreurs.txt)
 Onglet Chat : appui (694,2257)
 CHAT : page ouverte (agents ou réglages visibles dans l'arbre d'accessibilité)
-PROCESSUS A LA FIN : 3560
-PLANTAGE : aucun FATAL EXCEPTION dans le logcat
+PROCESSUS A LA FIN : ARRETE
