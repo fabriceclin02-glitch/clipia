@@ -17,12 +17,10 @@ const ecrireCC=v=>{try{localStorage.setItem('cc-set',JSON.stringify(Object.assig
 const HF_PIPER='https://huggingface.co/diffusionstudio/piper-voices/resolve/main/fr/fr_FR/';
 const VOIX_LIBRES=[
   {id:'systeme',nom:'Voix du téléphone / de l\'ordinateur',genre:'',moteur:'Intégrée',mo:0,desc:'Gratuite, hors ligne, immédiate. Elle dépend de ton appareil.'},
-  {id:'piper:fr_FR-siwis-medium',nom:'Siwis',genre:'femme',moteur:'Piper (neuronale)',mo:63,carte:'siwis/medium',desc:'Voix féminine française, claire et naturelle. Voix par défaut de Clipia.'},
-  {id:'piper:fr_FR-siwis-low',nom:'Siwis légère',genre:'femme',moteur:'Piper (neuronale)',mo:28,carte:'siwis/low',desc:'La même voix, plus légère et plus rapide sur les petits téléphones.'},
-  {id:'piper:fr_FR-upmc-medium',nom:'UPMC',genre:'femme',moteur:'Piper (neuronale)',mo:76,carte:'upmc/medium',desc:'Voix française enregistrée par l\'université Pierre-et-Marie-Curie.'},
-  {id:'piper:fr_FR-tom-medium',nom:'Tom',genre:'homme',moteur:'Piper (neuronale)',mo:63,carte:'tom/medium',desc:'Voix masculine française, posée.'},
-  {id:'piper:fr_FR-gilles-low',nom:'Gilles',genre:'homme',moteur:'Piper (neuronale)',mo:63,carte:'gilles/low',desc:'Voix masculine française, chaleureuse.'},
-  {id:'piper:fr_FR-mls-medium',nom:'MLS',genre:'homme',moteur:'Piper (neuronale)',mo:76,carte:'mls/medium',desc:'Voix tirée de livres audio français (Multilingual LibriSpeech).'},
+  {id:'piper:fr_FR-siwis-medium',lic:'CC-BY 4.0',nom:'Siwis',genre:'femme',moteur:'Piper (neuronale)',mo:63,carte:'siwis/medium',desc:'Voix féminine française, claire et naturelle. Voix par défaut de Clipia.'},
+  {id:'piper:fr_FR-upmc-medium',lic:'CC-BY-SA 4.0',nom:'UPMC',genre:'femme',moteur:'Piper (neuronale)',mo:76,carte:'upmc/medium',desc:'Voix française enregistrée par l\'université Pierre-et-Marie-Curie.'},
+  {id:'piper:fr_FR-tom-medium',lic:'AGPL-3.0',nom:'Tom',genre:'homme',moteur:'Piper (neuronale)',mo:63,carte:'tom/medium',desc:'Voix masculine française, posée.'},
+  {id:'piper:fr_FR-mls-medium',lic:'CC-BY 4.0',nom:'MLS',genre:'homme',moteur:'Piper (neuronale)',mo:76,carte:'mls/medium',desc:'Voix tirée de livres audio français (Multilingual LibriSpeech).'},
   {id:'qwen-ligne',nom:'Qwen3-TTS en ligne',genre:'femme',moteur:'Qwen (neuronale, en ligne)',mo:0,desc:'Démo gratuite de Qwen (modèle Apache 2.0). Rien à installer, mais elle peut être lente ou saturée.'}
 ];
 /* plus fortes, pour l'ordinateur (carte graphique conseillée) : à venir via le Clipia AI Hub */
@@ -110,7 +108,7 @@ setTimeout(()=>{const v=voixChoisie();if(/^piper:/.test(v))sessionPiper(v.slice(
 function blocVoix(d){
   const ch=voixChoisie();
   d.innerHTML=`<p class="doux">Choisis la voix de Clipia. Toutes sont <b>libres et gratuites</b>, rien à coller. Les voix <b>Piper</b> sont neuronales et marchent ensuite <b>sans Internet</b> : elles se téléchargent une seule fois.</p>
-   <div id="vlL">${VOIX_LIBRES.map(v=>`<div class="carte-m ${v.id===ch?'on':''}" data-vl="${v.id}" role="radio" aria-checked="${v.id===ch}" style="cursor:pointer"><span class="r"></span><div style="flex:1"><b>${esc(v.nom)}${v.genre?' · '+v.genre:''}</b><span>${esc(v.moteur)}${v.mo?' · '+v.mo+' Mo':''} — ${esc(v.desc)}${v.carte?` <a href="${HF_PIPER+v.carte}/MODEL_CARD" target="_blank" rel="noopener" data-lien="1" style="color:var(--cyan)">fiche et licence</a>`:''}</span><span class="aide" data-vlp="${v.id}"></span></div><button class="btn mini" style="width:auto;flex:0 0 auto" data-vle="${v.id}" type="button">▶</button></div>`).join('')}</div>
+   <div id="vlL">${VOIX_LIBRES.map(v=>`<div class="carte-m ${v.id===ch?'on':''}" data-vl="${v.id}" role="radio" aria-checked="${v.id===ch}" style="cursor:pointer"><span class="r"></span><div style="flex:1"><b>${esc(v.nom)}${v.genre?' · '+v.genre:''}</b><span>${esc(v.moteur)}${v.mo?' · '+v.mo+' Mo':''}${v.lic?' · licence '+v.lic:''} — ${esc(v.desc)}${v.carte?` <a href="${HF_PIPER+v.carte}/MODEL_CARD" target="_blank" rel="noopener" data-lien="1" style="color:var(--cyan)">fiche et licence</a>`:''}</span><span class="aide" data-vlp="${v.id}"></span></div><button class="btn mini" style="width:auto;flex:0 0 auto" data-vle="${v.id}" type="button">▶</button></div>`).join('')}</div>
    <details style="margin-top:8px"><summary class="aide" style="cursor:pointer">Voix plus puissantes pour l'ordinateur (bientôt, avec le Clipia AI Hub)</summary>
    ${VOIX_ORDI.map(([n,l,u])=>`<p class="aide">• <b>${esc(n)}</b> — licence ${esc(l)} · <a href="${u}" target="_blank" rel="noopener" data-lien="1" style="color:var(--cyan)">projet</a></p>`).join('')}</details>
    <p class="aide">ElevenLabs reste disponible en option payante dans Réglages.</p>`;

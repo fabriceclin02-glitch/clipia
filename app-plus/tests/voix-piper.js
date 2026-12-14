@@ -24,7 +24,7 @@ const fs=require('fs');
     console.log((r.ok?'✅':'❌'),v,JSON.stringify(res[v]));if(!r.ok)echec++;
   }
   /* la voix choisie passe bien par parler() */
-  const parle=await p.evaluate(async()=>{await PLUS.sessionPiper('fr_FR-siwis-low');PLUS.choisirVoix('piper:fr_FR-siwis-low');E.voixActive=true;let vu=false;const o=window.Audio;window.Audio=function(u){const a=new o(u);vu=true;return a};
+  const parle=await p.evaluate(async()=>{await PLUS.sessionPiper('fr_FR-siwis-medium');PLUS.choisirVoix('piper:fr_FR-siwis-medium');E.voixActive=true;let vu=false;const o=window.Audio;window.Audio=function(u){const a=new o(u);vu=true;return a};
     parler('Test de la voix Siwis.');await new Promise(r=>setTimeout(r,8000));window.Audio=o;return vu});
   console.log(parle?'✅':'❌','parler() utilise la voix Piper choisie');if(!parle)echec++;
   console.log('erreurs JS :',err.length,err.slice(0,5));
