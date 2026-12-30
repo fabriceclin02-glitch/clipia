@@ -93,6 +93,9 @@ body.envCreer #pCreer{background:transparent}
 .eqex{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
 .eqex button{flex:0 0 auto;border:1px solid #42d7ff66;background:#0b0f2ecc;color:#cfefff;border-radius:999px;padding:7px 12px;font-size:13px}
 .eqin{display:flex;gap:8px;align-items:flex-end}
+.eqpj{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;white-space:normal;align-items:flex-start}.eqpj img{max-width:120px;max-height:120px;border-radius:10px;display:block}
+.eqpjA{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.eqpjA:empty{display:none}
+.eqpjC{display:inline-block;height:auto;line-height:1.3;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:4px 10px;border-radius:999px;background:#11153a;border:1px solid #2b3a7a;font-size:12.5px;cursor:pointer}.eqpjC a{color:#7ff3ff}
 .eqin textarea{flex:1;min-height:46px;max-height:140px;border-radius:16px;border:1px solid #2b3a7a;background:#0b0f2e;color:#eef0ff;padding:11px 13px;font:inherit;font-size:15px;resize:none}
 .eqin button{width:46px;height:46px;border-radius:50%;border:1px solid #2b3a7a;background:#0b0f2ecc;color:#fff;font-size:19px;flex:0 0 auto}
 .eqin button.p{background:linear-gradient(135deg,#42d7ff,#7c5cff);border:0}.eqin button.rec{background:#ff5c7a;animation:eqP .6s infinite alternate}
@@ -117,28 +120,29 @@ function environnement(cv,opts={}){
   let W=0,H=0,branches=[];
   const taille=()=>{W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
     branches=[];const R=Math.hypot(W,H)/2;let s=7;const al=()=>(s=(s*9301+49297)%233280)/233280;
-    for(let i=0;i<26;i++){const a=i/26*Math.PI*2+al()*.2,r0=R*(.22+al()*.08),seg=[];let x=Math.cos(a)*r0,y=Math.sin(a)*r0,ang=a,L=R*(.07+al()*.05);
+    for(let i=0;i<12;i++){const a=i/12*Math.PI*2+al()*.2,r0=R*(.22+al()*.08),seg=[];let x=Math.cos(a)*r0,y=Math.sin(a)*r0,ang=a,L=R*(.07+al()*.05);
       for(let k=0;k<6;k++){const nx=x+Math.cos(ang)*L,ny=y+Math.sin(ang)*L;seg.push([x,y,nx,ny,k]);
         if(al()<.55){const b=ang+(al()<.5?-1:1)*(.5+al()*.5),bl=L*.6;seg.push([nx,ny,nx+Math.cos(b)*bl,ny+Math.sin(b)*bl,k+.5])}
         x=nx;y=ny;ang+=(al()-.5)*.7;L*=.9}
       branches.push({seg,c:COUL[i%COUL.length],v:(i%2?1:-1)*(.02+al()*.03)})}};
   taille();addEventListener('resize',taille);
-  let t0=performance.now(),actif=true;
+  let t0=performance.now(),actif=true,lisse=0;
   const dessin=now=>{
     if(!cv.isConnected)return;requestAnimationFrame(dessin);
     if(!actif||(opts.visible&&!opts.visible()))return;
-    const t=(now-t0)/1000,niv=Math.max(0,Math.min(1,window._nivVoix!=null?window._nivVoix:(window.E&&E.parle?.35+.3*Math.sin(t*9):0)));
+    const t=(now-t0)/1000,brut=Math.max(0,Math.min(1,window._nivVoix!=null?window._nivVoix:(window.E&&E.parle?.45:0)));
+    lisse+=(brut-lisse)*.08;const niv=lisse;   /* niveau de voix lissé : aucun à-coup */
     g.clearRect(0,0,W,H);const cx=W/2,cy=H*(opts.cy||.42);
     g.lineCap='round';
     /* arborescences qui tournent lentement et poussent jusqu'aux bords */
+    /* 10.6 : moins de branches, traits fins, pousse continue (chaque segment s'allonge en douceur, plus d'apparition d'un coup) */
     for(const b of branches){
       g.save();g.translate(cx,cy);g.rotate(t*b.v);
-      const pousse=(Math.sin(t*.5+b.v*50)+1)/2*3+3+niv*2;
-      for(const s of b.seg){if(s[4]>pousse)continue;const al=.25+.35*(1-s[4]/7);
-        g.strokeStyle=b.c;g.globalAlpha=al*.45;g.lineWidth=4;g.beginPath();g.moveTo(s[0],s[1]);g.lineTo(s[2],s[3]);g.stroke();
-        g.globalAlpha=al;g.lineWidth=1.3;g.beginPath();g.moveTo(s[0],s[1]);g.lineTo(s[2],s[3]);g.stroke();
-        if(s[4]%1===0&&s[4]<pousse-1){g.globalAlpha=al;g.fillStyle=b.c;g.beginPath();g.arc(s[2],s[3],1.8,0,7);g.fill()}}
-      g.restore()}
+      const pousse=(Math.sin(t*.35+b.v*50)+1)/2*3+3+niv*1.5;
+      g.strokeStyle=b.c;g.globalAlpha=.5;g.lineWidth=1;g.beginPath();
+      for(const s of b.seg){const f=Math.max(0,Math.min(1,pousse-s[4]));if(f<=0)continue;
+        g.moveTo(s[0],s[1]);g.lineTo(s[0]+(s[2]-s[0])*f,s[1]+(s[3]-s[1])*f)}
+      g.stroke();g.restore()}
     /* anneaux qui tournent autour d'elle (comme la première page) */
     const R=Math.min(W,H);
     [[.30,1,'#42d7ff',[10,6]],[.36,-1.4,'#c86bff',[2,8]],[.43,.7,'#ff4fd8',[30,14]],[.52,-.5,'#7c5cff',[4,4]]].forEach(([r,v,c,dash],i)=>{
@@ -157,16 +161,18 @@ environnement(env,{visible:surEnv,cy:.40});
 setInterval(()=>{const on=surEnv();env.classList.toggle('on',on);document.body.classList.toggle('envCreer',on&&vueOn('v-creer'))},400);
 
 /* ═══ 4. SERVEUR DES AGENTS SUR AWS (Clipia serveur : adresse https + code d'accès) ═══ */
-const awsCfg=()=>Object.assign({url:'',code:''},M.lire('agentsAws',{}));
-const awsPret=()=>{const c=awsCfg();return !!(c.url&&c.code)};
-const awsUrl=p=>awsCfg().url.replace(/\/+$/,'')+p;
-async function awsJson(p){const r=await net(awsUrl(p),{headers:{authorization:'Bearer '+awsCfg().code},delai:20000});if(!r.ok)throw new Error(r.status===401?'Code d\'accès refusé par le serveur AWS.':'Serveur AWS : erreur '+r.status);return JSON.parse(r.texte||'{}')}
+/* 10.6 : chaque agent peut avoir SA machine (M 'agentsAws.<id>') ; sinon il utilise le serveur commun */
+const awsPropre=ag=>{const c=ag?M.lire('agentsAws.'+ag,{}):{};return !!(c&&c.url&&c.code)};
+const awsCfg=ag=>Object.assign({url:'',code:''},awsPropre(ag)?M.lire('agentsAws.'+ag,{}):M.lire('agentsAws',{}));
+const awsPret=ag=>{const c=awsCfg(ag);return !!(c.url&&c.code)};
+const awsUrl=(p,ag)=>awsCfg(ag).url.replace(/\/+$/,'')+p;
+async function awsJson(p,ag){const r=await net(awsUrl(p,ag),{headers:{authorization:'Bearer '+awsCfg(ag).code},delai:20000});if(!r.ok)throw new Error(r.status===401?'Code d\'accès refusé par le serveur AWS.':'Serveur AWS : erreur '+r.status);return JSON.parse(r.texte||'{}')}
 /* mission envoyée au serveur : flux SSE (navigateur) ou réponse entière (APK) */
-async function awsMission(objectif,surEvt){
-  const corps=JSON.stringify({objectif,projet:'clipia-x10'});const h={'content-type':'application/json',authorization:'Bearer '+awsCfg().code};
+async function awsMission(objectif,surEvt,ag){
+  const corps=JSON.stringify({objectif,projet:'clipia-x10'});const h={'content-type':'application/json',authorization:'Bearer '+awsCfg(ag).code};
   const lire=txt=>{for(const l of String(txt).split('\n')){if(!l.startsWith('data:'))continue;try{surEvt(JSON.parse(l.slice(5)))}catch(e){}}};
-  if(NATIF&&NATIF.http){const r=await net(awsUrl('/api/autonome'),{method:'POST',headers:h,body:corps,delai:900000});if(!r.ok)throw new Error('Serveur AWS : erreur '+r.status);lire(r.texte);return}
-  const r=await fetch(awsUrl('/api/autonome'),{method:'POST',headers:h,body:corps});if(!r.ok||!r.body)throw new Error('Serveur AWS : erreur '+r.status);
+  if(NATIF&&NATIF.http){const r=await net(awsUrl('/api/autonome',ag),{method:'POST',headers:h,body:corps,delai:900000});if(!r.ok)throw new Error('Serveur AWS : erreur '+r.status);lire(r.texte);return}
+  const r=await fetch(awsUrl('/api/autonome',ag),{method:'POST',headers:h,body:corps});if(!r.ok||!r.body)throw new Error('Serveur AWS : erreur '+r.status);
   const rd=r.body.getReader(),dec=new TextDecoder();let reste='';
   for(;;){const {value,done}=await rd.read();if(done)break;reste+=dec.decode(value,{stream:true});const i=reste.lastIndexOf('\n\n');if(i>=0){lire(reste.slice(0,i));reste=reste.slice(i+2)}}
   if(reste)lire(reste);
@@ -241,6 +247,28 @@ function repartir(plan){
 }
 
 let _agentOuvert=null,_appel=false;
+/* ═══ PIÈCES JOINTES (10.6) : documents, photos, vidéos, sons… envoyés aux agents ═══ */
+const icoPj=t=>/^image\//.test(t)?'🖼':/^video\//.test(t)?'🎬':/^audio\//.test(t)?'🎵':/pdf/.test(t)?'📕':'📄';
+const taillePj=n=>n>1e6?(n/1e6).toFixed(1)+' Mo':Math.max(1,Math.round(n/1e3))+' Ko';
+/* miniature légère pour l'historique (les fichiers eux-mêmes ne sont pas gardés dans l'appareil) */
+function resumePj(f){return new Promise(ok=>{const r={nom:f.name,type:f.type||'',taille:f.size};
+  if(!/^image\//.test(f.type))return ok(r);const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{try{const k=Math.min(1,160/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);r.mini=c.toDataURL('image/jpeg',.6)}catch(e){}URL.revokeObjectURL(u);ok(r)};
+  im.onerror=()=>{URL.revokeObjectURL(u);ok(r)};im.src=u})}
+function vuePj(pj){const d=document.createElement('div');d.className='eqpj';
+  d.innerHTML=pj.map(x=>x.mini?`<img src="${x.mini}" alt="${esc(x.nom)}" title="${esc(x.nom)}">`:`<span class="eqpjC">${icoPj(x.type)} ${esc(x.nom)} · ${taillePj(x.taille)}${x.url?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">ouvrir</a>`:''}</span>`).join('');return d}
+/* ce que l'agent reçoit : fichiers déposés sur sa machine (si reliée), contenu des textes, description du reste */
+async function textePj(fichiers,ag){
+  const L=[];
+  for(const f of fichiers){
+    let ligne=`- ${f.name} (${f.type||'fichier'}, ${taillePj(f.size)})`;
+    if(awsPret(ag)){try{const fd=new FormData();fd.append('fichier',f,f.name);
+      const r=await fetch(awsUrl('/api/televerser',ag),{method:'POST',headers:{authorization:'Bearer '+awsCfg(ag).code},body:fd});
+      if(r.ok){const j=await r.json();ligne+=' — déposé sur ta machine : '+awsUrl(j.url||'',ag)}else ligne+=' — dépôt refusé ('+r.status+')'}catch(e){ligne+=' — dépôt impossible ('+e.message+')'}}
+    if(/^text\/|json|csv|xml|markdown|html/.test(f.type)||/\.(txt|md|csv|json|html?|xml)$/i.test(f.name)){try{ligne+='\n  Contenu :\n'+(await f.text()).slice(0,6000)}catch(e){}}
+    L.push(ligne)}
+  return '\n\nPièces jointes :\n'+L.join('\n');
+}
 function pageAgent(id){
   racine().classList.add('on');
   const a=parId(id);if(!a)return;_agentOuvert=a.id;
@@ -251,18 +279,27 @@ function pageAgent(id){
    <div class="eqfil" id="eqFil"></div>
    <div class="aide" style="margin-bottom:4px">Exemples de projets : touche pour lancer, ${a.id==='kiera'||a.id==='clipia'?'je répartis le travail entre les agents':'Kiera répartit le travail'}.</div>
    <div class="eqex">${EXEMPLES.map((e,i)=>`<button data-ex="${i}">${esc(e.t)}</button>`).join('')}</div>
-   <div class="eqin"><textarea id="eqZone" rows="1" placeholder="Donne une mission à ${esc(a.nom)}…"></textarea><button id="eqMic" aria-label="Dicter : touche pour commencer, retouche pour finir">🎙</button><button class="tete" id="eqTete" aria-label="Parler en direct à ${esc(a.nom)}" style="--c:${a.c}">${visage(a,40)}</button><button class="p" id="eqEnv" aria-label="Envoyer">➤</button></div>
-   <p class="aide" id="eqOu" style="margin:6px 2px 0">${pontPret()&&VERS_WR[a.id]?'<span class="eqok">● Relié à WebRénov Équipe</span> : la mission part dans le logiciel des agents. ':''}${awsPret()?'<span class="eqok">● Relié au serveur des agents sur AWS</span> : la mission part sur sa machine.':'Les agents travaillent ici avec ton cerveau. <a href="#" id="eqCfg" style="color:#42d7ff">Relier les machines AWS</a> pour qu\'ils travaillent seuls sur leur ordinateur.'}</p></div>`;
+   <div class="eqin"><textarea id="eqZone" rows="1" placeholder="Donne une mission à ${esc(a.nom)}…"></textarea><button id="eqPj" aria-label="Joindre des fichiers (documents, photos, vidéos…)" title="Joindre des fichiers">📎</button><input type="file" id="eqPjF" multiple hidden><button id="eqMic" aria-label="Dicter : touche pour commencer, retouche pour finir">🎙</button><button class="tete" id="eqTete" aria-label="Parler en direct à ${esc(a.nom)}" style="--c:${a.c}">${visage(a,40)}</button><button class="p" id="eqEnv" aria-label="Envoyer">➤</button></div>
+   <p class="aide" id="eqOu" style="margin:6px 2px 0">${pontPret()&&VERS_WR[a.id]?'<span class="eqok">● Relié à WebRénov Équipe</span> : la mission part dans le logiciel des agents. ':''}${awsPret(a.id)?'<span class="eqok">● Relié au serveur des agents sur AWS</span> : la mission part sur sa machine.':'Les agents travaillent ici avec ton cerveau. <a href="#" id="eqCfg" style="color:#42d7ff">Relier les machines AWS</a> pour qu\'ils travaillent seuls sur leur ordinateur.'}</p></div>`;
   const fil=$('#eqFil',C),zone=$('#eqZone',C);
-  const bulle=(cl,t)=>{const b=document.createElement('div');b.className='eqb '+cl;b.textContent=t;fil.appendChild(b);fil.scrollTop=fil.scrollHeight;return b};
+  const bulle=(cl,t,pj)=>{const b=document.createElement('div');b.className='eqb '+cl;b.textContent=t;if(pj&&pj.length)b.appendChild(vuePj(pj));fil.appendChild(b);fil.scrollTop=fil.scrollHeight;return b};
   const histo=convLire(a.id);if(!histo.length)bulle('lui',`Bonjour, je suis ${a.nom}, ${a.role.toLowerCase()}. Quelle mission me confies-tu ?`);
-  histo.forEach(m=>bulle(m.moi?'moi':'lui',m.t));
+  histo.forEach(m=>bulle(m.moi?'moi':'lui',m.t,m.pj));
+  /* 📎 pièces jointes en attente d'envoi */
+  let pjAttente=[];const pjZone=document.createElement('div');pjZone.className='eqpjA';$('.eqin',C).before(pjZone);
+  const majPj=()=>{pjZone.innerHTML='';pjAttente.forEach((f,i)=>{const c=document.createElement('span');c.className='eqpjC';c.textContent=icoPj(f.type)+' '+f.name+' ✕';c.title='Retirer';c.onclick=()=>{pjAttente.splice(i,1);majPj()};pjZone.appendChild(c)})};
+  $('#eqPj',C).onclick=()=>$('#eqPjF',C).click();
+  $('#eqPjF',C).onchange=e=>{pjAttente=pjAttente.concat([...e.target.files]).slice(0,10);e.target.value='';majPj()};
   $('#eqRet',C).onclick=()=>{finAppel();vueEquipe()};
   $('#eqLive',C).onclick=()=>pageLive(a.id);
   const cfg=$('#eqCfg',C);if(cfg)cfg.onclick=e=>{e.preventDefault();reglagesAws()};
   const envoyer=async(texte,parVoix)=>{
-    texte=String(texte||'').trim();if(!texte)return;zone.value='';
-    const l=convLire(a.id);l.push({moi:1,t:texte,d:Date.now()});convEcrire(a.id,l);bulle('moi',texte);
+    texte=String(texte||'').trim();const fichiers=pjAttente;pjAttente=[];majPj();
+    if(!texte&&!fichiers.length)return;zone.value='';if(!texte)texte='Voici '+(fichiers.length>1?'des fichiers':'un fichier')+' pour toi.';
+    const pj=await Promise.all(fichiers.map(resumePj));
+    const l=convLire(a.id);l.push({moi:1,t:texte,pj,d:Date.now()});convEcrire(a.id,l);bulle('moi',texte,pj);
+    if(fichiers.length){noterJournal(a.id,'Reçu : '+fichiers.map(f=>f.name).join(', '));
+      texte+=await textePj(fichiers,a.id)}
     const att=bulle('lui','…');etatLocal[a.id]='travaille';majPoints();noterJournal(a.id,'Mission : '+texte);
     let rep='';
     try{
@@ -271,11 +308,11 @@ function pageAgent(id){
         await pontApi('ordre',{agent:VERS_WR[a.id],texte});
         rep='Mission transmise à '+(a.id==='clipia'||a.id==='kiera'?'Margaux, cheffe de WebRénov Équipe':a.nom+' dans WebRénov Équipe')+'. Je te tiens au courant ici.';att.textContent=rep;
         setTimeout(async()=>{try{const L=await pontApi('messages/'+VERS_WR[a.id]);const d=L.filter(x=>x.de!=='moi').slice(-1)[0];if(d&&_agentOuvert===a.id){bulle('lui',d.texte);noterJournal(a.id,d.texte)}}catch(e){}},6000);
-      }else if(awsPret()){
+      }else if(awsPret(a.id)){
         att.textContent='Je lance la mission sur ma machine…';
         await awsMission(`[${a.nom} — ${a.role}] ${texte}`,ev=>{
           const t=ev.texte||ev.message||ev.titre||ev.synthese||ev.resume||'';if(!t)return;
-          noterJournal(a.id,t);att.textContent=(ev.type==='termine'?'✓ ':'')+t;rep=t;fil.scrollTop=fil.scrollHeight});
+          noterJournal(a.id,t);att.textContent=(ev.type==='termine'?'✓ ':'')+t;rep=t;fil.scrollTop=fil.scrollHeight},a.id);
         rep=rep||'Mission terminée.';
       }else{rep=await repondreLocal(a,texte);att.textContent=rep}
       if(a.id==='kiera'||a.id==='clipia'){const n=repartir(rep);if(n)bulle('sys',`Plan transmis à ${n} agent${n>1?'s':''} : leur journal « Voir mon travail en live » est à jour.`)}
@@ -327,9 +364,9 @@ function pageLive(id){
   const a=parId(id);if(!a)return;clearInterval(_liveIv);
   const C=$('#equipe9 .cont');
   C.innerHTML=`<div class="tete"><button class="x" id="lvRet">←</button><h1>${esc(a.nom)} · en direct</h1></div>
-   <div class="eqlive" style="--c:${a.c}"><i class="ann"></i><div class="moni"><img id="lvImg" alt="" style="display:none"><div class="vide" id="lvVide">${awsPret()?'Connexion à la machine de '+esc(a.nom)+'…':'Pour voir l\'écran de '+esc(a.nom)+', relie le serveur des agents sur AWS (bouton ci-dessous). En attendant, voici son journal de travail ici.'}</div></div><div class="pied"></div></div>
+   <div class="eqlive" style="--c:${a.c}"><i class="ann"></i><div class="moni"><img id="lvImg" alt="" style="display:none"><div class="vide" id="lvVide">${awsPret(a.id)?'Connexion à la machine de '+esc(a.nom)+'…':'Pour voir l\'écran de '+esc(a.nom)+', relie le serveur des agents sur AWS (bouton ci-dessous). En attendant, voici son journal de travail ici.'}</div></div><div class="pied"></div></div>
    <h3 style="margin:10px 0 6px">Ce que fait ${esc(a.nom)}</h3><div class="eqjr" id="lvJ"></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="x" id="lvParler">💬 Lui parler</button>${awsPret()?'':'<button class="x" id="lvCfg">☁️ Relier les machines AWS</button>'}</div>`;
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="x" id="lvParler">💬 Lui parler</button>${awsPret(a.id)?'':'<button class="x" id="lvCfg">☁️ Relier les machines AWS</button>'}</div>`;
   $('#lvRet',C).onclick=()=>{clearInterval(_liveIv);vueEquipe()};$('#lvParler',C).onclick=()=>{clearInterval(_liveIv);pageAgent(a.id)};
   const cfg=$('#lvCfg',C);if(cfg)cfg.onclick=()=>{clearInterval(_liveIv);reglagesAws()};
   const J=$('#lvJ',C),img=$('#lvImg',C),vide=$('#lvVide',C);
@@ -337,16 +374,16 @@ function pageLive(id){
   const maj=async()=>{
     if(!C.isConnected||!$('#lvJ'))return clearInterval(_liveIv);
     let evts=journal(a.id).map(x=>({d:x.d,t:x.t}));
-    if(awsPret()){
-      try{const s=await awsJson('/api/agents/activite');const ev=(s.evenements||[]).filter(e=>!a||a.id==='clipia'||a.id==='kiera'||String(e.texte||e.titre||'').toLowerCase().includes(a.nom.toLowerCase())).slice(-60);
+    if(awsPret(a.id)){
+      try{const s=await awsJson('/api/agents/activite',a.id);const ev=(s.evenements||[]).filter(e=>awsPropre(a.id)||a.id==='clipia'||a.id==='kiera'||String(e.texte||e.titre||'').toLowerCase().includes(a.nom.toLowerCase())).slice(-60);
         evts=evts.concat(ev.map(e=>({d:Date.parse(e.t)||Date.now(),t:(e.agent?'['+e.agent+'] ':'')+(e.texte||e.titre||e.type)})));
         const ag=(s.agents||[]).find(x=>x.statut==='travaille');etatLocal[a.id]=ag?'travaille':'repos';
-        img.src=awsUrl('/api/ordi/apercu.png')+'?k='+encodeURIComponent(awsCfg().code)+'&t='+Date.now();
+        img.src=awsUrl('/api/ordi/apercu.png',a.id)+'?k='+encodeURIComponent(awsCfg(a.id).code)+'&t='+Date.now();
       }catch(e){vide.textContent='Machine injoignable : '+e.message}
     }
     evts.sort((x,y)=>x.d-y.d);J.innerHTML=evts.length?evts.slice(-80).map(x=>ligne(x.d,x.t)).join(''):'<span class="aide">Pas encore de travail : confie-lui une mission.</span>';J.scrollTop=J.scrollHeight;
   };
-  img.onload=()=>{img.style.display='block';vide.style.display='none'};img.onerror=()=>{img.style.display='none';vide.style.display='flex';if(awsPret())vide.textContent='La machine répond, mais son écran n\'est pas encore partagé (Chromium à installer sur le serveur). Le journal ci-dessous est en direct.'};
+  img.onload=()=>{img.style.display='block';vide.style.display='none'};img.onerror=()=>{img.style.display='none';vide.style.display='flex';if(awsPret(a.id))vide.textContent='La machine répond, mais son écran n\'est pas encore partagé (Chromium à installer sur le serveur). Le journal ci-dessous est en direct.'};
   maj();_liveIv=setInterval(maj,3000);
 }
 
@@ -358,7 +395,18 @@ function reglagesAws(){
    <p class="aide">Tes 9 agents peuvent travailler seuls sur le serveur Clipia que tu as installé sur AWS (EC2, région Paris). Colle son adresse (https://…) et son code d'accès à 16 chiffres (journal système de l'instance EC2). Le code reste sur cet appareil.</p>
    <div class="eqchamp"><label>Adresse du serveur</label><input id="awU" placeholder="https://…sslip.io" value="${esc(c.url)}" autocomplete="off"></div>
    <div class="eqchamp"><label>Code d'accès</label><input id="awC" type="password" placeholder="16 chiffres" value="${esc(c.code)}" autocomplete="off"></div>
-   <div style="display:flex;gap:8px"><button class="x" id="awT">Tester et enregistrer</button>${c.url?'<button class="x" id="awS">Délier</button>':''}</div><p class="aide" id="awR"></p>`;
+   <div style="display:flex;gap:8px"><button class="x" id="awT">Tester et enregistrer</button>${c.url?'<button class="x" id="awS">Délier</button>':''}</div><p class="aide" id="awR"></p>
+   <h3 style="margin:16px 0 4px">Une machine par agent (facultatif)</h3>
+   <p class="aide">Si chaque agent a sa propre machine, mets ici son adresse et son code. Un agent sans adresse utilise le serveur commun ci-dessus.</p>
+   ${AGENTS9.map(x=>{const m=M.lire('agentsAws.'+x.id,{});return `<details class="awA" style="border:1px solid #2b3a7a;border-radius:12px;padding:6px 10px;margin:6px 0"><summary style="cursor:pointer"><b style="color:${x.c}">${esc(x.nom)}</b> <span class="aide" data-aws-et="${x.id}">${m.url?'● sa machine : '+esc(m.url):'serveur commun'}</span></summary>
+     <div class="eqchamp"><label>Adresse de la machine de ${esc(x.nom)}</label><input data-aws-u="${x.id}" placeholder="https://…sslip.io" value="${esc(m.url||'')}" autocomplete="off"></div>
+     <div class="eqchamp"><label>Code d'accès</label><input data-aws-c="${x.id}" type="password" placeholder="16 chiffres" value="${esc(m.code||'')}" autocomplete="off"></div>
+     <div style="display:flex;gap:8px"><button class="x" data-aws-t="${x.id}">Tester et enregistrer</button>${m.url?`<button class="x" data-aws-s="${x.id}">Retirer</button>`:''}</div><p class="aide" data-aws-r="${x.id}"></p></details>`}).join('')}`;
+  $$('[data-aws-t]',C).forEach(b=>b.onclick=async()=>{const id=b.dataset.awsT,u=$(`[data-aws-u="${id}"]`,C).value.trim(),k=$(`[data-aws-c="${id}"]`,C).value.trim(),R=$(`[data-aws-r="${id}"]`,C);
+    if(!/^https:\/\//.test(u)){R.innerHTML='<span class="eqko">L\'adresse doit commencer par https://</span>';return}
+    M.ecrire('agentsAws.'+id,{url:u,code:k});$(`[data-aws-et="${id}"]`,C).textContent='● sa machine : '+u;R.textContent='Je teste…';
+    try{await awsJson('/api/agents/activite',id);R.innerHTML='<span class="eqok">✓ Machine reliée.</span>'}catch(e){R.innerHTML='<span class="eqko">'+esc(e.message)+'</span> (enregistrée quand même)'}});
+  $$('[data-aws-s]',C).forEach(b=>b.onclick=()=>{M.ecrire('agentsAws.'+b.dataset.awsS,{});reglagesAws()});
   $('#awRet',C).onclick=vueEquipe;
   const s=$('#awS',C);if(s)s.onclick=()=>{M.ecrire('agentsAws',{});vueEquipe()};
   $('#awT',C).onclick=async()=>{const u=$('#awU',C).value.trim(),k=$('#awC',C).value.trim(),R=$('#awR',C);
@@ -485,20 +533,22 @@ async function appliquerAutorisations(){
 }
 function blocMail(d,onValide){
   const c=mailCfg();
-  d.innerHTML=`<p class="doux">Tes agents (Paul surtout) écrivent et envoient tes mails de prospection et de suivi. <b>Une boîte mail est obligatoire</b> pour continuer.</p>
+  d.innerHTML=`<p class="doux">Tes agents (Paul surtout) écrivent et envoient tes mails de prospection et de suivi. Le mot de passe d'application est <b>facultatif</b> : sans lui, Clipia prépare le mail et ton appli mail l'envoie.</p>
    <div class="champ"><label>Ta messagerie</label><select id="mlF">${FOURNISSEURS_MAIL.map(([k,l])=>`<option value="${k}" ${c.fournisseur===k?'selected':''}>${l}</option>`).join('')}</select></div>
-   <div id="mlG" style="display:none"><button class="btn p" id="mlGo" type="button">Se connecter avec Google</button><p class="aide">Autorise Gmail (lecture et envoi). Rien ne part sans ta validation.</p></div>
+   <div id="mlG" style="display:none"><button class="btn p" id="mlGo" type="button">Se connecter avec Google</button><p class="aide">Facultatif : autorise Gmail (lecture et envoi). Sinon, ton appli mail envoie. Rien ne part sans ta validation.</p></div>
    <div class="champ"><label>Ton adresse mail</label><input id="mlA" type="email" placeholder="toi@exemple.fr" value="${esc(c.adresse)}" autocomplete="email"></div>
-   <div class="champ" id="mlPw"><label>Mot de passe d'application ou clé API (envoi)</label><input id="mlK" type="password" placeholder="mot de passe d'application" autocomplete="off"><span class="aide">Rangé dans ton 🔐 Coffre-fort. Les messageries demandent un « mot de passe d'application » (Outlook, Yahoo, iCloud…), pas ton mot de passe habituel.</span></div>
+   <div class="champ" id="mlPw"><label>Mot de passe d'application (facultatif)</label><input id="mlK" type="password" placeholder="mot de passe d'application" autocomplete="off"><span class="aide">Rangé dans ton 🔐 Coffre-fort. Les messageries demandent un « mot de passe d'application » (Outlook, Yahoo, iCloud…), pas ton mot de passe habituel.</span></div>
    <p class="aide" id="mlR">${c.ok?'<span class="ok">✓ Boîte mail reliée : '+esc(c.adresse)+'</span>':''}</p>`;
   const F=$('#mlF',d),G=$('#mlG',d),A=$('#mlA',d),K=$('#mlK',d),R=$('#mlR',d),PW=$('#mlPw',d);
   const majF=()=>{const g=F.value==='gmail';G.style.display=g?'block':'none';PW.style.display=g?'none':'block'};majF();F.onchange=majF;
-  const valider=()=>{const f=F.value,ad=A.value.trim();const tokG=(M.lire('goog.tok',null)||{});
-    const ok=/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(ad)&&(f==='gmail'?!!(tokG.t||tokG.email):K.value.trim().length>=8||!!M.lire('boiteMail',{}).cle);
-    if(ok){if(f!=='gmail'&&K.value.trim()){try{E.cles['mail_'+f]=K.value.trim();sauver()}catch(e){}}M.ecrire('boiteMail',{fournisseur:f,adresse:ad,ok:true,cle:f!=='gmail'});R.innerHTML='<span class="ok">✓ Boîte mail reliée : '+esc(ad)+'</span>'}
-    else R.innerHTML='<span class="ko">'+(f==='gmail'?'Connecte-toi avec Google et indique ton adresse.':'Indique ton adresse et le mot de passe d\'application.')+'</span>';
+  const valider=()=>{const f=F.value,ad=A.value.trim();
+    /* 10.6 : plus de blocage. Une adresse valable suffit ; sans mot de passe ni connexion Google, l'envoi passe par l'appli mail du téléphone. */
+    const ok=/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(ad);
+    if(ok){if(f!=='gmail'&&K.value.trim()){try{E.cles['mail_'+f]=K.value.trim();sauver()}catch(e){}}const cle=f!=='gmail'&&(!!K.value.trim()||!!M.lire('boiteMail',{}).cle);
+      M.ecrire('boiteMail',{fournisseur:f,adresse:ad,ok:true,cle,envoi:cle||(f==='gmail'&&M.lire('goog.tok',null))?'direct':'appli'});R.innerHTML='<span class="ok">✓ Boîte mail reliée : '+esc(ad)+'</span>'}
+    else R.innerHTML=ad?'<span class="aide">Vérifie l\'adresse (exemple : toi@gmail.com).</span>':'';
     onValide&&onValide(ok);return ok};
-  A.onchange=valider;K.onchange=valider;
+  A.onchange=valider;A.oninput=()=>{if(/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(A.value.trim()))valider()};K.onchange=valider;
   $('#mlGo',d).onclick=async()=>{try{if(window.Google&&Google.connecter)await Google.connecter();else toast('Connexion Google : ouvre Réglages → Google.')}catch(e){toast(esc(e.message))}setTimeout(()=>{const t=M.lire('goog.tok',{});if(t.email&&!A.value)A.value=t.email;valider()},1500)};
   return valider;
 }
@@ -510,26 +560,37 @@ function blocAutos(d){
   $$('[data-au]',d).forEach(c=>c.onclick=async()=>{const x=autosLire();x[c.dataset.au]=!x[c.dataset.au];M.ecrire('autorisations',x);c.classList.toggle('on',x[c.dataset.au]);c.setAttribute('aria-checked',x[c.dataset.au]);$(`[data-aut="${c.dataset.au}"]`,d).textContent=x[c.dataset.au]?'autorisé':'non autorisé';
     const m=await appliquerAutorisations();const R=$('#auR',d);if(R)R.textContent='Mode de contrôle : '+({prudent:'prudent',createur:'créateur',total:'contrôle total'}[m])+(window.PLUS&&PLUS.hubApi?'':' (appliqué dès que ton ordinateur sera relié)')});
 }
-/* deux étapes ajoutées dans l'installation, juste avant « Tout est prêt » */
+/* étapes ajoutées dans l'installation, juste avant « Tout est prêt » (10.6 : rien n'est bloquant) */
+const ETAPES_INST=[
+  {k:'compte',t:'🚀 Connecte-toi',dit:'Connecte-toi avec Google, Facebook ou X, et on lance l\'installation.'},
+  {k:'voix',t:'🗣 Ma voix',dit:'Choisis ma voix. Elles sont toutes libres et gratuites.'},
+  {k:'montage',t:'🎬 Montage vidéo',dit:'Coche tes logiciels de montage vidéo.'},
+  {k:'reseaux',t:'📲 Tes réseaux',dit:'Relie Facebook, TikTok et Instagram pour publier tes vidéos.'},
+  {k:'autos',t:'🛡 Autorisations',dit:'Choisis ce que tes agents peuvent faire sur ton ordinateur.'}];
 if(typeof assistant==='function'){
   const _as=assistant;
   assistant=function(n){
     const A=document.getElementById('assist');
-    const etape=M.lire('etapeEq',0);
-    if(n===6&&etape<2&&!window._eqDansAssist){
-      window._eqDansAssist=true;const k=etape===0?'mail':'autos';
+    const etape=M.lire('etapeInst',0);
+    if(n===6&&etape<ETAPES_INST.length&&!window._eqDansAssist){
+      window._eqDansAssist=true;const E_=ETAPES_INST[etape],k=E_.k;
       A.classList.add('on');
-      A.innerHTML=`<div class="prog">${Array.from({length:9},(_,i)=>`<i class="${i<=(k==='mail'?6:7)?'f':''}"></i>`).join('')}</div><h1>${k==='mail'?'📧 Ta boîte mail':'🛡 Autorisations'}</h1><div class="corps" id="eqEtape"></div><div class="pied"><button class="btn" id="aRet">Retour</button><button class="btn p" id="aSuiv">Suivant</button></div>`;
+      const tot=6+ETAPES_INST.length;
+      A.innerHTML=`<div class="prog">${Array.from({length:tot+1},(_,i)=>`<i class="${i<=6+etape?'f':''}"></i>`).join('')}</div><h1>${E_.t}</h1><div class="corps" id="eqEtape"></div><div class="pied"><button class="btn" id="aRet">Retour</button>${k==='compte'?'<button class="btn" id="aPasse">Passer</button>':''}<button class="btn p" id="aSuiv">Suivant</button></div>`;
       const corps=$('#eqEtape',A),suiv=$('#aSuiv',A);
-      if(k==='mail'){const v=blocMail(corps,ok=>{suiv.disabled=!ok;suiv.style.opacity=ok?1:.5});const ok0=mailCfg().ok;suiv.disabled=!ok0;suiv.style.opacity=ok0?1:.5;
-        suiv.onclick=()=>{if(!v())return toast('La boîte mail est obligatoire pour continuer.');M.ecrire('etapeEq',1);window._eqDansAssist=false;assistant(6)};
-        $('#aRet',A).onclick=()=>{window._eqDansAssist=false;_as(5)};
-        try{if(typeof parler==='function'&&E.voixActive)parler('Relie ta boîte mail : elle est obligatoire pour que tes agents envoient tes mails.')}catch(e){}}
-      else{blocAutos(corps);suiv.onclick=()=>{M.ecrire('etapeEq',2);window._eqDansAssist=false;_as(6)};$('#aRet',A).onclick=()=>{M.ecrire('etapeEq',0);window._eqDansAssist=false;assistant(6)};
-        try{if(typeof parler==='function'&&E.voixActive)parler('Choisis ce que tes agents peuvent faire : souris, clavier, ordinateur, logiciels.')}catch(e){}}
+      const aller=d=>{const x=Math.max(0,etape+d);M.ecrire('etapeInst',x);window._eqDansAssist=false;if(d<0&&etape===0)return _as(5);if(x>=ETAPES_INST.length){if(window.PLUS&&PLUS.installerMontage)PLUS.installerMontage();return _as(6)}assistant(6)};
+      suiv.onclick=()=>aller(1);$('#aRet',A).onclick=()=>aller(-1);const ps=$('#aPasse',A);if(ps)ps.onclick=()=>aller(1);
+      const P=window.PLUS||{};
+      if(k==='compte'&&P.blocCompte)P.blocCompte(corps,()=>aller(1));
+      else if(k==='voix'&&P.blocVoix)P.blocVoix(corps);
+      else if(k==='montage'&&P.blocMontage)P.blocMontage(corps);
+      else if(k==='reseaux'&&P.blocReseaux)P.blocReseaux(corps);
+      else if(k==='autos')blocAutos(corps);
+      else return aller(1);
+      try{if(typeof parler==='function'&&E.voixActive)parler(E_.dit)}catch(e){}
       return;
     }
-    if(n<6&&!window._eqDansAssist&&M.lire('etapeEq',0)>=2&&!mailCfg().ok)M.ecrire('etapeEq',0);
+    if(n<6&&!window._eqDansAssist)M.ecrire('etapeInst',0);
     return _as.apply(this,arguments);
   };
 }
@@ -600,5 +661,5 @@ function equiperBarrePrincipale(){
 }
 equiperBarrePrincipale();
 
-window.PLUS=Object.assign(window.PLUS||{},{vueWebrenov,composerMail,vueEquipe,pageAgent,pageLive,equipe:AGENTS9,dictee,brancherMicro,memoire:{ajouter:memAjouter,retrouver:memRetrouver,contexte:memContexte}});
+window.PLUS=Object.assign(window.PLUS||{},{blocMail,reglagesAws,vueWebrenov,composerMail,vueEquipe,pageAgent,pageLive,equipe:AGENTS9,dictee,brancherMicro,memoire:{ajouter:memAjouter,retrouver:memRetrouver,contexte:memContexte}});
 })();
