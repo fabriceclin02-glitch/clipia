@@ -34,6 +34,7 @@ import { MEDIA_DIR } from '../providers/media.js';
 import { store, uid } from '../lib/store.js';
 import { ffmpegBin, ffprobeBin } from '../lib/env.js';
 import { analyser } from '../sciences/audio.js';
+import { analyserRythme } from '../sciences/tempo.js';
 
 const e = (s) => String(s).replace(/,/g, '\\,');
 
@@ -186,9 +187,17 @@ function fondAnime({ L, H, secondes, ambiance, bpm }) {
  * Le montage sur le tempo : une pulsation de zoom à chaque temps fort.
  * `zoompan` prend une expression du temps, donc on peut y mettre le battement.
  */
-function pulsation({ bpm, L, H, intensite = 0.035 }) {
+function pulsation({ bpm, phase = 0, L, H, intensite = 0.035 }) {
   if (!bpm) return '';
   const periode = 60 / bpm;
+  /**
+   * La PHASE compte autant que le tempo. Sans elle, le zoom frappait à
+   * t = 0, 0,5, 1… alors que le premier temps du morceau tombe ailleurs
+   * (0,37 s, par exemple) : la pulsation était juste en vitesse mais à
+   * contretemps d'un bout à l'autre. On décale donc l'horloge du premier
+   * temps mesuré (ramené dans [0, période) pour que mod reste positif).
+   */
+  const decalage = ((periode - (phase % periode)) % periode).toFixed(4);
   const attaque = (periode * 0.55).toFixed(4);
   /**
    * zoompan exige une taille réelle, « largeur x hauteur » : un littéral
@@ -200,7 +209,7 @@ function pulsation({ bpm, L, H, intensite = 0.035 }) {
    * sur le temps, puis relâchement au carré. C’est ce qui donne la sensation
    * du coup, là où une oscillation douce ne donnerait qu’un balancement mou.
    */
-  return `,zoompan=z='1+${intensite}*pow(max(0\\,1-mod(time\\,${periode.toFixed(4)})/${attaque})\\,2)':` +
+  return `,zoompan=z='1+${intensite}*pow(max(0\\,1-mod(time+${decalage}\\,${periode.toFixed(4)})/${attaque})\\,2)':` +
          `d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=${L}x${H}:fps=30`;
 }
 
@@ -216,6 +225,15 @@ export async function clipLocal({
 
   // On mesure le son pour de vrai : tempo, niveau, spectre.
   const mesure = await analyser(audio);
+  /**
+   * Le tempo arrondi de `analyser` (117 au lieu de 117,4) suffit à l'affichage,
+   * pas à la pulsation : 0,3 % d'écart, c'est 0,6 s de dérive sur trois
+   * minutes — plus d'un temps. On prend le tempo précis et la phase.
+   */
+  let rythme = null;
+  try { rythme = await analyserRythme(audio); } catch {}
+  const bpmPulse = rythme?.bpm || mesure.bpm;
+  if (!mesure.bpm && rythme?.bpm) mesure.bpm = Math.round(rythme.bpm);
   const secondes = duree ? Math.min(duree, mesure.duree) : mesure.duree;
   if (!secondes || secondes < 1) throw new Error('Ce fichier audio ne dure rien.');
 
@@ -251,7 +269,7 @@ export async function clipLocal({
               `eq=saturation=1.18:brightness=0.015,format=yuv420p[sur]`);
 
   // 4. Pulsation sur le tempo, puis vignettage.
-  const pul = pulse ? pulsation({ bpm: mesure.bpm, L, H }) : '';
+  const pul = pulse ? pulsation({ bpm: bpmPulse, phase: rythme?.bpm ? rythme.phase : 0, L, H }) : '';
   graphe.push(`[sur]scale=${L}:${H}${pul},vignette=PI/4.2,format=yuv420p[fini]`);
 
   // 5. Le titre, s’il y en a un. drawtext n’est pas toujours compilé :
